@@ -1233,34 +1233,16 @@
 .telemetryGrid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 1.5rem;
+  gap: 1.25rem;
   width: 100%;
   align-items: stretch;
 }
 
-.telemetryColFirmware {
-  grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.telemetryColGit {
-  grid-column: span 7;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.telemetryColApps {
-  grid-column: span 5;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
+.telemetryColFirmware,
+.telemetryColGit,
+.telemetryColApps,
 .telemetryColAudio {
-  grid-column: span 7;
+  grid-column: span 6;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1276,27 +1258,13 @@
   flex: 1;
 }
 
-@media screen and (min-width: 1025px) and (max-width: 1200px) {
-
-  .telemetryColGit {
-    grid-column: span 6;
-  }
-
-  .telemetryColFirmware {
-    grid-column: span 6;
-  }
-
-}
-
 @media screen and (max-width: 1024px) {
-
   .telemetryColFirmware,
-.telemetryColGit,
-.telemetryColApps,
-.telemetryColAudio {
+  .telemetryColGit,
+  .telemetryColApps,
+  .telemetryColAudio {
     grid-column: span 12;
   }
-
 }
 
 /* ==========================================

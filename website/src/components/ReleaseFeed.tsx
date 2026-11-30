@@ -48,7 +48,7 @@ function getBuildStamp(tagName: string): string {
 
 export default function ReleaseFeed(): React.JSX.Element {
   const [consoleBodyRef, isScrolling] = useScrollLight<HTMLDivElement>();
-  const { releases, totalCount: totalReleasesCount, status: statusSource, error: errorState, loading } = useGitHubReleases();
+  const { releases, totalCount: totalReleasesCount, error: errorState, loading } = useGitHubReleases();
   // SAFETY: Validated by Docusaurus plugin contract
   const { changelogLinks } = usePluginData('changelogs-plugin') as ChangelogsPluginData;
 
@@ -103,10 +103,16 @@ export default function ReleaseFeed(): React.JSX.Element {
           <span className={styles.widgetTitle}>Phone Firmware</span>
         </div>
         <div className={styles.headerRight}>
-          <span className={styles.metricPill} title="Total builds indexed">
+          <a
+            href="https://github.com/spike0en/nothing_archive/tags"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.metricPill}
+            title="View release tags on GitHub"
+          >
             <svg
-              width="11"
-              height="11"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -120,11 +126,17 @@ export default function ReleaseFeed(): React.JSX.Element {
               <line x1="12" y1="22.08" x2="12" y2="12" />
             </svg>
             <span suppressHydrationWarning>{loading ? '—' : `${totalReleasesCount} builds`}</span>
-          </span>
-          <span className={styles.metricPill} title="Total downloads across all releases">
+          </a>
+          <a
+            href="https://github.com/spike0en/nothing_archive/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.metricPill}
+            title="View releases and assets on GitHub"
+          >
             <svg
-              width="11"
-              height="11"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -138,12 +150,7 @@ export default function ReleaseFeed(): React.JSX.Element {
               <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
             <span suppressHydrationWarning>{loading ? '—' : totalDownloads.toLocaleString()}</span>
-          </span>
-          {(errorState || statusSource !== 'LIVE') && (
-            <span className={styles.feedStatusOffline}>
-              {errorState === 'RATE_LIMITED' ? 'RATE LIMITED' : errorState ? 'ERROR' : 'OFFLINE'}
-            </span>
-          )}
+          </a>
         </div>
       </div>
 

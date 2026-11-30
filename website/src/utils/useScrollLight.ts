@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Illuminates the scrollbar and arrow steppers during touch/scroll interaction.
+ * Illuminates the scrollbar during touch/scroll interaction.
  * Activates on scroll or touchstart, and turns off with an 800ms debounce after interaction ends.
  */
 export function useScrollLight<T extends HTMLElement>() {
@@ -62,4 +62,3 @@ export function useScrollLight<T extends HTMLElement>() {
 
   return [ref, isScrolling] as const;
 }
-

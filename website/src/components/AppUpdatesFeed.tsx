@@ -37,10 +37,16 @@ export default function AppUpdatesFeed(): React.JSX.Element {
           <span className={styles.widgetTitle}>Nothing App Updates</span>
         </div>
         <div className={styles.headerRight}>
-          <span className={styles.metricPill} title="Total tracked Nothing and Google packages">
+          <a
+            href="https://play.google.com/store/apps/developer?id=NOTHING+TECHNOLOGY+LIMITED"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.metricPill}
+            title="View Nothing Technology Limited apps on Google Play"
+          >
             <svg
-              width="11"
-              height="11"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -55,7 +61,7 @@ export default function AppUpdatesFeed(): React.JSX.Element {
               <rect x="3" y="14" width="7" height="7" />
             </svg>
             <span suppressHydrationWarning>{apps.length} apps</span>
-          </span>
+          </a>
         </div>
       </div>
 
@@ -130,6 +136,37 @@ export default function AppUpdatesFeed(): React.JSX.Element {
                           <FaGooglePlay size={10} x={9.8} y={9} />
                         </svg>
                       </a>
+                      {Boolean(app.apkMirrorUrl) && (
+                        <a
+                          href={app.apkMirrorUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.apkMirrorBtn}
+                          title={`Download ${app.name} on APKMirror`}
+                          aria-label={`Download ${app.name} on APKMirror`}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <svg
+                            viewBox="0 0 28 28"
+                            fill="none"
+                            className={styles.apkMirrorIcon}
+                            aria-hidden="true"
+                          >
+                            <circle cx="14" cy="14" r="11.5" className={styles.apkMirrorFill} />
+                            <circle cx="14" cy="14" r="12.5" strokeWidth="2" className={styles.apkMirrorRing} />
+                            <g
+                              transform="translate(14, 14) scale(0.65) translate(-24, -13.29)"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M24 19.385L20.036 7.186l-4.117 12.199m1.372-4.117h5.337m9.454 4.117L28.118 7.187l-4.117 12.198" />
+                            </g>
+                          </svg>
+                        </a>
+                      )}
                       <svg
                         className={clsx(styles.chevron, isExpanded && styles.chevronExpanded)}
                         viewBox="0 0 24 24"

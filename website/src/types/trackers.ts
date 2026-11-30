@@ -4,6 +4,7 @@ export interface AppUpdateItem {
   versionName: string;
   iconUrl: string;
   playStoreUrl: string;
+  apkMirrorUrl?: string;
   changelog: string;
   publishedAt: string;
   discoveredAt: string;

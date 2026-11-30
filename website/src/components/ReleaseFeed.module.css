@@ -56,35 +56,48 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  height: 24px;
-  line-height: normal;
+  height: 22px;
+  line-height: 1;
   padding: 0 0.55rem;
   border-radius: var(--radius-pill, 999px);
   background-color: hsl(var(--secondary) / 0.6);
   border: 1px solid hsl(var(--border));
   font-size: 0.72rem;
   font-weight: 500;
-  font-family: var(--f-lettera, monospace);
-  color: var(--ifm-color-content-muted);
+  font-family: var(--ifm-font-family-base);
+  color: var(--ifm-color-content-muted) !important;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  text-decoration: none !important;
   box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 [data-theme='dark'] .metricPill {
   background-color: hsl(var(--secondary) / 0.6);
+  color: var(--ifm-color-content-muted) !important;
+}
+
+.metricPill:hover {
+  color: var(--ifm-color-content) !important;
+  border-color: hsl(var(--foreground) / 0.25);
+}
+
+[data-theme='dark'] .metricPill:hover {
+  color: var(--ifm-color-content) !important;
+  border-color: hsl(var(--foreground) / 0.25);
 }
 
 .metricPill svg {
   display: block;
   flex-shrink: 0;
+  overflow: visible;
 }
 
 .metricPill span {
   display: inline-flex;
   align-items: center;
-  line-height: normal;
-  transform: translateY(1px);
+  line-height: 1;
 }
 
 .widgetTitle {
@@ -99,14 +112,6 @@
   font-size: 0.75rem;
   color: var(--ifm-color-content-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.feedStatusOffline {
-  font-family: var(--f-lettera, monospace);
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: rgba(128, 128, 128, 0.7);
-  letter-spacing: 0.05em;
 }
 
 .consolePanel {
@@ -142,10 +147,13 @@
   overflow-y: auto;
   overflow-x: hidden;
   width: 100%;
-  height: 220px;
-  max-height: 220px;
+  height: 207px;
+  max-height: 207px;
   padding-right: 6px;
   scrollbar-gutter: stable;
+  scroll-snap-type: y mandatory;
+  scroll-padding: 0;
+  overscroll-behavior-y: contain;
   flex: 1;
 }
 
@@ -220,6 +228,8 @@
   width: 100%;
   color: inherit;
   padding: 0.42rem 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
 }
 
 .consoleLine:not(:last-child)::after {
@@ -314,7 +324,7 @@
 
 .buildText {
   color: inherit;
-  font-family: var(--f-mono, monospace);
+  font-family: var(--ifm-font-family-base);
   font-size: 0.72rem;
   transition: color 0.15s ease;
 }
@@ -322,7 +332,7 @@
 .buildTextLatest {
   font-weight: 600;
   color: var(--ifm-color-content);
-  font-family: var(--f-mono, monospace);
+  font-family: var(--ifm-font-family-base);
   font-size: 0.72rem;
   transition: color 0.15s ease;
 }
@@ -482,22 +492,26 @@
   }
 
   .metricPill {
-    height: 22px;
+    height: 20px;
     padding: 0 0.4rem;
     font-size: 0.65rem;
     gap: 0.25rem;
+    line-height: 1;
   }
 
   .metricPill svg {
     width: 10px;
     height: 10px;
+    transform: none;
   }
 
   .metricPill span {
-    transform: translateY(0.75px);
+    line-height: 1;
   }
 
   .consoleBody {
+    height: 177px;
+    max-height: 177px;
     scrollbar-gutter: auto;
   }
 
@@ -535,4 +549,3 @@
     stroke-width: 2.2;
   }
 }
-

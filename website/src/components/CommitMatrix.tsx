@@ -61,7 +61,7 @@ function AuthorAvatar({
 
 export default function CommitMatrix(): React.JSX.Element {
   const [consoleBodyRef, isScrolling] = useScrollLight<HTMLDivElement>();
-  const { commits, status: statusSource, error: errorState, loading } = useGitHubCommits();
+  const { commits, error: errorState, loading } = useGitHubCommits();
   const { stats: repoStats, loading: statsGhLoading } = useGitHubRepoStats();
 
   const [hitsData, setHitsData] = useState<HitsState>({ hits: 0 });
@@ -152,7 +152,6 @@ export default function CommitMatrix(): React.JSX.Element {
       });
     }
 
-
     return map;
   }, []);
 
@@ -224,8 +223,8 @@ export default function CommitMatrix(): React.JSX.Element {
             title="View Stargazers on GitHub"
           >
             <svg
-              width="11"
-              height="11"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -238,10 +237,17 @@ export default function CommitMatrix(): React.JSX.Element {
             </svg>
             <span suppressHydrationWarning>{statsGhLoading ? '—' : repoStats.stars.toLocaleString()}</span>
           </a>
-          <span className={styles.viewsPill} title="Total page views across all sessions" suppressHydrationWarning>
+          <a
+            href="https://hitscounter.dev/history?url=https://github.com/spike0en/nothing_archive"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.viewsPill}
+            title="View page views analytics on HitsCounter"
+            suppressHydrationWarning
+          >
             <svg
-              width="11"
-              height="11"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -250,16 +256,11 @@ export default function CommitMatrix(): React.JSX.Element {
               strokeLinejoin="round"
               aria-hidden="true"
             >
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
               <circle cx="12" cy="12" r="3" />
             </svg>
             <span>{hitsLoading ? '—' : hitsData.hits.toLocaleString()}</span>
-          </span>
-          {(errorState || statusSource !== 'LIVE') && (
-            <span className={styles.feedStatusOffline}>
-              {errorState === 'RATE_LIMITED' ? 'RATE LIMITED' : errorState ? 'ERROR' : 'OFFLINE'}
-            </span>
-          )}
+          </a>
         </div>
       </div>
 
