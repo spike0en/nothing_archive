@@ -214,10 +214,10 @@
     "name": "Buds Neo",
     "brand": "CMF",
     "codename": "Larvitar",
-    "version": "1.0.1.65",
-    "changelog": "1. Optimised overall sound quality.\n2. Fixed bugs and improved overall user experience.",
-    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/1793439399523NT25231_V1.0.1.65_20261023.bin",
-    "updatedAt": "2026-10-31T09:36:39.523000+00:00"
+    "version": "1.0.1.69",
+    "changelog": "1. Fixed bugs and improved overall user experience.",
+    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/1796006582365NT25231_V1.0.1.69_20261120(1).bin",
+    "updatedAt": "2026-11-30T02:43:02.365000+00:00"
   },
   "E494": {
     "modelId": "E494",
