@@ -12,6 +12,8 @@ import {
   FaWindows,
   FaLinux,
   FaGlobe,
+  FaGooglePlay,
+  FaGithub,
   FaLayerGroup,
   FaMobileScreenButton,
   FaCode,
@@ -25,10 +27,12 @@ import clsx from 'clsx';
 import {
   type SourceFilter,
   type PlatformFilter,
+  type DistributionFilter,
   type SortMode,
   type CategoryOption,
   type SubCategoryOption,
   SOURCE_TABS,
+  DISTRIBUTION_FILTERS,
   PricingFilter,
 } from '../data/showcase-data';
 import styles from './ShowcaseFilterDrawer.module.css';
@@ -62,6 +66,9 @@ interface ShowcaseFilterDrawerProps {
   selectedPlatform: PlatformFilter;
   onSelectPlatform: (platform: PlatformFilter) => void;
   availablePlatforms: { id: PlatformFilter; label: string }[];
+
+  selectedDistribution: DistributionFilter;
+  onSelectDistribution: (distribution: DistributionFilter) => void;
 
   sortMode: SortMode;
   onSelectSortMode: (mode: SortMode) => void;
@@ -133,6 +140,8 @@ export default function ShowcaseFilterDrawer({
   selectedPlatform,
   onSelectPlatform,
   availablePlatforms,
+  selectedDistribution,
+  onSelectDistribution,
   sortMode,
   onSelectSortMode,
   onResetAll,
@@ -338,6 +347,42 @@ export default function ShowcaseFilterDrawer({
                   >
                     <span className={styles.platformIcon}>{getPlatformIcon(p.id)}</span>
                     <span>{p.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className={styles.section}>
+            <div className={styles.sectionHeader}>
+              <span className={styles.sectionLabel}>Availability</span>
+              {selectedDistribution !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => onSelectDistribution('all')}
+                  className={styles.sectionClearBtn}
+                >
+                  Reset
+                </button>
+              )}
+            </div>
+            <div className={styles.platformGrid}>
+              {DISTRIBUTION_FILTERS.map((dist) => {
+                const isSelected = selectedDistribution === dist.id;
+                return (
+                  <button
+                    key={dist.id}
+                    type="button"
+                    onClick={() => onSelectDistribution(isSelected ? 'all' : dist.id)}
+                    className={clsx(
+                      styles.platformChip,
+                      isSelected && styles.platformChipActive
+                    )}
+                  >
+                    <span className={styles.platformIcon}>
+                      {dist.id === 'playStore' ? <FaGooglePlay size={11} /> : <FaGithub size={12} />}
+                    </span>
+                    <span>{dist.label}</span>
                   </button>
                 );
               })}

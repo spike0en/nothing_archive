@@ -15,6 +15,8 @@ export type PricingFilter = 'all' | 'free' | 'paid';
 
 export type PlatformFilter = 'all' | 'android' | 'ios' | 'windows' | 'linux' | 'macos' | 'web';
 
+export type DistributionFilter = 'all' | 'playStore' | 'openSource';
+
 export type SortMode = 'featured' | 'random' | 'az' | 'za' | 'category';
 
 export interface ShowcaseItem {
@@ -80,6 +82,19 @@ export const PLATFORM_FILTERS: { id: PlatformFilter; label: string }[] = [
   { id: 'macos', label: 'macOS' },
   { id: 'web', label: 'Web' },
 ];
+
+export const DISTRIBUTION_FILTERS: { id: Exclude<DistributionFilter, 'all'>; label: string }[] = [
+  { id: 'playStore', label: 'Play Store' },
+  { id: 'openSource', label: 'Open Source' },
+];
+
+const OPEN_SOURCE_HOSTS_RE = /(?:github\.com|gitlab\.com|codeberg\.org|f-droid\.org)/i;
+
+/** Returns true when an item links to a known open-source host or forge. */
+export function isOpenSourceItem(item: ShowcaseItem): boolean {
+  if (item.links.github) return true;
+  return Boolean(item.links.website && OPEN_SOURCE_HOSTS_RE.test(item.links.website));
+}
 
 // SAFETY: rawPayload schema is generated and validated at prebuild by scripts/parse-showcase.js.
 const rawItems = ('items' in rawPayload && Array.isArray(rawPayload.items) ? rawPayload.items : []) as ShowcaseItem[];

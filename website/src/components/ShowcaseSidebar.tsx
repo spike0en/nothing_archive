@@ -12,15 +12,19 @@ import {
   FaWindows,
   FaLinux,
   FaGlobe,
+  FaGooglePlay,
+  FaGithub,
   FaChevronRight,
 } from 'react-icons/fa6';
 import clsx from 'clsx';
-import type {
-  SourceFilter,
-  PlatformFilter,
-  CategoryOption,
-  SubCategoryOption,
-  PricingFilter,
+import {
+  DISTRIBUTION_FILTERS,
+  type SourceFilter,
+  type PlatformFilter,
+  type DistributionFilter,
+  type CategoryOption,
+  type SubCategoryOption,
+  type PricingFilter,
 } from '../data/showcase-data';
 import styles from './ShowcaseSidebar.module.css';
 
@@ -44,6 +48,9 @@ interface ShowcaseSidebarProps {
   selectedPlatform: PlatformFilter;
   onSelectPlatform: (platform: PlatformFilter) => void;
   availablePlatforms: { id: PlatformFilter; label: string }[];
+
+  selectedDistribution: DistributionFilter;
+  onSelectDistribution: (distribution: DistributionFilter) => void;
   isCollapsed?: boolean;
 }
 
@@ -81,6 +88,8 @@ export default function ShowcaseSidebar({
   selectedPlatform,
   onSelectPlatform,
   availablePlatforms,
+  selectedDistribution,
+  onSelectDistribution,
   isCollapsed = false,
 }: ShowcaseSidebarProps): React.JSX.Element {
   return (
@@ -183,6 +192,28 @@ export default function ShowcaseSidebar({
                 >
                   <span className={styles.platformIconContainer}>{getPlatformIcon(p.id)}</span>
                   <span className={styles.platformLabel}>{p.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className={styles.section}>
+          <span className={styles.sectionLabel}>Availability</span>
+          <div className={styles.platformList}>
+            {DISTRIBUTION_FILTERS.map((dist) => {
+              const isSelected = selectedDistribution === dist.id;
+              return (
+                <button
+                  key={dist.id}
+                  type="button"
+                  className={clsx(styles.platformItem, isSelected && styles.platformItemActive)}
+                  onClick={() => onSelectDistribution(isSelected ? 'all' : dist.id)}
+                >
+                  <span className={styles.platformIconContainer}>
+                    {dist.id === 'playStore' ? <FaGooglePlay size={11} /> : <FaGithub size={12} />}
+                  </span>
+                  <span className={styles.platformLabel}>{dist.label}</span>
                 </button>
               );
             })}

@@ -39,8 +39,10 @@ import {
   PLATFORM_FILTERS,
   shuffleItems,
   parseDevelopers,
+  isOpenSourceItem,
   type SourceFilter,
   type PlatformFilter,
+  type DistributionFilter,
   type PricingFilter,
   type SortMode,
   type ShowcaseItem,
@@ -72,6 +74,7 @@ interface ShowcaseUrlState {
   category: string;
   subCategory: string;
   platform: PlatformFilter;
+  distribution: DistributionFilter;
   developer: string | null;
   search: string;
   sort: SortMode;
@@ -118,6 +121,12 @@ function parseUrlState(searchStr: string): ShowcaseUrlState {
   const rawPlatform = params.get('platform');
   const platform: PlatformFilter = isPlatformFilter(rawPlatform) ? rawPlatform : 'all';
 
+  const rawDistribution = params.get('via') || params.get('distribution');
+  const distribution: DistributionFilter =
+    rawDistribution === 'playStore'
+      ? 'playStore'
+      : (rawDistribution === 'openSource' || rawDistribution === 'github' ? 'openSource' : 'all');
+
   const developer = params.get('dev') || params.get('developer') || null;
   const search = params.get('q') || params.get('search') || '';
 
@@ -131,6 +140,7 @@ function parseUrlState(searchStr: string): ShowcaseUrlState {
     category,
     subCategory,
     platform,
+    distribution,
     developer,
     search,
     sort,
@@ -146,6 +156,7 @@ function buildUrlSearch(state: ShowcaseUrlState): string {
   if (state.category !== 'all') params.set('category', state.category);
   if (state.subCategory !== 'all') params.set('subcategory', state.subCategory);
   if (state.platform !== 'all') params.set('platform', state.platform);
+  if (state.distribution !== 'all') params.set('via', state.distribution);
   if (state.developer) params.set('dev', state.developer);
   if (state.search.trim()) params.set('q', state.search.trim());
   if (state.sort !== 'random') params.set('sort', state.sort);
@@ -297,6 +308,7 @@ export default function ShowcasePage(): React.JSX.Element {
   const [selectedCategory, setSelectedCategoryState] = useState<string>(initialUrlState.category);
   const [selectedSubCategory, setSelectedSubCategoryState] = useState<string>(initialUrlState.subCategory);
   const [selectedPlatform, setSelectedPlatformState] = useState<PlatformFilter>(initialUrlState.platform);
+  const [selectedDistribution, setSelectedDistributionState] = useState<DistributionFilter>(initialUrlState.distribution);
   const [selectedDeveloper, setSelectedDeveloperState] = useState<string | null>(initialUrlState.developer);
   const [searchQuery, setSearchQueryState] = useState<string>(initialUrlState.search);
   const [sortMode, setSortModeState] = useState<SortMode>(initialUrlState.sort);
@@ -321,6 +333,7 @@ export default function ShowcasePage(): React.JSX.Element {
     setSelectedCategoryState(parsed.category);
     setSelectedSubCategoryState(parsed.subCategory);
     setSelectedPlatformState(parsed.platform);
+    setSelectedDistributionState(parsed.distribution);
     setSelectedDeveloperState(parsed.developer);
     setSortModeState(parsed.sort);
 
@@ -358,6 +371,7 @@ export default function ShowcasePage(): React.JSX.Element {
         category: selectedCategory,
         subCategory: selectedSubCategory,
         platform: selectedPlatform,
+        distribution: selectedDistribution,
         developer: selectedDeveloper,
         search: searchQuery,
         sort: sortMode,
@@ -370,6 +384,7 @@ export default function ShowcasePage(): React.JSX.Element {
       setSelectedCategoryState(next.category);
       setSelectedSubCategoryState(next.subCategory);
       setSelectedPlatformState(next.platform);
+      setSelectedDistributionState(next.distribution);
       setSelectedDeveloperState(next.developer);
       setSearchQueryState(next.search);
       setSortModeState(next.sort);
@@ -393,6 +408,7 @@ export default function ShowcasePage(): React.JSX.Element {
       selectedCategory,
       selectedSubCategory,
       selectedPlatform,
+      selectedDistribution,
       selectedDeveloper,
       searchQuery,
       sortMode,
@@ -473,6 +489,7 @@ export default function ShowcasePage(): React.JSX.Element {
         category: selectedCategory,
         subCategory: selectedSubCategory,
         platform: selectedPlatform,
+        distribution: selectedDistribution,
         developer: selectedDeveloper,
         search: searchQuery,
         sort: sortMode,
@@ -492,6 +509,7 @@ export default function ShowcasePage(): React.JSX.Element {
     selectedCategory,
     selectedSubCategory,
     selectedPlatform,
+    selectedDistribution,
     selectedDeveloper,
     sortMode,
     history,
@@ -539,6 +557,7 @@ export default function ShowcasePage(): React.JSX.Element {
       category: 'all',
       subCategory: 'all',
       platform: 'all',
+      distribution: 'all',
       developer: devName,
       search: '',
       sort: 'az',
@@ -560,6 +579,7 @@ export default function ShowcasePage(): React.JSX.Element {
       category: 'all',
       subCategory: 'all',
       platform: 'all',
+      distribution: 'all',
       developer: null,
       search: '',
       sort: 'random',
@@ -585,6 +605,7 @@ export default function ShowcasePage(): React.JSX.Element {
       category: 'all',
       subCategory: 'all',
       platform: 'all',
+      distribution: 'all',
     }));
   };
 
@@ -629,6 +650,13 @@ export default function ShowcasePage(): React.JSX.Element {
     }));
   };
 
+  const handleSelectDistribution = (distributionId: DistributionFilter) => {
+    applyState((prev) => ({
+      ...prev,
+      distribution: distributionId,
+    }));
+  };
+
   const handleSelectSortMode = (mode: SortMode) => {
     if (mode === 'random') {
       setShuffleSeed(generateAndSaveNewSeed());
@@ -653,6 +681,8 @@ export default function ShowcasePage(): React.JSX.Element {
       if (selectedCategory !== 'all' && !(item.categoryKeys || [item.categoryKey]).includes(selectedCategory)) return false;
       if (selectedSubCategory !== 'all' && !(item.subCategoryKeys || [item.subCategoryKey]).includes(selectedSubCategory)) return false;
       if (selectedPlatform !== 'all' && !(item.platformOS || []).includes(selectedPlatform)) return false;
+      if (selectedDistribution === 'playStore' && !item.links.playStore) return false;
+      if (selectedDistribution === 'openSource' && !isOpenSourceItem(item)) return false;
 
       if (selectedDeveloper) {
         const target = selectedDeveloper.toLowerCase().trim();
@@ -690,6 +720,7 @@ export default function ShowcasePage(): React.JSX.Element {
       selectedCategory !== 'all' ||
       selectedSubCategory !== 'all' ||
       selectedPlatform !== 'all' ||
+      selectedDistribution !== 'all' ||
       Boolean(selectedDeveloper) ||
       searchQuery.trim().length > 0;
 
@@ -712,6 +743,7 @@ export default function ShowcasePage(): React.JSX.Element {
     selectedCategory,
     selectedSubCategory,
     selectedPlatform,
+    selectedDistribution,
     selectedDeveloper,
     searchQuery,
     sortMode,
@@ -727,6 +759,7 @@ export default function ShowcasePage(): React.JSX.Element {
     selectedCategory,
     selectedSubCategory,
     selectedPlatform,
+    selectedDistribution,
     selectedDeveloper,
     searchQuery,
     sortMode,
@@ -749,6 +782,7 @@ export default function ShowcasePage(): React.JSX.Element {
     if (selectedCategory !== 'all') count++;
     if (selectedSubCategory !== 'all') count++;
     if (selectedPlatform !== 'all') count++;
+    if (selectedDistribution !== 'all') count++;
     if (selectedDeveloper !== null) count++;
     if (searchQuery.trim().length > 0) count++;
     return count;
@@ -759,6 +793,7 @@ export default function ShowcasePage(): React.JSX.Element {
     selectedCategory,
     selectedSubCategory,
     selectedPlatform,
+    selectedDistribution,
     selectedDeveloper,
     searchQuery,
   ]);
@@ -827,6 +862,8 @@ export default function ShowcasePage(): React.JSX.Element {
               selectedPlatform={selectedPlatform}
               onSelectPlatform={handleSelectPlatform}
               availablePlatforms={availablePlatforms}
+              selectedDistribution={selectedDistribution}
+              onSelectDistribution={handleSelectDistribution}
               isCollapsed={isSidebarCollapsed}
             />
 
@@ -983,6 +1020,19 @@ export default function ShowcasePage(): React.JSX.Element {
                             type="button"
                             onClick={() => handleSelectPlatform('all')}
                             aria-label="Remove platform filter"
+                          >
+                            <FaXmark size={9} />
+                          </button>
+                        </span>
+                      )}
+
+                      {selectedDistribution !== 'all' && (
+                        <span className={styles.activeTag}>
+                          <span>{selectedDistribution === 'playStore' ? 'Play Store' : 'Open Source'}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleSelectDistribution('all')}
+                            aria-label="Remove availability filter"
                           >
                             <FaXmark size={9} />
                           </button>
@@ -1165,6 +1215,8 @@ export default function ShowcasePage(): React.JSX.Element {
         selectedPlatform={selectedPlatform}
         onSelectPlatform={handleSelectPlatform}
         availablePlatforms={availablePlatforms}
+        selectedDistribution={selectedDistribution}
+        onSelectDistribution={handleSelectDistribution}
         sortMode={sortMode}
         onSelectSortMode={handleSelectSortMode}
         onResetAll={handleResetFilters}
