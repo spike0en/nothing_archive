@@ -261,7 +261,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Dot Battery](https://play.google.com/store/apps/details?id=com.lisra.dotbattery) | RapidZapper | Battery level wallpaper |
 | [Lentlay](https://lentlay.framer.website/) | Omkar Mangalekar | Lenticular effect for images |
 | [Nothing Atmosphere](https://github.com/Shashtwat/nothing-atmosphere-wallpaper) | Shashtwat | Live wallpaper replicating the Nothing OS Atmosphere unlock blur transition for Android |
-| [Nothing Wallpaper Changer](https://github.com/NineCSdev/nothing-wallpaper-changer) | NineCSdev | Lockscreen wallpaper changer for Nothing Phone (1) |
+| [NWall](https://play.google.com/store/apps/details?id=com.ninecsdev.wallpaperchanger) | NineCSdev | Lock and home screen wallpaper rotator with folder sync, per-image zoom and pan, and an Atmosphere live wallpaper ([Repo](https://github.com/NineCSdev/nothing-wallpaper-changer)) |
 | [Snake Wall](https://play.google.com/store/apps/details?id=kalp.snake.wall) | Kalpu-24 | Interactive Snake game live wallpaper inspired by the Nothing Snake widget [Repo](https://github.com/Kalpu-24/SnakeWall) |
 
 ## Notes & Productivity
