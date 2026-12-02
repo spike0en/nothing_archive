@@ -114,33 +114,46 @@ function saveIconsCache(cache) {
   fs.writeFileSync(ICONS_CACHE_FILE, JSON.stringify(cache, null, 2));
 }
 
+/** Normalizes a Play Store image URL to a crisp 128px icon without blur/crop params. */
+function normalizePlayStoreIconUrl(rawUrl) {
+  if (!rawUrl) return null;
+  const base = rawUrl.split('=')[0];
+  return `${base}=s128`;
+}
+
 /** Scrapes the Play Store application icon URL directly from Google Play listing markup. */
-function fetchPlayStoreIcon(packageId) {
-  return new Promise((resolve) => {
-    const url = `https://play.google.com/store/apps/details?id=${packageId}&hl=en`;
-    const req = https.get(
-      url,
-      {
+async function fetchPlayStoreIcon(packageId) {
+  const url = `https://play.google.com/store/apps/details?id=${packageId}&hl=en`;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch(url, {
         headers: {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
           'Accept-Language': 'en-US,en;q=0.9',
         },
-      },
-      (res) => {
-        let data = '';
-        res.on('data', (chunk) => (data += chunk));
-        res.on('end', () => {
-          const match = data.match(/https:\/\/play-lh\.googleusercontent\.com\/[A-Za-z0-9_-]+/);
-          resolve(match ? match[0] : null);
-        });
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) {
+        if (res.status === 429 || res.status >= 500) continue;
+        return null;
       }
-    );
-    req.on('error', () => resolve(null));
-    req.setTimeout(5000, () => {
-      req.destroy();
-      resolve(null);
-    });
-  });
+      const data = await res.text();
+      const iconImg = data.match(/<img[^>]+alt=["']Icon image["'][^>]+src=["']([^"']+)["']/i)
+        || data.match(/<img[^>]+src=["']([^"']+)["'][^>]+alt=["']Icon image["']/i);
+      if (iconImg && iconImg[1]) {
+        return normalizePlayStoreIconUrl(iconImg[1]);
+      }
+      const ogImg = data.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+        || data.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+      if (ogImg && ogImg[1] && ogImg[1].includes('play-lh.googleusercontent.com')) {
+        return normalizePlayStoreIconUrl(ogImg[1]);
+      }
+      const fallbackMatch = data.match(/https:\/\/play-lh\.googleusercontent\.com\/(?:pcsb\/)?[A-Za-z0-9_-]+/);
+      return fallbackMatch ? normalizePlayStoreIconUrl(fallbackMatch[0]) : null;
+    } catch {
+    }
+  }
+  return null;
 }
 
 /** Scrapes the primary extension icon image URL from a Chrome Web Store listing. */
@@ -178,6 +191,18 @@ function fetchChromeWebStoreIcon(url) {
   });
 }
 
+/** Returns the Google favicon service URL only when it resolves with HTTP 200. */
+async function fetchGoogleFavicon(url) {
+  try {
+    const hostname = new URL(url).hostname;
+    const faviconUrl = `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
+    const res = await fetch(faviconUrl, { method: 'HEAD', signal: AbortSignal.timeout(3000) });
+    return res.ok ? faviconUrl : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Resolves the highest quality icon or logo available for a generic web URL.
  * Checks Apple Touch Icon, OpenGraph preview image, and favicons with Google favicon fallback.
@@ -190,39 +215,35 @@ async function fetchWebIcon(url) {
       },
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return null;
+    if (!res.ok) return await fetchGoogleFavicon(url);
     const html = await res.text();
 
-    const appleMatch = html.match(/<link[^>]+rel=["'](?:apple-touch-icon|apple-touch-icon-precomposed)["'][^>]+href=["']([^"']+)["']/i)
-      || html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'](?:apple-touch-icon|apple-touch-icon-precomposed)["']/i);
-    if (appleMatch && appleMatch[1]) {
-      return new URL(appleMatch[1], url).href;
+    const appleMatch = html.match(/<link[^>]+rel=(["'])(?:apple-touch-icon|apple-touch-icon-precomposed)\1[^>]+href=(["'])((?:(?!\2).)+)\2/i)
+      || html.match(/<link[^>]+href=(["'])((?:(?!\1).)+)\1[^>]+rel=(["'])(?:apple-touch-icon|apple-touch-icon-precomposed)\3/i);
+    if (appleMatch) {
+      const href = appleMatch[3] || appleMatch[2];
+      if (href) return new URL(href, url).href;
     }
 
-    const ogMatch = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]+content=["']([^"']+)["']/i)
-      || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:image|twitter:image)["']/i);
-    if (ogMatch && ogMatch[1]) {
-      const ogUrl = ogMatch[1].trim();
-      if (!ogUrl.includes('screenshot') && !ogUrl.endsWith('.mp4')) {
+    const ogMatch = html.match(/<meta[^>]+(?:property|name)=(["'])(?:og:image|twitter:image)\1[^>]+content=(["'])((?:(?!\2).)+)\2/i)
+      || html.match(/<meta[^>]+content=(["'])((?:(?!\1).)+)\1[^>]+(?:property|name)=(["'])(?:og:image|twitter:image)\3/i);
+    if (ogMatch) {
+      const ogUrl = (ogMatch[3] || ogMatch[2] || '').trim();
+      if (ogUrl && !ogUrl.includes('screenshot') && !ogUrl.endsWith('.mp4')) {
         return new URL(ogUrl, url).href;
       }
     }
 
-    const iconMatch = html.match(/<link[^>]+rel=["'](?:shortcut icon|icon)["'][^>]+href=["']([^"']+)["']/i)
-      || html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'](?:shortcut icon|icon)["']/i);
-    if (iconMatch && iconMatch[1]) {
-      return new URL(iconMatch[1], url).href;
+    const iconMatch = html.match(/<link[^>]+rel=(["'])(?:shortcut icon|icon)\1[^>]+href=(["'])((?:(?!\2).)+)\2/i)
+      || html.match(/<link[^>]+href=(["'])((?:(?!\1).)+)\1[^>]+rel=(["'])(?:shortcut icon|icon)\3/i);
+    if (iconMatch) {
+      const href = iconMatch[3] || iconMatch[2];
+      if (href) return new URL(href, url).href;
     }
 
-    const hostname = new URL(url).hostname;
-    return `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
+    return await fetchGoogleFavicon(url);
   } catch {
-    try {
-      const hostname = new URL(url).hostname;
-      return `https://www.google.com/s2/favicons?domain=${hostname}&sz=128`;
-    } catch {
-      return null;
-    }
+    return await fetchGoogleFavicon(url);
   }
 }
 
@@ -548,6 +569,23 @@ function buildDynamicCategoryHierarchy(items) {
   };
 }
 
+/** Resolves and caches a website icon URL, returning true if a new cache entry was written. */
+async function resolveCachedWebIcon(item, webUrl, iconsCache) {
+  const cacheKey = `web_${item.slug}`;
+  if (Object.hasOwn(iconsCache, cacheKey)) {
+    if (iconsCache[cacheKey]) {
+      item.iconUrl = iconsCache[cacheKey];
+    }
+    return false;
+  }
+  const fetchedIcon = await fetchWebIcon(webUrl);
+  iconsCache[cacheKey] = fetchedIcon || null;
+  if (fetchedIcon) {
+    item.iconUrl = fetchedIcon;
+  }
+  return true;
+}
+
 async function main() {
   console.log('[parse-showcase] Dynamically extracting items from docs/apps.md and docs/projects.md...');
 
@@ -559,7 +597,38 @@ async function main() {
   const pricingCache = loadPricingCache();
   let pricingFetchedCount = 0;
 
-  for (const item of [...appItems, ...projectItems]) {
+  const allParsedItems = [...appItems, ...projectItems];
+
+  // Pre-validate uncached GitHub owner avatars in parallel batches so CI runs stay fast
+  const uncachedOwners = new Set();
+  for (const item of allParsedItems) {
+    const githubUrl = item.links.github;
+    if (!item.links.playStore && !item.links.appStore && githubUrl && !ICON_OVERRIDES[item.slug]) {
+      const m = githubUrl.match(/github\.com\/([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) {
+        const ghKey = `gh_${m[1].toLowerCase()}`;
+        if (!Object.hasOwn(iconsCache, ghKey)) {
+          uncachedOwners.add(m[1]);
+        }
+      }
+    }
+  }
+  const ownersList = [...uncachedOwners];
+  for (let i = 0; i < ownersList.length; i += 20) {
+    await Promise.all(ownersList.slice(i, i + 20).map(async (owner) => {
+      const ghKey = `gh_${owner.toLowerCase()}`;
+      const avatarUrl = `https://github.com/${owner}.png?size=80`;
+      try {
+        const res = await fetch(avatarUrl, { method: 'HEAD', signal: AbortSignal.timeout(3000) });
+        iconsCache[ghKey] = res.ok ? avatarUrl : null;
+        iconsFetchedCount++;
+      } catch {
+        // Leave uncached on transient network failure so fallback still works
+      }
+    }));
+  }
+
+  for (const item of allParsedItems) {
     const playStoreUrl = item.links.playStore;
     const appStoreUrl = item.links.appStore;
     const githubUrl = item.links.github;
@@ -621,19 +690,23 @@ async function main() {
       const match = githubUrl.match(/github\.com\/([a-zA-Z0-9_-]+)/);
       if (match && match[1]) {
         const owner = match[1];
-        item.iconUrl = `https://github.com/${owner}.png?size=80`;
+        const ghKey = `gh_${owner.toLowerCase()}`;
+        if (Object.hasOwn(iconsCache, ghKey)) {
+          if (iconsCache[ghKey]) {
+            item.iconUrl = iconsCache[ghKey];
+          }
+        } else {
+          item.iconUrl = `https://github.com/${owner}.png?size=80`;
+        }
       }
-    } else if (webUrl) {
-      const cacheKey = `web_${item.slug}`;
-      if (iconsCache[cacheKey]) {
-        item.iconUrl = iconsCache[cacheKey];
-      } else {
-        const fetchedIcon = await fetchWebIcon(webUrl);
-        if (fetchedIcon) {
-          iconsCache[cacheKey] = fetchedIcon;
-          item.iconUrl = fetchedIcon;
+      if (!item.iconUrl && webUrl) {
+        if (await resolveCachedWebIcon(item, webUrl, iconsCache)) {
           iconsFetchedCount++;
         }
+      }
+    } else if (webUrl) {
+      if (await resolveCachedWebIcon(item, webUrl, iconsCache)) {
+        iconsFetchedCount++;
       }
     }
   }
