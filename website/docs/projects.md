@@ -32,6 +32,7 @@ A collection of tools for creating custom Glyph tones and compositions.
 | [Glyph Visualizer](https://github.com/SebiAi/GlyphVisualizer) | SebiAi | Desktop visualizer for .ogg compositions for Windows, Linux, and macOS |
 | [Haptificator](https://github.com/Fr4nKB/Haptificator) | Fr4nKB | Add haptics to Phone (1) compositions |
 | [Matrices](https://udaign.github.io/matrices/) | Uday | Glyph Matrix design tool [Repo](https://github.com/udaign/matrices) |
+| [Nothing Glyph Studio](https://danniel4ev.github.io/Nothing-Glyph-Studio/) | danniel4ev | Browser-based Glyph ringtone maker and simulator that turns an audio file into an installable .ogg composition for Nothing phones [Repo](https://github.com/danniel4ev/Nothing-Glyph-Studio) |
 | [Nothing Toyph Notifications](https://antonvidishchev.github.io/nothing-toyph-notifications/) | antonvidishchev | A tool for creating notification icons for the Nothing Phone (4a) Pro Glyph Matrix [Repo](https://github.com/antonvidishchev/nothing-toyph-notifications) |
 | [Osu To Glyph](https://github.com/taiixu/osu-to-glyph) | taiixu | Convert osu! beatmaps to Nothing Phone glyph ringtones |
 | [Pyglyph](https://github.com/Snakehater/pyglyph) | Snakehater | Python script for audio visualization |
@@ -150,6 +151,7 @@ Web-based applications inspired by Nothing OS.
 | [Dotted](https://dotted-tau.vercel.app/) | wwGuGuww | Dot-matrix logic puzzle web game inspired by Nothing OS with time attack and daily challenge modes [Repo](https://github.com/wwGuGuww/dotted) |
 | [Ear (Web)](https://earweb.bttl.xyz/) | RapidZapper | Control earbuds from web [Repo](https://github.com/radiance-project/ear-web) |
 | [Essential Space Web](https://prostmitwein.github.io/EssentialSpaceWeb/) | CorruptPriest | Minimalist notespace [Repo](https://github.com/CorruptPriest/EssentialSpaceWeb) |
+| [Essential Space Web Dashboard](https://essential-space.impct.digital/login) | R0STEFAN | Self-hosted, cloud-synchronized web companion for Nothing OS Essential Space with note editing, collections, and offline storage for the browser [Repo](https://github.com/R0STEFAN/Essential-Space-Web) |
 | [Flow](https://flowpo.pages.dev/) | Earendel | Pomodoro timer web app |
 | [Glyph Arcade](https://glypharcade.com/) | pauwma | Web-based arcade of minigames inspired by Nothing, including the daily Nothingdle puzzle and product and Glyph quizzes |
 | [Glyph Portal](https://glyph.suns.red/) | aero-md | Web portal with real-scale browser previews of Nothing Phone Glyph Matrix toys [Repo](https://github.com/aero-md/GlyphPortal) |
@@ -256,6 +258,7 @@ Desktop software and utilities designed with the Nothing aesthetic.
 |---------|-----------|-------------|
 | [Notes (Windows)](https://github.com/rohankishore/Notes-1) | rohankishore | Lightweight text editor and notepad for Windows with Nothing OS styling |
 | [Nothing Clock](https://github.com/AlexSUNNDER-PRY0R/nothing-clock-SS) | AlexSUNNDER-PRY0R | Clock screensaver inspired by Nothing OS with burn-in protection for Windows and macOS |
+| [Nothing Island](https://github.com/RathnamS089/NOTHING) | RathnamS089 | AirPods-style dynamic island for Nothing and CMF earbuds on macOS and Windows that shows battery and noise control when the buds connect |
 | [SelfControl Mastered](https://github.com/advegaf/selfcontrol-mastered) | advegaf | Distraction and website blocker for macOS with a Nothing-inspired interface |
 
 ### Documentation & Resources

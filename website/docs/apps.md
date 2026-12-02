@@ -34,6 +34,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Backlit](https://play.google.com/store/apps/details?id=app.backlit) | venusai | Glyph Matrix toy pack with clock faces, music bars, a charging sprout, virtual pets, a sand timer, badge messages, and a pixel drawing studio |
 | [Endless Life](https://github.com/the-ivan/endless-life) | the-ivan | An ambient, endless Game of Life for the Nothing Phone (3)'s Glyph Matrix |
 | [Glyph Bike](https://play.google.com/store/apps/details?id=com.ofishialdigital.glyphbike) | Ofishial Digital | Scrolling motorcycle game |
+| [Glyph Blocks](https://github.com/tsukubei/glyph-tetris) | tsukubei | Falling-block puzzle for the circular Glyph Matrix on Nothing Phone (3) and Phone (4a) Pro |
 | [Glyph Cade](https://github.com/bleelblep/GlyphCade/) | bleelblep | Arcade games on Glyph Matrix |
 | [Glyph Cars](https://github.com/AlyaNs1/GlyphCars) | AlyaNs1 | Car Game For Nothing Phone (3)'s Glyph Matrix |
 | [Glyph Catch](https://github.com/equalparts/glyph-catch) | equalparts | Pokémon collecting fan-game for Nothing Phone (3) |
@@ -147,6 +148,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Notify Glyph](https://github.com/mwazqa/notify-glyph) | mwazqa | Animated Glyph Matrix notification icons for AI, messaging, and social apps on Nothing Phone (3) |
 | [Odyssey Glyph](https://github.com/rickastley12/OdysseyGlyph) | rickastley12 | Turn your videos and lyrics into custom animations for the Nothing Phone (3) Glyph Matrix |
 | [Pomodoro Timer](https://github.com/PzmuV1517/GlyphPomodoroTimer) | pzmuV1517 | Pomodoro timer toy |
+| [Sorte](https://mattiagiordano27.github.io/sorte/) | mattiagiordano27 | Divination and creative writing oracle with Glyph Toys for the Nothing Phone (3), Android widgets, and a web app [Repo](https://github.com/mattiagiordano27/sorte) |
 | [Toyph](https://github.com/antonvidishchev/toyph) | antonvidishchev | A JSON-driven Glyph Toy for the Nothing Phone (4a) Pro |
 
 ## Glyph-Powered
@@ -323,6 +325,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [BoltShot](https://github.com/Red-Bolt-Design/BoltShot) | Red-Bolt-Design | Screenshot helper for Nothing style workflows |
 | [Bulk Compressor](https://github.com/steimerbyte/bulkcompressor) | steimerbyte | Batch image and video compressor for Android with in-place processing and Nothing OS styling |
 | [Crucial Space](https://github.com/LainsMain/CrucialSpace) | LainsMain | Vibe coded copy of Nothing's essential space app |
+| [Dot Island](https://github.com/Dragon56YT/Dot-Island) | Dragon56YT | Dynamic island overlay for Android that groups notifications, music, calls, timers, and quick actions in a Nothing OS-style capsule |
 | [Dynamic Droid](https://github.com/kavinagarwalagarwal-coder/dynamic-island-polish) | kavinagarwalagarwal-coder | Dynamic Island-style overlay that expands from the camera cutout to show music, calls, messages, and timers as live activities |
 | [Dynamic Island](https://github.com/VIJNESH200/Dynamic-Island) | VIJNESH200 | Dynamic Island overlay built with Jetpack Compose for CMF Phone 2 Pro |
 | [EarPhone X](https://github.com/noebachofner/EarPhonesX) | noebachofner | Linux application to control and configure Nothing and CMF earbuds |
@@ -333,17 +336,20 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Flip To Glyph Quick Tile](https://github.com/trup40/QuickTileForFlip2GlyphNP) | trup40 | A basic quick tile to toggle the Flip to Glyph setting on Nothing phones |
 | [Gadgetbridge](https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/) | [Freeyourgadget](https://codeberg.org/Freeyourgadget/Gadgetbridge#authors) | Use Bluetooth wearables without OEM apps, accounts, or cloud |
 | [Hey Battery](https://github.com/ghostyapps/HeyBattery) | Candan | Battery usage tracker |
+| [N Studio](https://github.com/ImSteazyyy/icon-formatter) | ImSteazyyy | Icon formatter for Android that restyles app icons into one Lucent plate style, then installs the pack in Nothing Launcher through Shizuku |
 | [Nothing Dashcam](https://github.com/amitskamboj/nothing-dashcam) | amitskamboj | Dashcam app for Nothing Phone (2) with support for loop recording, impact detection, call pause/resume, GPS overlay and MediaStore output |
 | [Nothing Firmware](https://play.google.com/store/apps/details?id=com.techiboy.nothingfirmware) | TechiBoy Studios | Track Nothing OS updates, firmware builds, and app changelogs |
 | [Nothing IconGen](https://github.com/linuxct/nothing-icongen) | linuxct | Generate and install translucent Nothing OS 5.0-style icon packs with automatic theme refresh |
 | [Nothing Land](https://github.com/TheGlitchh/NothingLand) | TheGlitchh | Dynamic Island-style notification and media overlay for Nothing OS |
 | [Nothing Quick Tools](https://github.com/DylanAkp/NothingQuickTools) | DylanAkp | Quick tiles for Phone (2) |
-| [Open Essential](https://github.com/CYPHERLYNX/Open-Essential) | CYPHERLYNX | Local-first alternative to Essential Space for Android to capture voice notes, screenshots, documents, and links with on-device AI search and summaries |
+| [Open Essential](https://github.com/X0D4N/Open-Essential) | X0D4N | Local-first alternative to Essential Space for Android to capture voice notes, screenshots, documents, and links with on-device AI search and summaries |
 | [Recording Light Control](https://github.com/Farpathan/Recording-Light-Control) | Farpathan | Recording light control for Phone (3) |
 | [Root My Nothing](https://github.com/ang3lo-azevedo/root-my-nothing) | ang3lo-azevedo | One-click root app for Nothing Phone (1) using CVE-2026-43499 (GhostLock) to install KernelSU without unlocking the bootloader |
 | [SaferDev](https://play.google.com/store/apps/details?id=com.abhixv.saferdev) | abhixv | Device insights tool |
 | [Sensu](https://play.google.com/store/apps/details?id=com.piyush.pie) | Piyush M. | One-handed edge pie menu for navigation gestures, system toggles, volume controls, and app shortcuts with Dot matrix styling |
 | [Side Dock](https://play.google.com/store/apps/details?id=com.sidedock.app) | Quivox Engineering | Sidebar overlay built for faster multitasking, quick tools, and smoother workflows |
+| [Something Voice Boost](https://github.com/Rdeliman/something-voice-boost) | Rdeliman | Raises voice chat and call volume on the Nothing Phone (3) speaker without root |
+| [SOT Tracker](https://github.com/IbnAlHaythamLab/SOTTracker) | IbnAlHaythamLab | Screen-on-time and battery telemetry monitor for Android with local-only data |
 | [Tapbar](https://github.com/Earendel-lab/Tapbar) | Earendel | Custom screen tap zones to launch apps and system shortcuts with gestures |
 
 ### File Managers
@@ -351,6 +357,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [Dot Files](https://play.google.com/store/apps/details?id=com.dotfiles.app) | Dotfield Studio | Clean, fast, local-first file manager |
+| [Files N Folders](https://play.google.com/store/apps/details?id=com.filesnfolders.explorer) | Yamn1hc | Minimalist file manager for Android with Nothing-inspired styling, no ads, and no data collection |
 | [N Files](https://play.google.com/store/apps/details?id=com.hearthborn.studios.nfiles) | Hearthborn | File manager built for speed, simplicity, and local control |
 | [Noid](https://play.google.com/store/apps/details?id=com.techsip.noid) | TechSip Studios | File management |
 | [Nothing Files](https://github.com/Mo-Array/Nothing-Files) | Mo-Array | Nothing OS themed file manager app |
@@ -449,6 +456,7 @@ Personal finance, budget managers, and expense tracking tools.
 |-----|-----------|-------------|
 | [Essential Expense Tracker](https://github.com/Nithin0029/Essentialkeyexpense) | Nithin0029 | Offline-first expense tracker for Android with Google Sheets sync, budget categories, and biometric lock |
 | [Mate](https://github.com/shahriaravi/MateApp) | shahriaravi | Offline personal finance and expense tracking app inspired by Nothing OS |
+| [Stash](https://github.com/Alivavi0054/stash) | Alivavi0054 | Offline budgeting app for Android with payday spending tracking, a savings goal, optional on-device AI, and Glyph Matrix support |
 
 ### General Daily Utilities
 
