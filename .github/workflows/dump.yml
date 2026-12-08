@@ -27,6 +27,11 @@ on:
         required: true
         type: boolean
         default: false
+      dry_run:
+        description: 'Skip git tag and release upload (for testing)'
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   dump:
@@ -42,11 +47,21 @@ jobs:
       }}
 
     steps:
-      - name: Maximize Github Runner Space
+      - name: Free Runner Disk Space
         if: >-
           inputs.runner_type == 'github' &&
           inputs.run_maximize_github_runner_space
-        uses: justinthelaw/maximize-github-runner-space@v0.9.0
+        run: |
+          AVAIL_GB=$(df -BG --output=avail . | tail -1 | tr -dc '0-9')
+          echo "Available disk space: ${AVAIL_GB}G"
+          if [ "$AVAIL_GB" -ge 45 ]; then
+            echo "Sufficient disk space (>=45G); skipping runner cleanup."
+            exit 0
+          fi
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/share/boost &
+          sudo swapoff /swapfile 2>/dev/null && sudo rm -f /swapfile || true
+          wait
+          df -h /
 
       - name: Checkout repo
         uses: actions/checkout@v4
@@ -56,9 +71,29 @@ jobs:
       - name: Setup environment
         if: inputs.runner_type == 'github'
         run: |
-          sudo apt update
-          sudo apt -y install python3-pip aria2 zstd p7zip-full parallel xxhash
-          python3 -m pip install gdown
+          NEED_PKGS=""
+          command -v aria2c >/dev/null 2>&1 || NEED_PKGS="$NEED_PKGS aria2"
+          command -v parallel >/dev/null 2>&1 || NEED_PKGS="$NEED_PKGS parallel"
+          if [ -n "$NEED_PKGS" ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends $NEED_PKGS
+          fi
+          if [[ "${{ inputs.urls }}" == *"drive.google.com"* ]] && ! command -v gdown >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends python3-pip
+            python3 -m pip install gdown || python3 -m pip install --break-system-packages gdown
+          fi
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tools/ota_extractor
+
+      - name: Build ota_extractor
+        run: cargo build --release --locked --manifest-path tools/ota_extractor/Cargo.toml
 
       - name: Set script permissions
         run: chmod +x scripts/dump.sh
@@ -72,13 +107,15 @@ jobs:
           echo "${{ inputs.urls }}" | tr ',' ' ' | xargs ./scripts/dump.sh
 
       - name: Create tag
+        if: ${{ !inputs.dry_run }}
         run: |
-          git fetch origin main
+          git fetch origin "${{ github.ref_name }}"
           git tag "${{ steps.dump.outputs.release_tag }}" HEAD
           for i in 1 2 3; do git push origin "${{ steps.dump.outputs.release_tag }}" && exit 0 || sleep 3; done
           exit 1
 
       - name: Upload release assets
+        if: ${{ !inputs.dry_run }}
         uses: ncipollo/release-action@v1
         with:
           artifacts: out/*
@@ -87,6 +124,13 @@ jobs:
           tag: ${{ steps.dump.outputs.release_tag }}
           name: ${{ steps.dump.outputs.release_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload dry-run hash manifest
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: dry-run-hashes-${{ steps.dump.outputs.release_tag }}
+          path: out/*-hash.sha256
 
       - name: Clean workspace
         if: always() && inputs.runner_type == 'self-hosted'

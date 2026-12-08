@@ -13,25 +13,31 @@ DETECTED_CORES=$(nproc)
 CORES=$((DETECTED_CORES > 44 ? 44 : DETECTED_CORES))
 echo "Detected $DETECTED_CORES CPU cores, using $CORES cores for parallel processing"
 
-ARIA2C_CONNECTIONS=$((CORES > 16 ? 16 : CORES))
+ARIA2C_CONNECTIONS=16
 PARALLEL_JOBS=$CORES
 COMPRESSION_THREADS=$CORES
 
-echo "Thread allocation - ARIA2C: $ARIA2C_CONNECTIONS, PARALLEL: $PARALLEL_JOBS, 7Z: $COMPRESSION_THREADS"
+echo "Thread allocation - ARIA2C: $ARIA2C_CONNECTIONS, PARALLEL: $PARALLEL_JOBS, ZSTD: $COMPRESSION_THREADS"
 
 export PARALLEL="-j$PARALLEL_JOBS"
 
-HOST_ARCH=$(uname -m)
-case "$HOST_ARCH" in
-    aarch64|arm64)
-        OTA_EXTRACTOR="$ORIGINAL_DIR/bin/arm64/ota_extractor"
-        ;;
-    x86_64|amd64|*)
-        OTA_EXTRACTOR="$ORIGINAL_DIR/bin/x86_64/ota_extractor"
-        export LD_LIBRARY_PATH="$ORIGINAL_DIR/bin/x86_64:$LD_LIBRARY_PATH"
-        ;;
-esac
-chmod +x "$OTA_EXTRACTOR" 2>/dev/null || true
+OTA_EXTRACTOR_MANIFEST="$ORIGINAL_DIR/tools/ota_extractor/Cargo.toml"
+OTA_EXTRACTOR_BIN="${OTA_EXTRACTOR:-$ORIGINAL_DIR/tools/ota_extractor/target/release/ota_extractor}"
+
+if [ ! -x "$OTA_EXTRACTOR_BIN" ] && command -v ota_extractor >/dev/null 2>&1; then
+    OTA_EXTRACTOR_BIN="$(command -v ota_extractor)"
+fi
+
+if [ ! -x "$OTA_EXTRACTOR_BIN" ]; then
+    if ! command -v cargo >/dev/null 2>&1; then
+        echo "Error: cargo is required to build ota_extractor from $OTA_EXTRACTOR_MANIFEST" >&2
+        exit 1
+    fi
+    echo "Building Rust ota_extractor..."
+    cargo build --release --manifest-path "$OTA_EXTRACTOR_MANIFEST"
+    OTA_EXTRACTOR_BIN="$ORIGINAL_DIR/tools/ota_extractor/target/release/ota_extractor"
+fi
+OTA_EXTRACTOR="$OTA_EXTRACTOR_BIN"
 
 DEVICES_JSON="$ORIGINAL_DIR/scripts/devices.json"
 OUTPUT_DIR="$ORIGINAL_DIR/out"
@@ -59,16 +65,20 @@ EOF
 }
 
 download_with_gdown() {
-    echo "Downloading with gdown: $1"
-    gdown --fuzzy "$1" -O ota.zip
+    local url="$1"
+    local out="${2:-ota.zip}"
+    echo "Downloading with gdown: $url -> $out"
+    gdown --fuzzy "$url" -O "$out"
 }
 
 download_with_aria2c() {
-    echo "Downloading with aria2c using $ARIA2C_CONNECTIONS connections: $1"
-    if ! aria2c -x$ARIA2C_CONNECTIONS -s$ARIA2C_CONNECTIONS --max-tries=5 --retry-wait=5 "$1" -o ota.zip; then
+    local url="$1"
+    local out="${2:-ota.zip}"
+    echo "Downloading with aria2c using $ARIA2C_CONNECTIONS connections: $url -> $out"
+    if ! aria2c -x$ARIA2C_CONNECTIONS -s$ARIA2C_CONNECTIONS --max-tries=5 --retry-wait=5 --summary-interval=0 "$url" -o "$out"; then
         echo "aria2c download failed. Cleaning up and falling back to curl..."
-        rm -f ota.zip ota.zip.aria2
-        if ! curl --retry 3 --retry-delay 5 -fL -o ota.zip "$1"; then
+        rm -f "$out" "${out}.aria2"
+        if ! curl --retry 3 --retry-delay 5 -fL -o "$out" "$url"; then
             echo "Error: curl download fallback failed." >&2
             exit 1
         fi
@@ -77,11 +87,12 @@ download_with_aria2c() {
 
 download_file() {
     local url="$1"
+    local out="${2:-ota.zip}"
     echo "Processing URL: $url"
     if [[ "$url" == *"drive.google.com"* ]]; then
-        download_with_gdown "$url"
+        download_with_gdown "$url" "$out"
     else
-        download_with_aria2c "$url"
+        download_with_aria2c "$url" "$out"
     fi
 }
 
@@ -130,14 +141,24 @@ detect_model() {
     echo "$detected_model"
 }
 
-if [ ! -f "$OTA_EXTRACTOR" ]; then
-    echo "Error: Extractor binary not found at $OTA_EXTRACTOR" >&2
+if [ ! -x "$OTA_EXTRACTOR" ]; then
+    echo "Error: Extractor binary not executable at $OTA_EXTRACTOR" >&2
     exit 1
 fi
-chmod +x "$OTA_EXTRACTOR"
+
+URLS=("$@")
+WORK_ROOT="$PWD"
+DL_PID=""
+cleanup_bg() {
+    if [ -n "$DL_PID" ]; then
+        kill "$DL_PID" 2>/dev/null || true
+    fi
+    rm -f "$WORK_ROOT/ota.zip" "$WORK_ROOT/ota_next.zip" "$WORK_ROOT/ota_next.zip.aria2" "$WORK_ROOT/ota.zip.aria2"
+}
+trap cleanup_bg EXIT
 
 echo "Downloading initial OTA package..."
-download_file "$1"
+download_file "${URLS[0]}" "ota.zip"
 echo "Download complete."
 
 echo "Detecting device model..."
@@ -146,42 +167,50 @@ echo "Detected model: $MODEL"
 
 if [ "$MODEL" == "UnknownModel" ]; then
     echo "Error: Auto model detection has failed!" >&2
-    rm -f ota.zip
     exit 1
 fi
 
-echo "Extracting initial payload..."
-unzip ota.zip payload.bin || { echo "Failed to unzip payload"; rm -f ota.zip; exit 1; }
-mv payload.bin payload_working.bin
-
 TAG=$(extract_version)
 FINGERPRINT=$(extract_fingerprint)
-BODY="[$TAG]($1) (full)"
-rm ota.zip
+BODY="[$TAG](${URLS[0]}) (full)"
 
 mkdir -p ota out dyn boot
 
-"$OTA_EXTRACTOR" -output_dir ota -payload payload_working.bin || { echo "Error: Failed to extract initial payload"; rm -f payload_working.bin; exit 1; }
-echo "Initial payload extracted."
-rm payload_working.bin
+# Prefetch first incremental package while extracting the initial full OTA
+if [ ${#URLS[@]} -gt 1 ]; then
+    download_file "${URLS[1]}" "ota_next.zip" &
+    DL_PID=$!
+fi
 
-shift
-for i in "$@"; do
-    echo "Processing incremental OTA: $i"
-    download_file "$i"
-    unzip ota.zip payload.bin || { echo "Failed to unzip incremental payload"; rm -f ota.zip; exit 1; }
-    mv payload.bin payload_working.bin
-    
+echo "Extracting initial payload..."
+"$OTA_EXTRACTOR" -output_dir ota -payload ota.zip -threads "$CORES" || { echo "Error: Failed to extract initial payload"; exit 1; }
+echo "Initial payload extracted."
+rm -f ota.zip
+
+for (( idx=1; idx<${#URLS[@]}; idx++ )); do
+    url="${URLS[$idx]}"
+    echo "Waiting for prefetched incremental OTA: $url"
+    if ! wait "$DL_PID"; then
+        echo "Error: Prefetch download failed for $url" >&2
+        exit 1
+    fi
+    DL_PID=""
+    mv ota_next.zip ota.zip
+
     TAG=$(extract_version)
     FINGERPRINT=$(extract_fingerprint)
-    BODY="$BODY -> [$TAG]($i)"
-    rm ota.zip
+    BODY="$BODY -> [$TAG]($url)"
+
+    if [ $((idx + 1)) -lt ${#URLS[@]} ]; then
+        download_file "${URLS[$((idx + 1))]}" "ota_next.zip" &
+        DL_PID=$!
+    fi
 
     mkdir -p ota_new
-    "$OTA_EXTRACTOR" -input_dir ota -output_dir ota_new -payload payload_working.bin || { echo "Error: Failed to extract incremental payload for $i"; rm -f payload_working.bin; exit 1; }
+    "$OTA_EXTRACTOR" -input_dir ota -output_dir ota_new -payload ota.zip -threads "$CORES" -prune_input || { echo "Error: Failed to extract incremental payload for $url"; exit 1; }
+    rm -f ota.zip
     rm -rf ota
     mv ota_new ota
-    rm payload_working.bin
 done
 
 BODY=$(printf "%s\n\n**Fingerprint:**\n%s" "$BODY" "${FINGERPRINT//|/$'\n'}")
@@ -198,7 +227,7 @@ LOGICAL_PARTITIONS=$(jq -r --arg model "$MODEL" '.devices[$model].logical_partit
 
 if [ -z "$BOOT_PARTITIONS" ] || [ "$BOOT_PARTITIONS" == "null" ] || [ -z "$LOGICAL_PARTITIONS" ] || [ "$LOGICAL_PARTITIONS" == "null" ]; then
     echo "Error: Could not find partition info for model '$MODEL' in $DEVICES_JSON or jq failed." >&2
-    rm -f ota.zip payload_working.bin
+    rm -f ota.zip
     exit 1
 fi
 
@@ -233,22 +262,31 @@ generate_metadata_notice > spike0en_nothing_archive.txt
 [ -d "../boot" ] && cp spike0en_nothing_archive.txt ../boot/
 [ -d "../dyn" ] && cp spike0en_nothing_archive.txt ../dyn/
 
-echo "Archiving images using optimized compression settings..."
+echo "Archiving images using Rust streaming .tar.zst..."
 
+BOOT_PACK_PID=""
+FW_PACK_PID=""
 if [ -d "../boot" ] && [ "$(ls -A ../boot 2>/dev/null)" ]; then
-    (cd ../boot && 7z a -mmt$COMPRESSION_THREADS -mx6 ../out/${TAG}-image-boot.7z * && rm -rf ../boot) &
+    "$OTA_EXTRACTOR" pack -input_dir ../boot -output "../out/${TAG}-image-boot.tar.zst" -level 15 -threads "$COMPRESSION_THREADS" -prune &
+    BOOT_PACK_PID=$!
 fi
 
 if [ -d "../ota" ] && [ "$(ls -A ../ota 2>/dev/null)" ]; then
-    (cd ../ota && 7z a -mmt$COMPRESSION_THREADS -mx6 ../out/${TAG}-image-firmware.7z * && rm -rf ../ota) &
+    "$OTA_EXTRACTOR" pack -input_dir ../ota -output "../out/${TAG}-image-firmware.tar.zst" -level 15 -threads "$COMPRESSION_THREADS" -prune &
+    FW_PACK_PID=$!
 fi
 
-# Split dynamic/super partition images into 2GB chunks to stay under release upload limits
+[ -n "$BOOT_PACK_PID" ] && wait "$BOOT_PACK_PID"
+[ -n "$FW_PACK_PID" ] && wait "$FW_PACK_PID"
+
+# Split dynamic/super partition images into 1950 MiB chunks (<2 GiB GitHub Release limit) with long-distance dedup
 if [ -d "../dyn" ] && [ "$(ls -A ../dyn 2>/dev/null)" ]; then
-    (cd ../dyn && 7z a -mmt$COMPRESSION_THREADS -mx6 -v2000M ../out/${TAG}-image-logical.7z * && rm -rf ../dyn) &
+    LOGICAL_ZSTD_LEVEL=6
+    if [ "$COMPRESSION_THREADS" -gt 8 ]; then
+        LOGICAL_ZSTD_LEVEL=10
+    fi
+    "$OTA_EXTRACTOR" pack -input_dir ../dyn -output "../out/${TAG}-image-logical.tar.zst" -level "$LOGICAL_ZSTD_LEVEL" -threads "$COMPRESSION_THREADS" -window_log 27 -split_mib 1950 -prune
 fi
-
-wait
 
 echo "Setting GitHub Actions outputs..."
 

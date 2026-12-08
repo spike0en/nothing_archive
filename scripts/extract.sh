@@ -8,14 +8,6 @@ echo ""
 echo "Extraction Utility for Nothing Archive Files"
 echo "---------------------------------------------------------"
 
-if ! command -v 7z &> /dev/null; then
-    echo "[ERROR] 7z command not found!"
-    echo "Please install 7-zip (e.g., sudo apt install p7zip-full or dnf install p7zip)"
-    exit 1
-fi
-
-echo "[INFO] 7-zip found at: $(command -v 7z)"
-
 # Setup working directory (assumes script is placed alongside archives)
 ORIGINAL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ORIGINAL_DIR" || exit 1
@@ -26,19 +18,43 @@ BOOT=0
 FIRMWARE=0
 LOGICAL=0
 
-# Detect available category archives securely
+# Detect available category archives (.tar.zst and legacy .7z)
 shopt -s nullglob
-boot_files=(*-image-boot.7z)
-firmware_files=(*-image-firmware.7z)
-logical_files=(*-image-logical.7z.001)
+boot_files=(*-image-boot.tar.zst *-image-boot.7z *-image-boot.7z.001)
+firmware_files=(*-image-firmware.tar.zst *-image-firmware.7z *-image-firmware.7z.001)
+logical_zst_single=(*-image-logical.tar.zst)
+logical_zst_parts=(*-image-logical.tar.zst.001)
+logical_7z_files=(*-image-logical.7z *-image-logical.7z.001)
 shopt -u nullglob
 
 if [ ${#boot_files[@]} -gt 0 ]; then BOOT=1; fi
 if [ ${#firmware_files[@]} -gt 0 ]; then FIRMWARE=1; fi
-if [ ${#logical_files[@]} -gt 0 ]; then LOGICAL=1; fi
+if [ ${#logical_zst_single[@]} -gt 0 ] || [ ${#logical_zst_parts[@]} -gt 0 ] || [ ${#logical_7z_files[@]} -gt 0 ]; then LOGICAL=1; fi
 
 if [ $BOOT -eq 0 ] && [ $FIRMWARE -eq 0 ] && [ $LOGICAL -eq 0 ]; then
     echo "[WARNING] No valid image files found for extraction!"
+    exit 1
+fi
+
+NEED_ZST=0
+NEED_7Z=0
+for f in "${boot_files[@]}" "${firmware_files[@]}" "${logical_zst_single[@]}" "${logical_zst_parts[@]}"; do
+    [[ "$f" == *.tar.zst* ]] && NEED_ZST=1
+    [[ "$f" == *.7z* ]] && NEED_7Z=1
+done
+[ ${#logical_7z_files[@]} -gt 0 ] && NEED_7Z=1
+
+if [ $NEED_ZST -eq 1 ]; then
+    if ! command -v tar &> /dev/null || ! command -v zstd &> /dev/null; then
+        echo "[ERROR] tar and zstd commands are required to extract .tar.zst archives!"
+        echo "Please install them (e.g., sudo apt install tar zstd or brew install zstd)"
+        exit 1
+    fi
+fi
+
+if [ $NEED_7Z -eq 1 ] && ! command -v 7z &> /dev/null; then
+    echo "[ERROR] 7z command not found for legacy .7z archives!"
+    echo "Please install 7-zip (e.g., sudo apt install p7zip-full or dnf install p7zip)"
     exit 1
 fi
 
@@ -95,22 +111,40 @@ echo ""
 echo "Extracting files..."
 echo "---------------------------------------------------------"
 
+extract_archive_file() {
+    local archive="$1"
+    if [[ "$archive" == *.tar.zst ]]; then
+        tar --zstd -xf "$archive" -C "$EXTRACT_DIR"
+    else
+        7z x "$archive" -aoa -o"$EXTRACT_DIR"
+    fi
+}
+
 if [ $EXTRACT_BOOT -eq 1 ]; then
     for f in "${boot_files[@]}"; do
         echo "[EXTRACT] $f"
-        7z x "$f" -aoa -o"$EXTRACT_DIR"
+        extract_archive_file "$f"
     done
 fi
 
 if [ $EXTRACT_FIRMWARE -eq 1 ]; then
     for f in "${firmware_files[@]}"; do
         echo "[EXTRACT] $f"
-        7z x "$f" -aoa -o"$EXTRACT_DIR"
+        extract_archive_file "$f"
     done
 fi
 
 if [ $EXTRACT_LOGICAL -eq 1 ]; then
-    for f in "${logical_files[@]}"; do
+    for f in "${logical_zst_single[@]}"; do
+        echo "[EXTRACT] $f"
+        tar --zstd -xf "$f" -C "$EXTRACT_DIR"
+    done
+    for f in "${logical_zst_parts[@]}"; do
+        local_prefix="${f%.001}"
+        echo "[EXTRACT] $f - Multi-part .tar.zst stream"
+        cat "${local_prefix}."[0-9][0-9][0-9] | tar --zstd -xf - -C "$EXTRACT_DIR"
+    done
+    for f in "${logical_7z_files[@]}"; do
         echo "[EXTRACT] $f - Multi-part archive"
         7z x "$f" -aoa -o"$EXTRACT_DIR"
     done
