@@ -147,5 +147,14 @@
     "iconUrl": "https://play-lh.googleusercontent.com/7lzPdQLvZF48McNYAtnn1FHCD_MxXU26IvUBqmi0q1wUHSJGv8g42Fm7HKu7yXxEecaYKaPSNcttAglmTnLZOg",
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.nothing.glyph&hl=en&gl=us",
     "changelog": "Manage and discover all your Glyph experiences in one app"
+  },
+  "com.nothing.napkin": {
+    "name": "Essential",
+    "versionName": "1.0.9",
+    "publishedAt": "2026-12-08T16:19:49+00:00",
+    "discoveredAt": "2026-12-08T17:37:00.327741+00:00",
+    "iconUrl": "https://play-lh.googleusercontent.com/vUdNvvfRARW8TfGv84G2O25G8qFAJIIYLwIa18KKJmvMCiBToRhIhubcXQLJ-nhVKb1cTyMczqO6RG2_Uk3nHg",
+    "playStoreUrl": "https://play.google.com/store/apps/details?id=com.nothing.napkin&hl=en&gl=us",
+    "changelog": "Bug fixes and stability improvements."
   }
 }
