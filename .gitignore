@@ -41,3 +41,6 @@ yarn-error.log*
 # Local Workspace
 .local/
 
+# Rust OTA Extractor
+tools/ota_extractor/target/
+
