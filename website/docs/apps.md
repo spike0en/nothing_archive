@@ -130,6 +130,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Glyph Nothing](https://github.com/manttii/Glphy-Nothing) | manttii | Create, preview, and trigger custom Glyph Matrix animations on Nothing phones |
 | [Glyph Pings](https://github.com/vsfarooqkhan/glyph-ping) | vsfarooqkhan | Display app logos and scrolling sender names on the Nothing Phone (3) Glyph Matrix for incoming messages |
 | [Glyph Pomodoro](https://github.com/itsmixu/glyph-pomo) | itsmixu | Pomodoro timer for the Nothing Phone (4a) Pro's Glyph Matrix |
+| [Glyph Receiver](https://github.com/cookiedcdev/Glyph-Receiver) | cookiedcdev | Mirror a computer screen on the Nothing Phone (3) Glyph Matrix and control media or hotkeys with the Glyph Button |
 | [Glyph Stopwatch](https://github.com/Sturdy7435/GlyphStopwatch) | Sturdy7435 | A simple stopwatch for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph Studio](https://play.google.com/store/apps/details?id=tech.abra.glyphstudio) | AbraDev | Generate custom ringtones and real-time audio visualizations for both Glyph LEDs and the Glyph Matrix |
 | [Glyph Temperature](https://github.com/Gabelloide/GlyphTemperatureToy) | Gabelloide | Displays CPU, battery, and GPU temperatures with a scrolling history plot on the Nothing Phone (3) Glyph Matrix |
@@ -228,6 +229,7 @@ Icon packs styled for the Nothing aesthetic.
 | [Jimtendo (3)](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpack3) | Jimtendo |
 | [Jimtendo Lite](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpacklite) | Jimtendo |
 | [Jimtendo Transparent](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpacktransparent) | Jimtendo |
+| [Lucent Pack](https://play.google.com/store/apps/details?id=com.techiboystudios.lucentpack) | TechiBoy Studios |
 | [N Thing Adaptive](https://play.google.com/store/apps/details?id=com.nothing.icon.free) | JustNewDesigns |
 | [Nothing Much](https://github.com/TeamNothingMuch/NothingMuch) | TeamNothingMuch |
 | [Nothing Translucent Icons](https://github.com/SyedSibtain9/NothingTranslucentIcons) | SyedSibtain9 |
@@ -244,6 +246,7 @@ Custom widgets for the home screen, from system monitors to minimalist tools.
 | [Essential Widgets](https://github.com/Essential-Dots/Essential-Widgets) | Apheff | Personalized widgets made by the community |
 | [N Deck](https://play.google.com/store/apps/details?id=com.rszczotka.ndeck) | rszczotka | A Nothing-inspired music widget for Android that turns album art into a clean, personal player on your home screen |
 | [n0w](https://github.com/codewec/n0w) | codewec | Calendar widget app |
+| [Nothing Lab](https://github.com/bijay085/NothingLab) | bijay085 | Nothing-style home-screen widgets, live wallpapers, and Phone (4a) Pro Glyph Matrix animations |
 | [Quick Contacts](https://play.google.com/store/apps/details?id=com.nihilapplications.quickcontactlist) | Martin Diermayr | Create and set contacts widgets on the homescreen |
 | [RTMON](https://github.com/n1th1n-19/RTMON) | n1th1n-19 | Real-time system monitoring widget |
 | [Something KWGT](https://play.google.com/store/apps/details?id=something.nothing.kwgt.widgets.pro.pack) | Pickerry Apps | Nothing inspired KWGT pack |
@@ -324,8 +327,11 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Battery Info](https://github.com/burakdede0/NothingBatteryHealth) | burakdede0 | One-tap launcher shortcut to open the hidden Nothing OS battery health and information screen directly |
 | [BoltShot](https://github.com/Red-Bolt-Design/BoltShot) | Red-Bolt-Design | Screenshot helper for Nothing style workflows |
 | [Bulk Compressor](https://github.com/steimerbyte/bulkcompressor) | steimerbyte | Batch image and video compressor for Android with in-place processing and Nothing OS styling |
+| [CMF Watch Client](https://github.com/ArunaK-netizen/cmf_watch_client) | ArunaK-netizen | Independent Android companion app for CMF by Nothing smartwatches with Bluetooth LE health sync, settings, and watch-face support |
 | [Crucial Space](https://github.com/LainsMain/CrucialSpace) | LainsMain | Vibe coded copy of Nothing's essential space app |
 | [Dot Island](https://github.com/Dragon56YT/Dot-Island) | Dragon56YT | Dynamic island overlay for Android that groups notifications, music, calls, timers, and quick actions in a Nothing OS-style capsule |
+| [Dotch](https://play.google.com/store/apps/details?id=com.dotch) | DotGrid | Dynamic island overlay for Android around the front camera with media controls, calls, notifications, and timers |
+| [DotWatt](https://play.google.com/store/apps/details?id=com.dotwatt) | DotGrid | Battery health monitor for Android that tracks charging current, voltage, temperature, cycle counts, and cable ratings |
 | [Dynamic Droid](https://github.com/kavinagarwalagarwal-coder/dynamic-island-polish) | kavinagarwalagarwal-coder | Dynamic Island-style overlay that expands from the camera cutout to show music, calls, messages, and timers as live activities |
 | [Dynamic Island](https://github.com/VIJNESH200/Dynamic-Island) | VIJNESH200 | Dynamic Island overlay built with Jetpack Compose for CMF Phone 2 Pro |
 | [EarPhone X](https://github.com/noebachofner/EarPhonesX) | noebachofner | Linux application to control and configure Nothing and CMF earbuds |
@@ -395,6 +401,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [Dotboard](https://github.com/amal-infosec/dotboard) | amal-infosec | Android keyboard inspired by Nothing OS with NDOT typography and monochromatic theme |
+| [Dotype](https://play.google.com/store/apps/details?id=com.dotype) | DotGrid | Offline Android keyboard with glide typing, local spell correction, clipboard tools, and on-device translation |
 | [Keyboard By Voidwarelabs](https://play.google.com/store/apps/details?id=com.voidware.keyboard) | VoidwareLabs | Fast, privacy-first AI keyboard with smart suggestions and voice input. |
 | [N Board](https://github.com/MathieuDvv/Nboard) | MathieuDvv | Nothing-inspired keyboard with AI tools |
 | [N Keyboard](https://github.com/arunk140/nth-kbd) | arunk14 | Themed keyboard |
