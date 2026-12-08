@@ -42,7 +42,7 @@ Devices running stock, unmodified partitions (including standard devices with a 
    - Note down the build number.  
 
 2. Fetch stock images for your current firmware build:  
-   - Download the `-boot-image.7z` file from the [firmware index](/docs/firmware).  
+   - Download the `-image-boot.tar.zst` file (or legacy `-image-boot.7z` on older releases) from the [firmware index](/docs/firmware).  
    - Extract the archive to obtain `.img` files.  
 
 3. Identify the required partitions:  
@@ -365,7 +365,7 @@ C. **Fetch Stock Boot / Init_boot Image**
 - Navigate to the [release index](/docs/firmware).
 - Select your **device model**
 - Open **OTA Images** for your exact build
-- Download the corresponding archive: `*-image-boot.img.7z` from release assets.
+- Download the corresponding archive: `*-image-boot.tar.zst` (or legacy `*-image-boot.7z` on older releases) from release assets.
 
 - Extract the archive and locate:
   - `init_boot.img` **(preferred, if present)**
@@ -684,7 +684,7 @@ B. **Method 2: Recovery Sideload**
 #### Fastboot-Based ROMs
 
 :::note
-- Fastboot-based ROMs often require a specific version of the base Nothing OS firmware before installation. Please consult the maintainer's release notes. You can obtain base firmware images from the `image-firmware.7z` archive from the OTA releases section in the [firmware](/docs/firmware) page.
+- Fastboot-based ROMs often require a specific version of the base Nothing OS firmware before installation. Please consult the maintainer's release notes. You can obtain base firmware images from the `-image-firmware.tar.zst` archive (or legacy `-image-firmware.7z` on older releases) in the [firmware](/docs/firmware) page.
 :::
 
 A. **Prerequisites**
@@ -728,28 +728,24 @@ Run the following command depending on the type of flash you want to perform:
 :::
 
 A. **Preparation of Flashing Folder:**
-  - Download the following files for your device model and firmware build, and place them in a dedicated folder:
-    - image-boot.7z
-    - image-firmware.7z
-    - image-logical.7z.001-00x
-    - `-hash.sha256` - This is optional but recommended for verifying file integrity and detecting missing parts.
+  - Download the release archives for your device model and firmware build into a dedicated folder:
+    - `-image-boot.tar.zst` (or legacy `-image-boot.7z`)
+    - `-image-firmware.tar.zst` (or legacy `-image-firmware.7z`)
+    - `-image-logical.tar.zst` / `-image-logical.tar.zst.001-00x` (or legacy `-image-logical.7z.001-00x`)
+    - `-hash.sha256` - Recommended for verifying file integrity and detecting missing parts.
 
-  - Install 7-Zip from https://www.7-zip.org/
-
-  - Optional (**recommended**): You can use extraction scripts instead of manual steps:
-    - [Windows](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.bat)
-    - [Bash](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.sh)
+  - Optional (**recommended**): Use the extraction scripts, which auto-detect both `.tar.zst` and legacy `.7z` / `.7z.001` split archives:
+    - [Windows](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.bat) (uses built-in Windows 10/11 `tar.exe` for `.tar.zst`, and 7-Zip from https://www.7-zip.org/ only when legacy `.7z` files are present)
+    - [Bash](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.sh) (uses `tar` + `zstd` for `.tar.zst`, and `p7zip-full` only when legacy `.7z` files are present)
     - Run the script from the same folder where the downloaded files are located.
 
-  - Extract files:
-    - Windows: Right-click → Extract to "*\"
-    - Bash users: `7za -y x "*.7z*"`
+  - Manual extraction (if not using the scripts):
+    - Windows (`.tar.zst`): Extract single files with `tar --zstd -xf <file>.tar.zst`, or use `extract.bat` for split `.tar.zst.001-00x` parts.
+    - Bash (`.tar.zst`): `for f in *.tar.zst; do tar --zstd -xf "$f"; done` and `cat *-image-logical.tar.zst.[0-9][0-9][0-9] | tar --zstd -xf -`
+    - Legacy `.7z` / `.7z.001` releases: Install 7-Zip (Windows) or `p7zip-full` (Linux), then right-click → Extract to `*\` on Windows or run `7za -y x "*.7z*"` in Bash.
 
-  - In rare cases, download managers may modify the extensions of split logical files.
-  - Rename:
-    - `-image-logical.7z.001.7z` → `-image-logical.7z.001`
-    - `-image-logical.7z.002.7z` → `-image-logical.7z.002`
-  - Then retry the extraction.
+  - In rare cases, download managers rename split logical files:
+    - Rename `-image-logical.tar.zst.001.tar.zst` → `-image-logical.tar.zst.001` (or `-image-logical.7z.001.7z` → `-image-logical.7z.001`, and similarly for `.002`, etc.), then retry extraction.
 
 B. **Proceeding with Flashing:**
   - Install compatible USB drivers from [compatible Android USB drivers](https://developer.android.com/studio/run/win-usb).

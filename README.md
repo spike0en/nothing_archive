@@ -56,7 +56,7 @@ The live site at [nothingarchive.tech](https://nothingarchive.tech/) indexes fir
 **Firmware authenticity**
 
 - **Official sources**: Firmware links point to OEM-signed packages on Google or Nothing CDNs, with `archive.org` mirrors when official links expire.
-- **Unmodified extraction**: [`.github/workflows/dump.yml`](.github/workflows/dump.yml) runs [`scripts/dump.sh`](scripts/dump.sh) with AOSP `ota_extractor` to unpack raw `.img` files without repacking or modifying system data.
+- **Unmodified extraction**: [`.github/workflows/dump.yml`](.github/workflows/dump.yml) runs [`scripts/dump.sh`](scripts/dump.sh) with [`tools/ota_extractor`](tools/ota_extractor/) to unpack raw `.img` files, regenerate AOSP dm-verity/FEC data, verify SHA-256 hashes, and pack `.tar.zst` archives (older legacy releases use `.7z` / `.7z.001`).
 - **Release verification**: Every [GitHub Release](https://github.com/spike0en/nothing_archive/releases) includes the source OTA URLs, the workflow run log (valid for 90 days), and a `<TAG>-hash.sha256` checksum manifest.
 
 ## Repository layout
@@ -65,7 +65,7 @@ The live site at [nothingarchive.tech](https://nothingarchive.tech/) indexes fir
 | :--- | :--- |
 | [`website/`](website/) | Docusaurus 3 site, React components, prebuild data scripts, and Markdown docs |
 | [`scripts/`](scripts/) | Automated OTA extraction pipeline (`dump.sh`), device partition manifest (`devices.json`), and local archive helpers |
-| [`bin/`](bin/) | Prebuilt `ota_extractor` binaries and shared libraries for `arm64` and `x86_64` Linux |
+| [`tools/ota_extractor/`](tools/ota_extractor/) | Rust OTA payload extractor, pure-Rust dm-verity/FEC generator, and streaming `.tar.zst` archiver |
 | [`.github/workflows/`](.github/workflows/) | GitHub Actions workflows for firmware dumps (`dump.yml`), site deployment (`deploy.yml`), and monthly link checks (`link-checker.yml`) |
 | [`assets/`](assets/) | Reference screenshots for OTA sideloading |
 
@@ -106,7 +106,7 @@ Nothing Archive uses separate licenses for code, curated documentation, extracti
 
 - **Documentation and firmware tables**: Licensed under [CC BY-NC 4.0](LICENSE). CC BY-NC 4.0 and EU TDM Article 4 terms prohibit commercial generative AI model training and automated scraping.
 - **Website source and automation scripts**: Code under [`website/`](website/) (excluding `website/docs/` content) and [`scripts/`](scripts/) uses the [MIT License](LICENSE-MIT).
-- **Extraction binaries**: `ota_extractor` and its shared libraries under [`bin/`](bin/) come from AOSP and Chromium under Apache 2.0 and BSD-3-Clause terms. See [`bin/README.md`](bin/README.md).
+- **Extraction tooling**: Code under [`tools/ota_extractor/`](tools/ota_extractor/) is licensed under Apache License 2.0 and built from source on any host architecture (`x86_64`, `arm64`, etc.).
 - **OEM firmware and product assets**: Nothing Technology Limited owns all official OTA links, system APKs, device renders, and manuals. We index them for non-commercial recovery and hardware identification under nominative fair use.
 - **Project branding and fonts**: Brand graphics under `website/static/img/brand/` are proprietary to Nothing Archive. Font licensing details live in [`website/static/fonts/README.md`](website/static/fonts/README.md), and image licensing details live in [`website/static/img/README.md`](website/static/img/README.md).
 

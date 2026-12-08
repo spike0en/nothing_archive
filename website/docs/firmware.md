@@ -42,12 +42,14 @@ import PartitionExplorer from '@site/src/components/PartitionExplorer/PartitionE
 
 ## Categorization
 
-The unmodified stock OTA image files are archived in `.7z` format and categorized into three groups: Boot, Firmware, and Logical.
+The unmodified stock OTA image files are categorized into three groups: Boot, Firmware, and Logical.
+Releases use `.tar.zst` archives (with `logical` split into `.tar.zst.001-00x` parts under 2 GiB when needed), while older legacy releases use `.7z` and split `.7z.001-00x` archives.
+Both [extract.bat](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.bat) and [extract.sh](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.sh) auto-detect and extract either format.
 
 <details>
   <summary>Nothing Devices</summary>
 
-| Device | Boot (`-image-boot.7z`) | Firmware (`-image-firmware.7z`) | Logical (`-image-logical.7z.001-00x`) |
+| Device | Boot (`-image-boot.tar.zst`) | Firmware (`-image-firmware.tar.zst`) | Logical (`-image-logical.tar.zst.001-00x`) |
 | :--- | :--- | :--- | :--- |
 | **Phone (3)** | `boot, dtbo, init_boot, recovery, vbmeta, vbmeta_system, vbmeta_vendor, vendor_boot` (Total: 8) | `abl, aop, aop_config, bluetooth, cpucp, cpucp_dtb, devcfg, dsp, featenabler, hyp, imagefv, keymaster, modem, multiimgoem, multiimgqti, pvmfw, qupfw, shrm, soccp_dcd, soccp_debug, tz, uefi, uefisecapp, xbl, xbl_config, xbl_ramdump` (Total: 26) | `odm, product, system, system_dlkm, system_ext, vendor, vendor_dlkm` (Total: 7) |
 | **Phone (2)** | `boot, dtbo, vendor_boot, recovery, vbmeta, vbmeta_system, vbmeta_vendor` (Total: 7) | `abl, aop, aop_config, bluetooth, cpucp, devcfg, dsp, featenabler, hyp, imagefv, keymaster, modem, multiimgoem, multiimgqti, qupfw, qweslicstore, shrm, tz, uefi, uefisecapp, xbl, xbl_config, xbl_ramdump` (Total: 23) | `system, system_ext, product, vendor, vendor_dlkm, odm` (Total: 6) |
@@ -64,7 +66,7 @@ The unmodified stock OTA image files are archived in `.7z` format and categorize
 <details>
   <summary>CMF by Nothing Devices</summary>
 
-| Device | Boot (`-image-boot.7z`) | Firmware (`-image-firmware.7z`) | Logical (`-image-logical.7z.001-00x`) |
+| Device | Boot (`-image-boot.tar.zst`) | Firmware (`-image-firmware.tar.zst`) | Logical (`-image-logical.tar.zst.001-00x`) |
 | :--- | :--- | :--- | :--- |
 | **Phone (2) Pro** | `boot, dtbo, init_boot, vendor_boot, vbmeta` (Total: 5) | `apusys, ccu, connsys_bt, connsys_gnss, connsys_wifi, dpm, gpueb, gz, lk, logo, mcf_ota, modem, mcupm, pi_img, preloader_raw, scp, spmfw, sspm, tee, vcp` (Total: 20) | `odm, vendor, system_ext, system, vendor_dlkm, odm_dlkm, system_dlkm, product, vbmeta_system, vbmeta_vendor` (Total: 10) |
 | **Phone (1)** | `boot, dtbo, init_boot, vendor_boot, vbmeta` (Total: 5) | `apusys, ccu, connsys_bt, connsys_gnss, connsys_wifi, dpm, gpueb, gz, lk, logo, mcf_ota, modem, mcupm, pi_img, preloader_raw, scp, spmfw, sspm, tee, vcp` (Total: 20) | `odm, vendor, system_ext, system, vendor_dlkm, odm_dlkm, system_dlkm, product, vbmeta_system, vbmeta_vendor` (Total: 10) |
