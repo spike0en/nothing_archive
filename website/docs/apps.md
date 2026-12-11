@@ -182,6 +182,7 @@ Apps that integrate with the Glyph interface on Nothing phones.
 | [Glyph Charging Meter](https://github.com/swrneko/ngcm) | swrneko | Displays smooth battery level progress and plug-in animations on the Glyph LEDs of Nothing Phone (3a) while charging |
 | [Glyph Essentials](https://play.google.com/store/apps/details?id=com.tldc.essentials) | GlyphLab | Advanced customisation for Glyph notifications |
 | [Glyph Nexus](https://play.google.com/store/apps/details?id=com.voidtechstudios.smartglyph) | Experion Labs | Advanced notification control including Glyph Timer |
+| [Glyph Notify](https://github.com/NwhMartin/GlyphNotify) | NwhMartin | Plays Glyph light patterns per app, contact, or keyword on the Nothing Phone (4a). |
 | [Glyph Unlock Pulse](https://play.google.com/store/apps/details?id=com.singularityux.glyphunlockpulse) | Singularity Design | Customize device unlock with animated glyphs |
 | [Nothing Charging Meter](https://github.com/BroCoder007/NothiNGChargingMeter) | BroCoder007 | Minimalist charging indicator for Nothing Phone (3a) |
 | [Nothing Phone Battery Notification](https://github.com/f3bruary/nothing-phone-battery-notification) | f3bruary | Red Glyph LED notifier with customizable low battery patterns for Phone (4a) |
@@ -316,6 +317,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Joyous Remap](https://github.com/joyousyun/Joyous-Remap) | joyousyun | Remap the Essential Key on Nothing and CMF phones without root or ADB using press patterns, per-app profiles, a floating Quick Menu, and screen-off media controls |
 | [Kea](https://play.google.com/store/apps/details?id=com.techiboystudios.kea) | TechiBoy Studios | Remap hardware buttons with single, double, triple, or long press actions and adaptive detection |
 | [Nothing Button Remapper](https://github.com/THE-TECH-CHANGER/NothingButtonRemapper) | THE-TECH-CHANGER | Remap the Essential Key on Nothing Phone without root access |
+| [Remapper](https://github.com/lobhasap/remapper) | lobhasap | Remaps the Essential Key and motion gestures to any action on the Nothing Phone (3) without root. |
 | [Sidecue](https://github.com/shashh-hash/sidecue) | shashh-hash | Remap the Essential Key with custom press actions, Glyph Matrix feedback, and auto-pause features |
 | [The Everything Key](https://play.google.com/store/apps/details?id=com.spandone.everythingkey) | spandone | Essential key remapper |
 
@@ -327,6 +329,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Battery Info](https://github.com/burakdede0/NothingBatteryHealth) | burakdede0 | One-tap launcher shortcut to open the hidden Nothing OS battery health and information screen directly |
 | [BoltShot](https://github.com/Red-Bolt-Design/BoltShot) | Red-Bolt-Design | Screenshot helper for Nothing style workflows |
 | [Bulk Compressor](https://github.com/steimerbyte/bulkcompressor) | steimerbyte | Batch image and video compressor for Android with in-place processing and Nothing OS styling |
+| [CMF True Stereo Manager](https://github.com/Dr-Essence/CMF-true-stereo-manager) | Dr-Essence | Root companion app for the CMF True Stereo module on CMF Phone 1. |
 | [CMF Watch Client](https://github.com/ArunaK-netizen/cmf_watch_client) | ArunaK-netizen | Independent Android companion app for CMF by Nothing smartwatches with Bluetooth LE health sync, settings, and watch-face support |
 | [Crucial Space](https://github.com/LainsMain/CrucialSpace) | LainsMain | Vibe coded copy of Nothing's essential space app |
 | [Dot Island](https://github.com/Dragon56YT/Dot-Island) | Dragon56YT | Dynamic island overlay for Android that groups notifications, music, calls, timers, and quick actions in a Nothing OS-style capsule |
@@ -429,6 +432,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
+| [Calendar](https://github.com/Kixelar/Calendar) | Kixelar | Android calendar with Google sync or offline use and dot-matrix styling. |
 | [Dot Alarm](https://play.google.com/store/apps/details?id=com.appdexon.alarmdot) | App Dexon | Offline, ad-free alarm clock app with a 96-dot 24-hour visual timeline for single-tap alarm setup |
 | [Dot Cal](https://play.google.com/store/apps/details?id=com.dotfield.dotcal) | Dotfield Studio | Minimalist calendar app inspired by Nothing OS |
 | [Dotpray](https://github.com/muev-d-between/dotpray) | muev-d-between | Offline prayer clock and home-screen widgets for Android with Nothing OS styling |

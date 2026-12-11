@@ -57,6 +57,7 @@ Community-built widgets inspired by Nothing OS for various platforms and desktop
 | [Nothing Display Toggle](https://github.com/fatihaydost/nothing-display-toggle) | fatihaydost | KDE Plasma 6 widget to toggle connected displays for Linux |
 | [Nothing KDE Widgets](https://github.com/jaxparrow07/nothing-kde-widgets) | jaxparrow07 | Nothing OS themed widgets for KDE Plasma |
 | [Nothing KWGT](https://github.com/AumGupta/KWGT-Widgets) | AumGupta | KWGT widgets |
+| [Nothing UX](https://github.com/harrymccudden-max/Nothing-UX) | harrymccudden-max | Nothing OS-inspired Rainmeter widgets and Windhawk taskbar style for Windows 11. |
 | [Rainmeter Nothing Widgets](https://github.com/KrazyManJ/rainmeter-nothing-widgets) | KrazyManJ | Rainmeter widgets that replicate Nothing OS widgets on the Windows desktop |
 
 ### Desktop Rices
@@ -77,6 +78,7 @@ Full desktop environments and window manager rices inspired by Nothing OS.
 | [Nothing OS Fedora](https://github.com/DaemonHehe/nothingOS-Fedora) | DaemonHehe | Nothing OS visual theme for Fedora COSMIC with matching GTK styling, icons, and system cards |
 | [Nothing OS Manjaro](https://github.com/HyenaDesign/nothingos-gnome-manjaro) | HyenaDesign | Nothing OS-styled GNOME desktop rice for Manjaro Linux |
 | [Nothing OS Rice](https://github.com/roninscript30/nothing-os-rice) | roninscript30 | Hyprland desktop rice for Linux inspired by the Nothing OS theme and Glyph design |
+| [Nothing Void](https://github.com/rajan9884/nothingvoid) | rajan9884 | Hyprland and Quickshell desktop rice for Void Linux inspired by Nothing OS. |
 | [Omarchy Nothing Theme](https://github.com/lookiyam-94/omarchy-nothing-theme) | lookiyam-94 | Monochrome Omarchy theme inspired by Nothing OS with dot-matrix backgrounds and red accent |
 | [Omarchy Nothing Theme](https://github.com/Ninnix/omarchy-nthing-theme) | Ninnix | Nothing OS-inspired theme for Omarchy with wallpapers, dot-matrix lettering, and red accents |
 | [Ryoku Nothing Interface](https://github.com/venchik111/ryoku-nothing-interface) | venchik111 | Nothing OS-inspired island bar, lock screen, and desktop widgets for Ryoku on Linux |
@@ -217,11 +219,13 @@ Essential resources including wikis, firmware archives, audio control utilities,
 | [Ear Battery CLI](https://github.com/pedrordgs/nothing-ear) | pedrordgs | Command-line tool to check battery levels of Nothing Ear wireless earbuds via Bluetooth on Linux |
 | [Ear Native](https://github.com/dest4590/ear-native) | dest4590 | Native Rust desktop client for Nothing and CMF audio devices for Windows and Linux |
 | [Ear Tray](https://github.com/Vadim-Karpenko/ear-tray) | Vadim-Karpenko | Lightweight Windows tray app for Nothing / CMF earbuds |
+| [Ear Web Electron](https://github.com/MemerGamer/ear-web-electron) | MemerGamer | Unofficial Electron desktop build of Ear (Web) for Windows, Linux, and macOS. |
 | [Ear X](https://gitlab.com/somaxa8/ear-x) | somaxa8 & [Bharadwaj Raju](https://gitlab.com/bharadwaj-raju/ear2ctl) | Rust based linux app to control Nothing earbuds' ANC modes |
 | [EarA](https://oneydef.github.io/EarA-linux/) | oneydef | Unofficial GTK4 companion for Nothing and CMF earbuds for Linux [Repo](https://github.com/oneydef/EarA-linux) |
 | [Earctl](https://github.com/xhain/earctl) | xhain | [Alfred](https://www.alfredapp.com/) workflow to control Nothing Ear (2) Bluetooth headphones from macOS |
 | [EarPhone X](https://github.com/noebachofner/EarPhonesX) | noebachofner | Linux application to control and configure Nothing and CMF earbuds |
 | [FMC](https://fmc.tools/) | freethinkel & fmctools | Web-based watch-face editor, community gallery, firmware hub, and app store with Web Bluetooth flashing for CMF Watch Pro 2 and Watch 3 Pro ([Repo](https://github.com/fmctools/fmc)) |
+| [Headphone Catalyst](https://github.com/ikramulkayes/HeadphoneCatalyst) | ikramulkayes | Menu bar and system tray app to control CMF and Nothing headphones for macOS and Windows. |
 | [Kairo](https://github.com/nikitawebdeg-debug/-kairo) | nikitawebdeg-debug | ESP32-powered desktop system monitor with a Nothing OS-inspired dot-matrix display |
 | [MuggleBuds](https://github.com/Daaarlis/MuggleBuds) | Daaarlis | Tray app for Windows to control CMF Buds Pro 2 earbuds |
 | [Nadamas](https://github.com/ezvk/nadamas) | ezvk | Linux desktop utility and system tray app to control Nothing and CMF earbuds with LDAC codec and ANC controls |
@@ -304,6 +308,7 @@ These require root access (KernelSU or Magisk). Proceed with caution.
 | [Nothing Battery Fix](https://github.com/Farpathan/Nothing-Battery-Fix) | Farpathan | Restore classic battery percentage style |
 | [Nothing Blur Icons](https://github.com/Ak1o-T/NothingBlurIcons) | Ak1o-T | LSPosed module that adds frosted glass blur to app icons on Nothing OS 5.0 |
 | [Nothing Blur Shortcuts](https://github.com/Ak1o-T/NothingBlurShortcuts) | Ak1o-T | LSPosed module that adds frosted glass blur to lock screen shortcuts and notifications on Nothing OS 5.0 |
+| [Nothing Colorizer](https://github.com/saneclacibos19/NothingColorizer) | saneclacibos19 | LSPosed module that tints Nothing OS 4 system foregrounds with an Iconify accent. |
 | [Nothing eUICC](https://github.com/reindex-ot/nothing-euicc) | reindex-ot | Enable eSIM functionality on Nothing devices that do not support it |
 | [Nothing Essential Sync](https://github.com/m24ih/nothing-essential-sync) | m24ih | Event-driven root module syncing Nothing OS Essential Space captures, voice notes, and AI summaries into Obsidian |
 | [Nothing Glass](https://github.com/ShinysLove/NothingGlass) | ShinysLove | LSPosed module that adds dark frosted glass to the notification shade, quick settings, cards, and volume panel on Nothing OS |
