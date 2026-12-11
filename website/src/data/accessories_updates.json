@@ -268,5 +268,15 @@
     "changelog": "Enhanced overall user experience",
     "downloadUrl": "https://dmen2t88o28qi.cloudfront.net/ota/1779242269230JX402_08_ATS3089C_V1.0.1.77_GPS_V6_20260418.bin",
     "updatedAt": "2026-05-20T01:57:49.230000+00:00"
+  },
+  "B191": {
+    "modelId": "B191",
+    "name": "Ear (note)",
+    "brand": "Nothing",
+    "codename": "Kingdra",
+    "version": "1.0.2.83",
+    "changelog": "1. Improved the recording experience.\n2. Bug fixes.",
+    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/179673341720825253_OTA_V1.0.2.83_202612051343_Release.zip",
+    "updatedAt": "2026-12-08T12:36:57.208000+00:00"
   }
 }
