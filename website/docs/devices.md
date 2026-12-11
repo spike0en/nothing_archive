@@ -51,6 +51,7 @@ Looking for wallpapers, system firmware dumps, kernel sources, 3D models, or off
 | [Headphone (a)](https://us.nothing.tech/products/headphone-a) <br /> <small>Hoppip</small> | B186 | 05 March 2026 | [Here](https://nothing.wiki/hardware/headphone_a) |
 | [Ear (3a)](https://nothing.tech/products/ear-3a?Colour=Pink) <br /> <small>Jumpluff</small> | B190 | 07 July 2026 | [Here](https://nothing.wiki/hardware/ear_series#ear_3a) |
 | [Headphone (1) Pro](https://nothing.tech/products/headphone-1-pro) <br /> <small>Lanturn</small> | B192 | 29 September 2026 | [Here](https://nothing.wiki/hardware/headphone_1_pro) |
+| [Ear (note)](https://nothing.tech/products/ear-note) <br /> <small>Kingdra</small> | B191 | 08 December 2026 | [Here](https://nothing.wiki/hardware/ear_note) |
 
 ### Accessories
 

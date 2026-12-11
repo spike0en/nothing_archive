@@ -94,6 +94,7 @@ Official user manuals, guides, and 3D assets for audio, smartwatches, and ecosys
 | **Headphone (a)** | [PDF](https://cdn.shopify.com/s/files/1/0376/5420/0459/files/Headphone_a_Quick_Start_Guide_Safety_Warranty_Information.pdf?v=1772185946) |
 | **Ear (3a)** | [PDF](https://cdn.shopify.com/s/files/1/0376/5420/0459/files/Ear_3a_Safety_information_Warranty_information.pdf?v=1782815085) |
 | **Headphone (1) Pro** | [PDF](https://cdn.shopify.com/s/files/1/0376/5420/0459/files/Nothing_Headphone_1_Pro_Quick_Start_Guide.pdf?v=1788952876) |
+| **Ear (note)** | [PDF](https://cdn.shopify.com/s/files/1/0376/5420/0459/files/Nothing_Ear_Note_USER_GUIDE.pdf?v=1796633057) |
 
 ### CMF by Nothing Audio
 
