@@ -104,10 +104,10 @@
     "name": "Headphone (1) Pro",
     "brand": "Nothing",
     "codename": "Lanturn",
-    "version": "1.0.1.63",
-    "changelog": "1. Refined Balanced mode audio tuning.\n2. Improved iOS Bluetooth reconnection stability.\n3. General performance improvements.",
-    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/179672622826725221_EARBUD_OTA_V1.0.1.63_20261130_Release.dfu",
-    "updatedAt": "2026-12-08T10:37:08.267000+00:00"
+    "version": "1.0.1.58",
+    "changelog": "1. Enhanced audio experience.\n2. General performance improvements.",
+    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/179342885550525221_EARBUD_OTA_V1.0.1.58_20261023_Release.dfu",
+    "updatedAt": "2026-10-31T06:40:55.505000+00:00"
   },
   "B163": {
     "modelId": "B163",
