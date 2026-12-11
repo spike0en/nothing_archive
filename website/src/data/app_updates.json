@@ -101,10 +101,10 @@
   },
   "com.nothing.weather": {
     "name": "Nothing Weather",
-    "versionName": "3.4.1",
+    "versionName": "3.4.5",
     "publishedAt": "2026-10-20T08:02:46+00:00",
-    "discoveredAt": "2026-10-20T08:47:00.307176+00:00",
-    "iconUrl": "https://play-lh.googleusercontent.com/vk9LI_JUKH7Q3IRLbTCENyoQeWAvkT2QmWlbsF4FDsMCDWWL1VDFTjC6NocW66nNhw2VzOxfDl4NHJlVieAApc4",
+    "discoveredAt": "2026-12-11T03:31:21.239050+00:00",
+    "iconUrl": "https://play-lh.googleusercontent.com/dLPFYeSFiNTJR1WgC5dBWBec3B7fKYJPDmlEvq3ZAORQK1HvpSRvnQ6n-Id-8Wvo1sRhWlCpoQpWl0kh_vw8",
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.nothing.weather&hl=en&gl=us",
     "apkMirrorUrl": "https://www.apkmirror.com/apk/nothing-technology-limited/nothing-weather/",
     "changelog": "🛠️ General bug fixes and enhanced user experience."
