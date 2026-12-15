@@ -853,10 +853,6 @@ const config: Config = {
           position: 'right',
         },
         {
-          type: 'custom-CursorToggle',
-          position: 'right',
-        },
-        {
           href: 'https://github.com/spike0en/nothing_archive',
           position: 'right',
           className: 'header-github-link',

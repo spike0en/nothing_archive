@@ -4,7 +4,6 @@ import CopyButtonSetup from '../components/CopyButton';
 import { PwaProvider } from '../components/PwaContext';
 import SupportModal from '../components/SupportModal';
 import SupportNudge from '../components/SupportNudge';
-import MagneticCursorRing from '../components/MagneticCursorRing';
 import { FaTimes } from 'react-icons/fa';
 import { FaKeyboard } from 'react-icons/fa6';
 import devicesData from '../data/devices-metadata.json';
@@ -438,7 +437,6 @@ export default function Root({ children }: RootProps): React.JSX.Element {
           </div>
         </div>
       )}
-      <MagneticCursorRing />
     </PwaProvider>
   );
 }

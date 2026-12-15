@@ -32,27 +32,6 @@ textarea {
   font-feature-settings: "cv01" 1, "cv02" 1, "cv03" 1, "cv04" 1, "cv06" 1, "cv09" 1, "cv10" 1, "cv11" 1, "zero" 1;
 }
 
-/* Suppress native OS mouse pointer when custom magnetic cursor is active (Desktop & Tablet with pointer device >= 576px) */
-
-@media (min-width: 576px) and (hover: hover) {
-  html.nothing-custom-cursor-active,
-  html.nothing-custom-cursor-active *,
-  html.nothing-custom-cursor-active *::before,
-  html.nothing-custom-cursor-active *::after,
-  html.nothing-custom-cursor-active *:hover,
-  html.nothing-custom-cursor-active *:focus,
-  html.nothing-custom-cursor-active *:active,
-  body.nothing-custom-cursor-active,
-  body.nothing-custom-cursor-active *,
-  body.nothing-custom-cursor-active *::before,
-  body.nothing-custom-cursor-active *::after,
-  body.nothing-custom-cursor-active *:hover,
-  body.nothing-custom-cursor-active *:focus,
-  body.nothing-custom-cursor-active *:active {
-    cursor: none !important;
-  }
-}
-
 /* Suppress CSS transitions during theme changes to prevent color flashing. */
 
 html.theme-transition,
