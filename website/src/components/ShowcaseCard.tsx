@@ -74,7 +74,10 @@ export default function ShowcaseCard({
               src={item.iconUrl}
               alt={`${item.title} icon`}
               className={styles.appIcon}
+              width={42}
+              height={42}
               loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
             />

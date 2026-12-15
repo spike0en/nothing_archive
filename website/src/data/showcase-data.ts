@@ -1,12 +1,3 @@
-/**
- * @file showcase-data.ts
- * @description Static data loader and types for the Community Showcase catalog.
- * Exposes parsed entries, dynamic markdown-extracted subcategories, and filtering utilities.
- * 
- * Layer: Static data repository.
- * Boundary: Consumes generated showcase-items.json payload and provides typed data access.
- */
-
 import rawPayload from './showcase-items.json';
 
 export type SourceFilter = 'all' | 'apps' | 'projects';
@@ -103,6 +94,14 @@ export const ALL_SHOWCASE_ITEMS: ShowcaseItem[] = rawItems;
 /** Precomputed count of items marked with featured: true in the static payload. */
 export const FEATURED_COUNT = ALL_SHOWCASE_ITEMS.filter((i) => i.featured).length;
 
+/** Precomputed lowercase search corpus keyed by item ID to avoid per-keystroke string allocations. */
+export const SHOWCASE_SEARCH_INDEX: Map<string, string> = new Map(
+  ALL_SHOWCASE_ITEMS.map((item) => [
+    item.id,
+    `${item.title} ${item.developer} ${item.description} ${item.category || ''} ${item.subCategory || ''}`.toLowerCase(),
+  ])
+);
+
 // SAFETY: categories mapping is generated and validated at prebuild by scripts/parse-showcase.js.
 const rawCategories = (
   'categories' in rawPayload && rawPayload.categories
@@ -111,15 +110,7 @@ const rawCategories = (
 ) as Record<SourceFilter, CategoryOption[]>;
 export const CATEGORIES_BY_SOURCE: Record<SourceFilter, CategoryOption[]> = rawCategories;
 
-/**
- * Performs an in-place-style Fisher-Yates array shuffle returning a newly copied array.
- * When a seed integer is provided, produces deterministic pseudorandom permutations.
- *
- * @template T - The element type of the target array.
- * @param {T[]} array - The source array to shuffle.
- * @param {number} [seed] - Optional seed value for repeatable pseudo-random permutations.
- * @returns {T[]} A new array instance containing shuffled elements.
- */
+/** Deterministic Fisher-Yates shuffle when a seed is provided. */
 export function shuffleItems<T>(array: T[], seed?: number): T[] {
   const result = [...array];
   for (let i = result.length - 1; i > 0; i--) {
@@ -131,13 +122,7 @@ export function shuffleItems<T>(array: T[], seed?: number): T[] {
   return result;
 }
 
-/**
- * Splits a composite developer string (e.g. "Dev1, Dev2", "A and B")
- * into a distinct list of individual developer names.
- *
- * @param {string} [devString] - Raw developer string from entry metadata.
- * @returns {string[]} Array of individual cleaned developer names.
- */
+/** Splits composite developer strings (such as "Dev1, Dev2" or "A & B") into individual names. */
 export function parseDevelopers(devString?: string): string[] {
   if (!devString) return [];
   return devString

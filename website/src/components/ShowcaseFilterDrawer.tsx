@@ -2,7 +2,7 @@
  * Mobile filter drawer sheet (< 1024px) for the Community Showcase catalog.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   FaXmark,
   FaRotateLeft,
@@ -35,6 +35,7 @@ import {
   DISTRIBUTION_FILTERS,
   PricingFilter,
 } from '../data/showcase-data';
+import { useFocusTrap } from '../utils/useFocusTrap';
 import styles from './ShowcaseFilterDrawer.module.css';
 
 interface DrawerSortOption {
@@ -78,12 +79,6 @@ interface ShowcaseFilterDrawerProps {
   totalMatches: number;
 }
 
-/**
- * Returns platform vector SVG icon for mobile sheet.
- *
- * @param {PlatformFilter} p - Target platform identifier.
- * @returns {React.ReactElement} Platform vector icon.
- */
 function getPlatformIcon(p: PlatformFilter): React.ReactElement {
   switch (p) {
     case 'android':
@@ -102,12 +97,6 @@ function getPlatformIcon(p: PlatformFilter): React.ReactElement {
   }
 }
 
-/**
- * Returns source vector SVG icon for mobile sheet.
- *
- * @param {SourceFilter} s - Catalog source type.
- * @returns {React.ReactElement} Source type vector icon.
- */
 function getSourceIcon(s: SourceFilter): React.ReactElement {
   switch (s) {
     case 'apps':
@@ -119,9 +108,6 @@ function getSourceIcon(s: SourceFilter): React.ReactElement {
   }
 }
 
-/**
- * Mobile filter drawer and bottom-sheet component.
- */
 export default function ShowcaseFilterDrawer({
   isOpen,
   onClose,
@@ -150,6 +136,9 @@ export default function ShowcaseFilterDrawer({
 }: ShowcaseFilterDrawerProps): React.JSX.Element | null {
   const [isMounted, setIsMounted] = useState(isOpen);
   const [isExiting, setIsExiting] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(drawerRef, isMounted && !isExiting, onClose);
 
   useEffect(() => {
     if (isOpen) {
@@ -177,23 +166,12 @@ export default function ShowcaseFilterDrawer({
     };
   }, [isMounted]);
 
-  useEffect(() => {
-    if (!isMounted || isExiting) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isMounted, isExiting, onClose]);
-
   if (!isMounted) return null;
 
   return (
     <div
+      ref={drawerRef}
+      tabIndex={-1}
       className={clsx(styles.overlay, isExiting && styles.overlayExiting)}
       onClick={(e) => {
         if (e.target === e.currentTarget && !isExiting) onClose();
@@ -247,15 +225,14 @@ export default function ShowcaseFilterDrawer({
           {/* Section: Catalog Source (Clean Fluid Segmented Bar) */}
           <div className={styles.section}>
             <span className={styles.sectionLabel}>Catalog Source</span>
-            <div className={styles.segmentedControl} role="tablist">
+            <div className={styles.segmentedControl} role="group" aria-label="Catalog Source">
               {SOURCE_TABS.map((tab) => {
                 const isActive = source === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     onClick={() => onSelectSource(tab.id)}
                     className={clsx(
                       styles.segmentTab,
@@ -286,11 +263,10 @@ export default function ShowcaseFilterDrawer({
                   </button>
                 )}
               </div>
-              <div className={styles.segmentedControl} role="tablist">
+              <div className={styles.segmentedControl} role="group" aria-label="App Pricing">
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={pricing === 'free'}
+                  aria-pressed={pricing === 'free'}
                   onClick={() => onSelectPricing(pricing === 'free' ? 'all' : 'free')}
                   className={clsx(
                     styles.segmentTab,
@@ -303,8 +279,7 @@ export default function ShowcaseFilterDrawer({
 
                 <button
                   type="button"
-                  role="tab"
-                  aria-selected={pricing === 'paid'}
+                  aria-pressed={pricing === 'paid'}
                   onClick={() => onSelectPricing(pricing === 'paid' ? 'all' : 'paid')}
                   className={clsx(
                     styles.segmentTab,
@@ -339,6 +314,7 @@ export default function ShowcaseFilterDrawer({
                   <button
                     key={p.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => onSelectPlatform(isSelected ? 'all' : p.id)}
                     className={clsx(
                       styles.platformChip,
@@ -373,6 +349,7 @@ export default function ShowcaseFilterDrawer({
                   <button
                     key={dist.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => onSelectDistribution(isSelected ? 'all' : dist.id)}
                     className={clsx(
                       styles.platformChip,
@@ -415,6 +392,7 @@ export default function ShowcaseFilterDrawer({
                   <div key={cat.id} className={styles.categoryGroup}>
                     <button
                       type="button"
+                      aria-pressed={isCatSelected}
                       onClick={() => {
                         if (isCatSelected) {
                           onSelectCategory('all');
@@ -448,6 +426,7 @@ export default function ShowcaseFilterDrawer({
                               <button
                                 key={sub.id}
                                 type="button"
+                                aria-pressed={isSubSelected}
                                 onClick={() => onSelectSubCategory(isSubSelected ? 'all' : sub.id)}
                                 className={clsx(
                                   styles.subCategoryChip,
@@ -489,6 +468,7 @@ export default function ShowcaseFilterDrawer({
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={sortMode === opt.id}
                     onClick={() => onSelectSortMode(opt.id)}
                     className={clsx(
                       styles.sortCard,
