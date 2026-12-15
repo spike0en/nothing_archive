@@ -70,7 +70,7 @@ function ColorModeToggle({
   const currentChoice = value === null ? 'system' : value;
 
   return (
-    <div className={clsx(styles.toggleContainer, className)}>
+    <div className={clsx(styles.toggleContainer, className)} role="group" aria-label="Color mode">
       <button
         type="button"
         className={clsx(

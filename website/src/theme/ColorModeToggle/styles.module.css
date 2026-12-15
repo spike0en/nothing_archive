@@ -7,7 +7,7 @@
   border: 2px solid var(--nothing-border);
   border-radius: 999px;
   height: 32px;
-  width: 76px;
+  width: 82px;
   padding: 0 3px;
   user-select: none;
   transition: border-color 0.25s ease, background-color 0.25s ease;
@@ -23,9 +23,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   border: none;
   background: transparent;
   padding: 0;

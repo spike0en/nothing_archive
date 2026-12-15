@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import Translate from '@docusaurus/Translate';
 import type { Props } from '@theme/PwaReloadPopup';
 import { FaTimes } from 'react-icons/fa';
+import { useSwipeToDismiss } from '../../utils/useSwipeToDismiss';
 import styles from './styles.module.css';
 
 function UpdateArrowsIcon({ className }: { className?: string }): React.JSX.Element {
@@ -46,6 +47,19 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
   const [exiting, setExiting] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
   const [isNudgeActive, setIsNudgeActive] = useState(false);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const reloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const controllerChangeRef = useRef<(() => void) | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+      if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+      if (controllerChangeRef.current && globalThis.navigator !== undefined && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('controllerchange', controllerChangeRef.current);
+      }
+    };
+  }, []);
 
   // Check session dismissal on mount
   React.useEffect(() => {
@@ -86,60 +100,6 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
     };
   }, []);
 
-  const dragStartXRef = useRef<number | null>(null);
-  const dragXRef = useRef<number>(0);
-  const [dragX, setDragX] = useState<number>(0);
-
-  /** Captures initial pointer coordinate and locks pointer capture to element. */
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    // SAFETY: Pointer event target element casting
-    if ((e.target as HTMLElement).closest('button, a')) return;
-
-    dragStartXRef.current = e.clientX;
-    dragXRef.current = 0;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Degrade gracefully if setPointerCapture is unsupported
-    }
-  };
-
-  /** Updates drag offset synchronously in ref and updates visual state. */
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    const diff = e.clientX - dragStartXRef.current;
-    dragXRef.current = diff;
-    setDragX(diff);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Degrade gracefully if pointer capture release fails
-    }
-
-    const finalDrag = dragXRef.current;
-    // 75px threshold requires deliberate swipe gesture to prevent accidental dismissal.
-    if (Math.abs(finalDrag) > 75) {
-      handleDismiss();
-    } else {
-      setDragX(0);
-    }
-    dragStartXRef.current = null;
-    dragXRef.current = 0;
-  };
-
-  const handlePointerCancel = () => {
-    setDragX(0);
-    dragStartXRef.current = null;
-    dragXRef.current = 0;
-  };
-
   const handleDismiss = (e?: React.MouseEvent) => {
     if (e) {
       e.stopPropagation();
@@ -151,8 +111,11 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
     }
     setExiting(true);
     // 350ms duration matches the slide-out CSS exit animation.
-    setTimeout(() => setIsVisible(false), 350);
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    dismissTimerRef.current = setTimeout(() => setIsVisible(false), 350);
   };
+
+  const { dragStyle, handlers: swipeHandlers } = useSwipeToDismiss(() => handleDismiss());
 
   const handleReload = (e?: React.MouseEvent) => {
     if (e) {
@@ -201,8 +164,10 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
       // Trigger immediate reload on controller activation
       const handleControllerChange = () => {
         navigator.serviceWorker.removeEventListener('controllerchange', handleControllerChange);
+        controllerChangeRef.current = null;
         window.location.reload();
       };
+      controllerChangeRef.current = handleControllerChange;
       navigator.serviceWorker.addEventListener('controllerchange', handleControllerChange);
     }
 
@@ -216,7 +181,8 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
     }
 
     // Guaranteed location reload
-    setTimeout(() => {
+    if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
+    reloadTimerRef.current = setTimeout(() => {
       if (globalThis.window !== undefined) {
         window.location.reload();
       }
@@ -228,19 +194,11 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
   }
 
   return (
-    <div className={clsx(styles.popupContainer, isNudgeActive && styles.popupShifted)} role="alert" aria-live="polite">
+    <div className={clsx(styles.popupContainer, isNudgeActive && styles.popupShifted)} role="status" aria-live="polite">
       <div
         className={clsx(styles.popupCard, exiting && styles.popupExiting)}
-        style={{
-          transform: dragX !== 0 ? `translateX(${dragX}px)` : undefined,
-          opacity: dragX !== 0 ? Math.max(0, 1 - Math.abs(dragX) / 200) : undefined,
-          transition: dragX !== 0 ? 'none' : undefined,
-          animation: dragX !== 0 ? 'none' : undefined,
-        }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
+        style={dragStyle}
+        {...swipeHandlers}
       >
         <div className={styles.popupHeader}>
           <div className={styles.titleGroup}>

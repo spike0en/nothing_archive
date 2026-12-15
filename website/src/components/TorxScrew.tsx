@@ -2,7 +2,7 @@
  * Torx screw SVG rendering for industrial design aesthetic accents.
  */
 
-import React from 'react';
+import React, { useId } from 'react';
 
 interface TorxScrewProps {
   className?: string;
@@ -10,6 +10,9 @@ interface TorxScrewProps {
 }
 
 export default function TorxScrew({ className, rotation }: TorxScrewProps): React.JSX.Element {
+  const uid = useId();
+  const metalGradientId = `torx-metal-${uid}`;
+  const recessGradientId = `torx-recess-${uid}`;
   const finalRotation = rotation !== undefined ? rotation : 45;
 
   return (
@@ -18,6 +21,7 @@ export default function TorxScrew({ className, rotation }: TorxScrewProps): Reac
       viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
       style={{
         transform: `rotate(${finalRotation}deg)`,
         display: 'block',
@@ -28,7 +32,7 @@ export default function TorxScrew({ className, rotation }: TorxScrewProps): Reac
         cx="50"
         cy="50"
         r="44"
-        fill="url(#torxScrewMetalGradient)"
+        fill={`url(#${metalGradientId})`}
         stroke="var(--screw-stroke, rgba(0, 0, 0, 0.15))"
         strokeWidth="2"
       />
@@ -53,7 +57,7 @@ export default function TorxScrew({ className, rotation }: TorxScrewProps): Reac
            L 27.5 37
            L 43.5 38.7
            Z"
-        fill="url(#torxScrewRecessGradient)"
+        fill={`url(#${recessGradientId})`}
         stroke="var(--screw-recess-stroke, rgba(0, 0, 0, 0.4))"
         strokeWidth="1"
       />
@@ -72,12 +76,12 @@ export default function TorxScrew({ className, rotation }: TorxScrewProps): Reac
         strokeLinecap="round"
       />
       <defs>
-        <radialGradient id="torxScrewMetalGradient" cx="35%" cy="35%" r="65%">
+        <radialGradient id={metalGradientId} cx="35%" cy="35%" r="65%">
           <stop offset="0%" stopColor="var(--screw-metal-light, #fbfbfb)" />
           <stop offset="50%" stopColor="var(--screw-metal-mid, #d6d6d2)" />
           <stop offset="100%" stopColor="var(--screw-metal-dark, #a3a39e)" />
         </radialGradient>
-        <radialGradient id="torxScrewRecessGradient" cx="50%" cy="50%" r="55%">
+        <radialGradient id={recessGradientId} cx="50%" cy="50%" r="55%">
           <stop offset="0%" stopColor="var(--screw-recess-light, #1b1b1a)" />
           <stop offset="100%" stopColor="var(--screw-recess-dark, #333331)" />
         </radialGradient>

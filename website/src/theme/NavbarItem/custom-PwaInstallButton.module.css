@@ -15,6 +15,8 @@
   box-sizing: border-box;
   align-self: center;
   order: 10 !important;
+  cursor: pointer;
+  font-family: inherit;
 }
 
 :global([data-theme='dark']) .installBtn {
@@ -22,7 +24,7 @@
 }
 
 .installBtn:hover {
-  background-color: rgba(215, 25, 33, 0.08) !important;
+  background-color: rgba(215, 25, 32, 0.08) !important;
   color: var(--ifm-color-primary) !important;
   border-color: var(--ifm-color-primary) !important;
   box-shadow: none !important;
@@ -49,7 +51,7 @@
 
 .mobileInstallLink:hover {
   color: var(--ifm-color-primary) !important;
-  background-color: rgba(215, 25, 33, 0.05) !important;
+  background-color: rgba(215, 25, 32, 0.05) !important;
 }
 
 .mobileInstallLink::before {

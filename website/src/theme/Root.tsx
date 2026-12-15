@@ -8,6 +8,7 @@ import { FaTimes } from 'react-icons/fa';
 import { FaKeyboard } from 'react-icons/fa6';
 import devicesData from '../data/devices-metadata.json';
 import { getDeviceHashAliases } from '../utils/deviceGrouping';
+import { useFocusTrap } from '../utils/useFocusTrap';
 
 import PwaReloadPopup from './PwaReloadPopup';
 
@@ -41,52 +42,7 @@ export default function Root({ children }: RootProps): React.JSX.Element {
   const [showPwaTest, setShowPwaTest] = useState(false);
 
   const modalRef = useRef<HTMLDivElement>(null);
-  const previousActiveElement = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (showShortcuts) {
-      // SAFETY: Active DOM element focus casting
-      previousActiveElement.current = document.activeElement as HTMLElement;
-      // SAFETY: Modal close button query selector casting
-      const closeBtn = modalRef.current?.querySelector('.shortcut-modal-close') as HTMLElement;
-      if (closeBtn) {
-        // 50ms delay accommodates the CSS transition before claiming focus.
-        setTimeout(() => closeBtn.focus(), 50);
-      }
-    } else {
-      if (previousActiveElement.current) {
-        previousActiveElement.current.focus();
-        previousActiveElement.current = null;
-      }
-    }
-  }, [showShortcuts]);
-
-  const handleModalKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Tab') {
-      const focusableEls = modalRef.current?.querySelectorAll(
-        'button, [href], input, select, textarea, [tabindex="0"]'
-      );
-      if (focusableEls && focusableEls.length > 0) {
-        // SAFETY: Focusable element array casting
-        const firstEl = focusableEls[0] as HTMLElement;
-        // SAFETY: Focusable element array casting
-        const lastEl = focusableEls[focusableEls.length - 1] as HTMLElement;
-        if (e.shiftKey) {
-          if (document.activeElement === firstEl) {
-            lastEl.focus();
-            e.preventDefault();
-          }
-        } else {
-          if (document.activeElement === lastEl) {
-            firstEl.focus();
-            e.preventDefault();
-          }
-        }
-      }
-    } else if (e.key === 'Escape') {
-      setShowShortcuts(false);
-    }
-  };
+  useFocusTrap(modalRef, showShortcuts, () => setShowShortcuts(false));
 
   // Support modal, PWA reload triggers, and hash-based details accordion expansion
   useEffect(() => {
@@ -319,8 +275,8 @@ export default function Root({ children }: RootProps): React.JSX.Element {
       const pct = totalScroll > 0 ? scrollTop / totalScroll : 0;
       const offset = CIRCUMFERENCE * (1 - pct);
       progressCircle.setAttribute('stroke-dashoffset', String(offset));
-      // Inject on first scroll if button appeared late
-      if (!btnEl) injectSVG();
+      // Re-inject when button mounts late or remounts after SPA navigation
+      if (!btnEl || !btnEl.isConnected) injectSVG();
     };
 
     const handleScroll = () => {
@@ -369,9 +325,9 @@ export default function Root({ children }: RootProps): React.JSX.Element {
       {showShortcuts && (
         <div
           ref={modalRef}
+          tabIndex={-1}
           className="shortcut-modal-overlay"
           onClick={() => setShowShortcuts(false)}
-          onKeyDown={handleModalKeyDown}
           role="dialog"
           aria-modal="true"
           aria-labelledby="shortcut-title"
@@ -385,6 +341,7 @@ export default function Root({ children }: RootProps): React.JSX.Element {
                 <span id="shortcut-title" className="shortcut-modal-title">KEYBOARD SHORTCUTS</span>
               </div>
               <button
+                type="button"
                 className="shortcut-modal-close"
                 onClick={() => setShowShortcuts(false)}
                 aria-label="Close"
