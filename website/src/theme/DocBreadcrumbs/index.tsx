@@ -78,7 +78,11 @@ export default function DocBreadcrumbs(): ReactNode {
     try {
       const saved = localStorage.getItem('docs_sidebar_collapsed') === 'true';
       setIsSidebarCollapsed(saved);
-      document.documentElement.classList.toggle('docs-sidebar-collapsed', saved);
+      if (saved) {
+        document.documentElement.setAttribute('data-docs-sidebar', 'collapsed');
+      } else {
+        document.documentElement.removeAttribute('data-docs-sidebar');
+      }
     } catch {
       // Ignore storage access failures in restricted browsing modes.
     }
@@ -87,7 +91,11 @@ export default function DocBreadcrumbs(): ReactNode {
   const handleToggleSidebar = useCallback(() => {
     setIsSidebarCollapsed((prev) => {
       const next = !prev;
-      document.documentElement.classList.toggle('docs-sidebar-collapsed', next);
+      if (next) {
+        document.documentElement.setAttribute('data-docs-sidebar', 'collapsed');
+      } else {
+        document.documentElement.removeAttribute('data-docs-sidebar');
+      }
       try {
         localStorage.setItem('docs_sidebar_collapsed', String(next));
       } catch {

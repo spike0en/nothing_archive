@@ -758,6 +758,12 @@ const config: Config = {
         }
       `,
     },
+    // Restore collapsed docs sidebar attribute before first paint so navigation never flashes it open.
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML: `try{if(localStorage.getItem('docs_sidebar_collapsed')==='true'){document.documentElement.setAttribute('data-docs-sidebar','collapsed')}}catch(e){}`,
+    },
     // Preload critical headline font to eliminate FCP/LCP render delay.
     {
       tagName: 'link',

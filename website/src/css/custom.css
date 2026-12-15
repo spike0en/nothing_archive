@@ -666,7 +666,7 @@ div[class*="tableWrapper"] table td,
     min-width: 244px;
   }
 
-  html.docs-sidebar-collapsed .theme-doc-sidebar-container {
+  html[data-docs-sidebar='collapsed'] .theme-doc-sidebar-container {
     width: 0 !important;
     min-width: 0 !important;
     opacity: 0 !important;
@@ -675,13 +675,13 @@ div[class*="tableWrapper"] table td,
     pointer-events: none !important;
   }
 
-  html.docs-sidebar-collapsed main[class*="docMainContainer"] {
+  html[data-docs-sidebar='collapsed'] main[class*="docMainContainer"] {
     max-width: 100% !important;
     width: 100% !important;
     flex: 1 1 100% !important;
   }
 
-  html.docs-sidebar-collapsed main[class*="docMainContainer"] > .container {
+  html[data-docs-sidebar='collapsed'] main[class*="docMainContainer"] > .container {
     max-width: 1440px !important;
     margin-left: auto !important;
     margin-right: auto !important;
