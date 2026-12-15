@@ -52,7 +52,7 @@
 .cycleBtn {
   font-family: var(--ifm-font-family-base);
   font-size: 0.775rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0.25rem 0.65rem;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.04);
@@ -60,7 +60,7 @@
   color: #9ca3af;
   cursor: pointer;
   box-shadow: none !important;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 [data-theme='light'] .cycleBtn {
@@ -96,10 +96,10 @@
   border-radius: 6px;
   font-family: var(--ifm-font-family-base);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   box-shadow: none !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
 }
 
@@ -110,22 +110,20 @@
 }
 
 .tabCtaBtn:hover {
-  background-color: rgba(215, 25, 33, 0.1) !important;
+  background-color: rgba(215, 25, 32, 0.1) !important;
   border: 2px solid var(--ifm-color-primary) !important;
   color: var(--ifm-color-primary) !important;
-  transform: translateY(-1px);
   box-shadow: none !important;
 }
 
 [data-theme='light'] .tabCtaBtn:hover {
-  background-color: rgba(215, 25, 33, 0.06) !important;
+  background-color: rgba(215, 25, 32, 0.06) !important;
 }
 
 .tabCtaBtnActive {
-  background-color: rgba(215, 25, 33, 0.18) !important;
+  background-color: rgba(215, 25, 32, 0.18) !important;
   border: 2px solid var(--ifm-color-primary) !important;
   color: var(--ifm-color-primary) !important;
-  font-weight: 700 !important;
   box-shadow: none !important;
 }
 
@@ -1366,7 +1364,7 @@
   font-weight: 600;
   text-decoration: none !important;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   box-shadow: none !important;
   width: 100%;
   min-width: 0;
@@ -1382,8 +1380,7 @@
 .downloadBtn:hover {
   border: 2px solid var(--ifm-color-primary) !important;
   color: var(--ifm-color-primary) !important;
-  background: rgba(215, 25, 33, 0.08) !important;
-  transform: translateY(-2px);
+  background: rgba(215, 25, 32, 0.08) !important;
   box-shadow: none !important;
   text-decoration: none !important;
 }

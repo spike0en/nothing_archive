@@ -57,32 +57,25 @@
   max-width: 90%;
   opacity: 0;
   transform: translateY(-10px) scale(0.95);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   animation: pillSlideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
   cursor: pointer;
   gap: 0.35rem;
 }
 
 [data-theme='dark'] .container {
-  background-color: hsl(var(--card) / 0.7);
+  background-color: hsl(var(--card) / 0.78);
   border-color: hsl(var(--border));
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 }
 
-.container:active {
-  transform: scale(0.985);
-}
-
 .container:hover {
-  transform: translateY(-1px);
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.24);
 }
 
 [data-theme='dark'] .container:hover {
-  background-color: rgba(30, 30, 30, 0.85);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  background-color: rgba(24, 24, 24, 0.92);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 
 .content:active .buildName,
@@ -96,9 +89,10 @@
   text-decoration: none !important;
 }
 
-.container:focus,
-.content:focus {
-  outline: none;
+.container:focus-visible,
+.content:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .content:hover .buildName,
