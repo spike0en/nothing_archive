@@ -1,14 +1,3 @@
-/**
- * @file showcase.tsx
- * @description Catalog route for the Nothing Archive Community Showcase.
- * Orchestrates full-text search, multi-source taxonomy filtering, active facet chips,
- * and responsive showcase cards grid. Synchronizes state with URL search params
- * to support browser history and back/forward navigation.
- * 
- * Layer: Top-level page route (/showcase).
- * Boundary: Orchestrates search, multi-source taxonomy filtering, sort modes, and renders showcase cards.
- */
-
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -35,6 +24,7 @@ import ShowcaseFilterDrawer from '../components/ShowcaseFilterDrawer';
 import {
   ALL_SHOWCASE_ITEMS,
   FEATURED_COUNT,
+  SHOWCASE_SEARCH_INDEX,
   CATEGORIES_BY_SOURCE,
   PLATFORM_FILTERS,
   shuffleItems,
@@ -80,7 +70,6 @@ interface ShowcaseUrlState {
   sort: SortMode;
 }
 
-/** Validates whether a raw query parameter matches a supported platform filter. */
 function isPlatformFilter(value: string | null): value is PlatformFilter {
   return (
     value === 'all' ||
@@ -93,7 +82,6 @@ function isPlatformFilter(value: string | null): value is PlatformFilter {
   );
 }
 
-/** Validates whether a raw query parameter matches a supported catalog sort mode. */
 function isSortMode(value: string | null): value is SortMode {
   return (
     value === 'random' ||
@@ -104,7 +92,6 @@ function isSortMode(value: string | null): value is SortMode {
   );
 }
 
-/** Extracts validated catalog filter state from location search query parameters. */
 function parseUrlState(searchStr: string): ShowcaseUrlState {
   const params = new URLSearchParams(searchStr);
   const onlyFeatured = params.get('featured') === 'true';
@@ -147,7 +134,6 @@ function parseUrlState(searchStr: string): ShowcaseUrlState {
   };
 }
 
-/** Serializes active filter state into URL search parameters. */
 function buildUrlSearch(state: ShowcaseUrlState): string {
   const params = new URLSearchParams();
   if (state.onlyFeatured) params.set('featured', 'true');
@@ -181,7 +167,6 @@ function matchesCompoundWord(text: string, token: string): boolean {
   return false;
 }
 
-/** Dropdown menu for catalog sort mode with outside-click dismissal. */
 function CustomSortDropdown({
   value,
   options,
@@ -193,17 +178,52 @@ function CustomSortDropdown({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useClickOutside(dropdownRef, () => setIsOpen(false), isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const selectedIdx = Math.max(0, options.findIndex((o) => o.id === value));
+    optionRefs.current[selectedIdx]?.focus();
+  }, [isOpen, options, value]);
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    const focusedIdx = optionRefs.current.findIndex((el) => el === document.activeElement);
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowDown') nextIdx = (focusedIdx + 1) % options.length;
+    else if (e.key === 'ArrowUp') nextIdx = (focusedIdx - 1 + options.length) % options.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = options.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      optionRefs.current[nextIdx]?.focus();
+    }
+  };
 
   const selectedOption = options.find((o) => o.id === value) || options[0];
 
   return (
     <div className={styles.customSortDropdown} ref={dropdownRef}>
       <button
+        ref={triggerRef}
         type="button"
         className={clsx(styles.sortTriggerBtn, isOpen && styles.sortTriggerBtnActive)}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-label="Select sort order"
@@ -220,10 +240,13 @@ function CustomSortDropdown({
       </button>
 
       {isOpen && (
-        <div className={styles.sortMenuPanel} role="listbox">
-          {options.map((opt) => (
+        <div className={styles.sortMenuPanel} role="listbox" onKeyDown={handleMenuKeyDown}>
+          {options.map((opt, idx) => (
             <button
               key={opt.id}
+              ref={(el) => {
+                optionRefs.current[idx] = el;
+              }}
               type="button"
               role="option"
               aria-selected={opt.id === value}
@@ -234,6 +257,7 @@ function CustomSortDropdown({
               onClick={() => {
                 onChange(opt.id);
                 setIsOpen(false);
+                triggerRef.current?.focus();
               }}
             >
               <span className={styles.sortMenuIcon}>{opt.icon}</span>
@@ -281,7 +305,6 @@ function getOrInitSeed(searchStr?: string): number {
   }
 }
 
-/** Generates and persists a new random seed for on-demand catalog shuffling. */
 function generateAndSaveNewSeed(): number {
   const newSeed = Math.floor(Math.random() * 100000) + 1;
   if (ExecutionEnvironment.canUseDOM) {
@@ -292,10 +315,6 @@ function generateAndSaveNewSeed(): number {
   return newSeed;
 }
 
-/**
- * Community Showcase catalog route with full-text search, multi-taxonomy filtering,
- * sort order controls, and deep-linkable URL search parameter synchronization.
- */
 export default function ShowcasePage(): React.JSX.Element {
   const history = useHistory();
   const location = useLocation();
@@ -313,12 +332,8 @@ export default function ShowcasePage(): React.JSX.Element {
   const [searchQuery, setSearchQueryState] = useState<string>(initialUrlState.search);
   const [sortMode, setSortModeState] = useState<SortMode>(initialUrlState.sort);
 
-  const [shuffleSeed, setShuffleSeed] = useState<number>(() => {
-    if (ExecutionEnvironment.canUseDOM) {
-      return getOrInitSeed(location.search);
-    }
-    return 42;
-  });
+  // Start with deterministic SSR seed (42) to prevent hydration mismatch; mount effect restores session seed.
+  const [shuffleSeed, setShuffleSeed] = useState<number>(42);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
@@ -694,7 +709,7 @@ export default function ShowcasePage(): React.JSX.Element {
       if (searchQuery.trim()) {
         const query = searchQuery.toLowerCase().trim();
         const searchTokens = query.split(/\s+/).filter(Boolean);
-        const searchableText = `${item.title} ${item.developer} ${item.description} ${item.category || ''} ${item.subCategory || ''}`.toLowerCase();
+        const searchableText = SHOWCASE_SEARCH_INDEX.get(item.id) ?? '';
 
         const matchesAllTokens = searchTokens.every((token) => {
           if (searchableText.includes(token)) return true;
@@ -800,12 +815,17 @@ export default function ShowcasePage(): React.JSX.Element {
 
   const hasActiveFilters = activeFilterCount > 0;
 
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
-    if (ExecutionEnvironment.canUseDOM) {
-      return localStorage.getItem('showcase_sidebar_collapsed') === 'true';
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('showcase_sidebar_collapsed') === 'true') {
+        setIsSidebarCollapsed(true);
+      }
+    } catch {
+      // Ignore storage access failures in restricted browsing modes.
     }
-    return false;
-  });
+  }, []);
 
   const handleToggleSidebar = useCallback(() => {
     setIsSidebarCollapsed((prev) => {

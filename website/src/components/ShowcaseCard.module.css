@@ -142,7 +142,7 @@
   cursor: pointer;
   text-decoration: underline;
   text-decoration-color: transparent;
-  transition: all 0.15s ease;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 [data-theme='dark'] .developerBtn {
@@ -223,7 +223,7 @@
   height: 26px;
   border-radius: 7px;
   box-sizing: border-box;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .platformAndroid {
@@ -346,7 +346,7 @@
   padding: 0.35rem 0.65rem;
   border-radius: 6px;
   text-decoration: none !important;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   background: var(--ifm-color-emphasis-100);
   color: var(--ifm-color-emphasis-900) !important;
   border: 1px solid var(--ifm-color-emphasis-300);

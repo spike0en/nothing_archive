@@ -30,13 +30,13 @@
 }
 
 .title {
-  font-family: var(--ifm-font-family-base);
-  font-size: clamp(2rem, 3.2vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--f-headline);
+  font-size: clamp(2.1rem, 3.4vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.08;
   margin-bottom: 0.75rem;
   color: var(--ifm-heading-color);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 
 .subtitle {
@@ -114,7 +114,7 @@
   border-radius: var(--radius-md);
   color: var(--ifm-color-emphasis-900);
   outline: none;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
 }
 
@@ -192,7 +192,7 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
 }
 
@@ -251,7 +251,7 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
   white-space: nowrap;
 }
@@ -311,7 +311,7 @@
   font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
   box-sizing: border-box;
 }
 
@@ -388,7 +388,7 @@
   font-size: 0.76rem;
   cursor: pointer;
   text-align: left;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 [data-theme='dark'] .sortMenuItem {
@@ -553,7 +553,7 @@
   cursor: pointer;
   padding: 0.2rem 0.45rem;
   border-radius: 6px;
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .resetAllBtn:hover {
@@ -588,14 +588,14 @@
   padding: 0.75rem 1.8rem;
   border-radius: 999px !important;
   background: transparent;
-  border: 2px solid var(--nothing-border-strong, rgba(0, 0, 0, 0.16)) !important;
+  border: 1.5px solid var(--nothing-border-strong, rgba(0, 0, 0, 0.16)) !important;
   color: var(--ifm-heading-color);
   font-family: var(--ifm-font-family-base);
   font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   letter-spacing: -0.015em;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 [data-theme='dark'] .loadMoreBtn {
@@ -607,7 +607,7 @@
 .loadMoreBtn:hover {
   border-color: var(--nothing-red) !important;
   color: var(--nothing-red) !important;
-  transform: translateY(-2px);
+  background-color: rgba(215, 25, 32, 0.05);
 }
 
 .loadMoreRemaining {
@@ -667,20 +667,19 @@
   padding: 0.65rem 1.4rem;
   border-radius: 999px;
   background: transparent;
-  border: 2px solid var(--nothing-red) !important;
+  border: 1.5px solid var(--nothing-red) !important;
   color: var(--nothing-red);
   font-family: var(--ifm-font-family-base);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   letter-spacing: -0.015em;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .emptyStateResetBtn:hover {
   background: rgba(215, 25, 32, 0.12);
   color: var(--nothing-red);
-  transform: translateY(-2px);
 }
 
 /* Bottom Banner */
@@ -741,11 +740,11 @@
   font-weight: 600;
   letter-spacing: -0.015em;
   text-decoration: none !important;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
   box-sizing: border-box;
   background: transparent;
   color: var(--ifm-heading-color) !important;
-  border: 2px solid var(--nothing-border-strong, rgba(0, 0, 0, 0.18)) !important;
+  border: 1.5px solid var(--nothing-border-strong, rgba(0, 0, 0, 0.18)) !important;
 }
 
 [data-theme='dark'] .bannerButton {
@@ -757,7 +756,6 @@
   border-color: var(--nothing-red) !important;
   color: var(--nothing-red) !important;
   background: rgba(215, 25, 32, 0.06) !important;
-  transform: translateY(-2px);
   text-decoration: none !important;
 }
 
@@ -779,11 +777,12 @@
 }
 
 .bannerButton:hover svg {
-  transform: translateX(3px);
+  transform: translate3d(3px, 0, 0);
 }
 
 .bannerButton svg {
-  transition: transform 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .featuredToggle:focus-visible,
