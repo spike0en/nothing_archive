@@ -84,7 +84,7 @@ export default function StarMilestones(): React.JSX.Element {
           Group container isolates horizontal animation to preserve relative spacing
           between Pacman and Ghost regardless of dynamic milestone container widths.
         */}
-        <div className={styles.pacmanContainer}>
+        <div className={styles.pacmanContainer} aria-hidden="true">
           <div className={styles.pacmanTrack}>
             <div className={clsx(styles.pacmanStar, styles.star1)}><FaStar size={8} /></div>
             <div className={clsx(styles.pacmanStar, styles.star2)}><FaStar size={8} /></div>
@@ -110,13 +110,13 @@ export default function StarMilestones(): React.JSX.Element {
                     className={styles.pacmanUpper}
                     style={{ transformOrigin: '10px 10px', transformBox: 'view-box' }}
                   >
-                    <path d="M 0,10 A 10,10 0 0,1 20,10 Z" fill="var(--nothing-red, #D71921)" />
+                    <path d="M 0,10 A 10,10 0 0,1 20,10 Z" fill="var(--nothing-red, #D71920)" />
                   </g>
                   <g
                     className={styles.pacmanLower}
                     style={{ transformOrigin: '10px 10px', transformBox: 'view-box' }}
                   >
-                    <path d="M 20,10 A 10,10 0 0,1 0,10 Z" fill="var(--nothing-red, #D71921)" />
+                    <path d="M 20,10 A 10,10 0 0,1 0,10 Z" fill="var(--nothing-red, #D71920)" />
                   </g>
                 </svg>
               </div>
@@ -129,14 +129,21 @@ export default function StarMilestones(): React.JSX.Element {
           target="_blank"
           rel="noopener noreferrer"
           className={styles.starCta}
-          aria-label="Star Nothing Archive on GitHub"
+          title="Star Nothing Archive on GitHub"
         >
           <FaStar size={11} className={styles.starIcon} />
           Star on GitHub
         </a>
       </div>
 
-      <div className={styles.glyphHousing}>
+      <div
+        className={styles.glyphHousing}
+        role="progressbar"
+        aria-label="GitHub stargazer milestones"
+        aria-valuemin={0}
+        aria-valuenow={stars}
+        aria-valuemax={MILESTONES[MILESTONES.length - 1]}
+      >
         <div className={styles.glyphTrack}>
           {MILESTONES.map((milestone, idx) => {
             const fillWidth = segmentFills[idx];

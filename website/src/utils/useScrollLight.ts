@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 export function useScrollLight<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
   const [isScrolling, setIsScrolling] = useState(false);
+  const isScrollingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -14,10 +15,25 @@ export function useScrollLight<T extends HTMLElement>() {
     if (!el) return;
 
     const startLit = () => {
-      setIsScrolling(true);
-      el.setAttribute('data-scrolling', 'true');
+      if (!isScrollingRef.current) {
+        isScrollingRef.current = true;
+        setIsScrolling(true);
+        el.setAttribute('data-scrolling', 'true');
+      }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
+      }
+    };
+
+    const stopLitNow = () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      if (isScrollingRef.current) {
+        isScrollingRef.current = false;
+        setIsScrolling(false);
+        el.removeAttribute('data-scrolling');
       }
     };
 
@@ -26,6 +42,7 @@ export function useScrollLight<T extends HTMLElement>() {
         clearTimeout(timerRef.current);
       }
       timerRef.current = setTimeout(() => {
+        isScrollingRef.current = false;
         setIsScrolling(false);
         el.removeAttribute('data-scrolling');
       }, 800);
@@ -45,6 +62,7 @@ export function useScrollLight<T extends HTMLElement>() {
     };
 
     el.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('mouseleave', stopLitNow, { passive: true });
     el.addEventListener('touchstart', onTouchStart, { passive: true });
     el.addEventListener('touchend', onTouchEnd, { passive: true });
     el.addEventListener('touchcancel', onTouchEnd, { passive: true });
@@ -54,6 +72,7 @@ export function useScrollLight<T extends HTMLElement>() {
         clearTimeout(timerRef.current);
       }
       el.removeEventListener('scroll', onScroll);
+      el.removeEventListener('mouseleave', stopLitNow);
       el.removeEventListener('touchstart', onTouchStart);
       el.removeEventListener('touchend', onTouchEnd);
       el.removeEventListener('touchcancel', onTouchEnd);

@@ -1,13 +1,11 @@
 .container {
   width: 100%;
   padding: 1.5rem;
-  background-color: hsl(var(--card) / 0.85);
-  backdrop-filter: var(--tw-backdrop-blur, blur(45px));
-  -webkit-backdrop-filter: var(--tw-backdrop-blur, blur(45px));
+  background-color: hsl(var(--card));
   border: 1px solid hsl(var(--border));
   border-radius: var(--radius-block, 24px);
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
-  transition: border-color 0.3s ease, background-color 0.3s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   font-family: var(--ifm-font-family-base);
   display: flex;
   flex-direction: column;
@@ -18,7 +16,7 @@
 }
 
 [data-theme='dark'] .container {
-  background-color: hsl(var(--card) / 0.7);
+  background-color: #141414;
   border-color: hsl(var(--border));
   box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
 }
@@ -168,12 +166,10 @@
 .consoleBody::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.16);
   border-radius: 999px;
-  transition: background 0.15s ease;
 }
 
 .consoleBody.isScrolling::-webkit-scrollbar-thumb,
 .consoleBody[data-scrolling='true']::-webkit-scrollbar-thumb,
-.consoleBody:hover::-webkit-scrollbar-thumb,
 .consoleBody::-webkit-scrollbar-thumb:hover,
 .consoleBody::-webkit-scrollbar-thumb:active {
   background: var(--cmf-orange, #FF5310) !important;
@@ -191,7 +187,6 @@
 
 [data-theme='dark'] .consoleBody.isScrolling::-webkit-scrollbar-thumb,
 [data-theme='dark'] .consoleBody[data-scrolling='true']::-webkit-scrollbar-thumb,
-[data-theme='dark'] .consoleBody:hover::-webkit-scrollbar-thumb,
 [data-theme='dark'] .consoleBody::-webkit-scrollbar-thumb:hover,
 [data-theme='dark'] .consoleBody::-webkit-scrollbar-thumb:active {
   background: var(--nothing-yellow, #FFC700) !important;
@@ -203,16 +198,14 @@
     scrollbar-color: rgba(0, 0, 0, 0.16) transparent;
   }
   .consoleBody.isScrolling,
-  .consoleBody[data-scrolling='true'],
-  .consoleBody:hover {
+  .consoleBody[data-scrolling='true'] {
     scrollbar-color: var(--cmf-orange, #FF5310) transparent;
   }
   [data-theme='dark'] .consoleBody {
     scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
   }
   [data-theme='dark'] .consoleBody.isScrolling,
-  [data-theme='dark'] .consoleBody[data-scrolling='true'],
-  [data-theme='dark'] .consoleBody:hover {
+  [data-theme='dark'] .consoleBody[data-scrolling='true'] {
     scrollbar-color: var(--nothing-yellow, #FFC700) transparent;
   }
 }

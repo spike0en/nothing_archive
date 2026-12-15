@@ -6,20 +6,18 @@
 .milestoneContainer {
   margin-top: 0;
   padding: 1.75rem;
-  background-color: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background-color: hsl(var(--card));
   border: 1px solid var(--nothing-border);
   border-radius: 16px;
   position: relative;
   overflow: hidden;
   box-shadow: none !important;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   font-family: var(--ifm-font-family-base);
 }
 
 [data-theme='dark'] .milestoneContainer {
-  background-color: rgba(18, 18, 18, 0.75);
+  background-color: #141414;
   border-color: var(--nothing-border);
   box-shadow: none !important;
 }
@@ -335,7 +333,7 @@
   line-height: 1;
   font-weight: 600;
   letter-spacing: 0;
-  opacity: 0.46;
+  opacity: 0.65;
   color: var(--ifm-color-content);
   transition: color 0.3s ease, opacity 0.3s ease;
   white-space: nowrap;
@@ -346,14 +344,18 @@
 }
 
 .nodeLabelReached {
-  opacity: 0.78;
+  opacity: 0.85;
   font-weight: 700;
 }
 
 .nodeLabelNext {
   opacity: 1;
   font-weight: 800;
-  color: var(--ifm-color-primary, #d71921);
+  color: var(--ifm-color-primary, #D71920);
+}
+
+:global([data-theme='dark']) .nodeLabelNext {
+  color: #FF4D52;
 }
 
 /* Footer Section */
