@@ -61,7 +61,6 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
           ) : (
             devices.map((dev, idx) => {
               const isExpanded = expandedId === dev.modelId;
-              const isCmf = dev.brand === 'CMF';
 
               return (
                 <div
@@ -104,7 +103,7 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
                     )}
                     <div className={styles.deviceDetails}>
                       <div className={styles.deviceNameRow}>
-                        <span className={clsx(styles.brandBadge, isCmf ? styles.brandBadgeCmf : styles.brandBadgeNothing)}>
+                        <span className={styles.brandBadge}>
                           {dev.brand}
                         </span>
                         <span className={styles.deviceName}>{dev.name}</span>

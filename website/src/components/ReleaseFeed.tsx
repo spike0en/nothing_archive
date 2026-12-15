@@ -2,8 +2,9 @@
  * Firmware release updates feed on the homepage.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from '@docusaurus/Link';
+import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
 import { usePluginData } from '@docusaurus/useGlobalData';
 import clsx from 'clsx';
 import styles from './ReleaseFeed.module.css';
@@ -11,6 +12,7 @@ import { getTimeLag } from '../utils/time';
 import { useScrollLight } from '../utils/useScrollLight';
 import { useGitHubReleases } from '../utils/github-cache';
 import type { Release } from '../utils/github-cache';
+import devicesData from '../data/devices-metadata.json';
 
 interface ChangelogsPluginData {
   changelogLinks: Record<string, string>;
@@ -32,11 +34,22 @@ const DEVICE_NAMES = {
   galaga: { name: 'CMF Phone 2 Pro', brand: 'CMF' },
 } as const satisfies Record<string, { name: string; brand: 'Nothing' | 'CMF' }>;
 
+const KNOWN_CODENAMES = new Set(devicesData.map((d) => d.codename.toLowerCase()));
+
 function getDeviceNameInfo(codename: string): { name: string; brand: 'Nothing' | 'CMF' } | undefined {
   const key = codename.toLowerCase();
   if (Object.prototype.hasOwnProperty.call(DEVICE_NAMES, key)) {
     // SAFETY: Key presence confirmed by hasOwnProperty guard.
     return DEVICE_NAMES[key as keyof typeof DEVICE_NAMES];
+  }
+  const meta = devicesData.find((d) => d.codename.toLowerCase() === key);
+  if (meta) {
+    const cleanName = meta.name.replace(/\s*\([^)]+\)\s*$/, '').trim();
+    const brand = meta.brand === 'CMF' ? 'CMF' : 'Nothing';
+    return {
+      name: brand === 'CMF' && !cleanName.startsWith('CMF ') ? `CMF ${cleanName}` : cleanName,
+      brand,
+    };
   }
   return undefined;
 }
@@ -48,6 +61,8 @@ function getBuildStamp(tagName: string): string {
 
 export default function ReleaseFeed(): React.JSX.Element {
   const [consoleBodyRef, isScrolling] = useScrollLight<HTMLDivElement>();
+  const { withBaseUrl } = useBaseUrlUtils();
+  const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const { releases, totalCount: totalReleasesCount, error: errorState, loading } = useGitHubReleases();
   // SAFETY: Validated by Docusaurus plugin contract
   const { changelogLinks } = usePluginData('changelogs-plugin') as ChangelogsPluginData;
@@ -182,26 +197,47 @@ export default function ReleaseFeed(): React.JSX.Element {
             </div>
           ) : (
             latestReleasesPerModel.map((release, idx) => {
+              const codenameLower = release.codename.toLowerCase();
               const changelogKey = `${release.codename}-${release.version}`.toLowerCase();
               const changelogUrl = changelogLinks[changelogKey];
               const hasChangelog = Boolean(changelogUrl);
               const targetUrl = hasChangelog ? changelogUrl : release.htmlUrl;
               const devInfo = getDeviceNameInfo(release.codename);
               const isCmf = devInfo?.brand === 'CMF';
+              const hasThumb = KNOWN_CODENAMES.has(codenameLower) && !imgErrors[codenameLower];
 
               return (
                 <div key={release.id} className={styles.consoleLine}>
+                  <span className={clsx(styles.timeLag, idx === 0 && styles.timeLagActive)} suppressHydrationWarning>
+                    {getTimeLag(release.publishedAt)}
+                  </span>
+                  {hasThumb ? (
+                    <img
+                      src={withBaseUrl(`/img/devices/thumbs/${codenameLower}.webp`)}
+                      alt=""
+                      aria-hidden="true"
+                      className={styles.phoneCutoutImg}
+                      width={24}
+                      height={24}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => {
+                        setImgErrors((prev) => ({ ...prev, [codenameLower]: true }));
+                      }}
+                    />
+                  ) : (
+                    <span className={styles.phoneCutoutFallback} aria-hidden="true">
+                      {isCmf ? 'C' : 'N'}
+                    </span>
+                  )}
                   <Link
                     to={targetUrl}
                     target={hasChangelog ? undefined : '_blank'}
                     rel={hasChangelog ? undefined : 'noopener noreferrer'}
                     className={styles.releaseLink}
                   >
-                    <span className={clsx(styles.timeLag, idx === 0 && styles.timeLagActive)} suppressHydrationWarning>
-                      {getTimeLag(release.publishedAt)}
-                    </span>
                     {devInfo && (
-                      <span className={clsx(styles.deviceBadge, isCmf ? styles.deviceBadgeCmf : styles.deviceBadgeNothing)}>
+                      <span className={styles.deviceBadge}>
                         {devInfo.name}
                       </span>
                     )}
