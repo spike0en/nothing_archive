@@ -1,6 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import clsx from 'clsx';
+import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
@@ -26,15 +28,18 @@ import { useGitHubContributors } from '../utils/github-cache';
 import type { Contributor } from '../utils/github-cache';
 import contributorMetadata from '../data/contributor-metadata.json';
 
+type BentoPill = {
+  label: string;
+  to: string;
+};
+
 type BentoItem = {
   id: string;
   title: string;
-  badge: string;
-  badgeType?: 'red' | 'orange' | 'green' | 'neutral';
   description: string;
   link: string;
   icon: JSX.Element;
-  pills?: string[];
+  pills?: BentoPill[];
   codePreview?: string;
   spanCol: number;
 };
@@ -44,99 +49,108 @@ function getBentoList(): BentoItem[] {
     {
       id: 'firmware',
       title: 'Nothing OS Firmware',
-      badge: 'Stock ROMs & OTAs',
-      badgeType: 'neutral',
       description: 'Download official Nothing OS firmware, stock factory images, and delta OTA updates to flash, downgrade, restore, root, or manually sideload updates on your phones to skip staggered regional rollouts.',
       link: '/docs/firmware',
       icon: <FaDownload size={16} />,
-      pills: ['OTA Images', 'Delta Updates', 'Full OTA', 'Partition Info'],
+      pills: [
+        { label: 'OTA Images', to: '/docs/firmware#downloads' },
+        { label: 'Delta Updates', to: '/docs/firmware#categorization' },
+        { label: 'Full OTA', to: '/docs/firmware#categorization' },
+        { label: 'Partition Info', to: '/docs/firmware#partition-scheme--update-flow' },
+      ],
       spanCol: 6,
     },
     {
       id: 'showcase',
       title: 'Community Apps & Projects',
-      badge: '460+ indexed',
-      badgeType: 'neutral',
       description: "Explore apps and projects built by the community, inspired by Nothing's design philosophy and made for devices across the ecosystem.",
       link: '/showcase',
       icon: <FaRocket size={16} />,
       pills: [
-        'App Store',
-        'Essential Apps',
-        'Glyph Matrix',
-        'Glyph Tools',
-        'Widgets',
-        'Icon Packs',
-        'Desktop Themes',
-        'Web Apps',
-        'Root Modules',
+        { label: 'App Store', to: '/showcase?via=playStore' },
+        { label: 'Essential Apps', to: '/showcase?featured=true' },
+        { label: 'Glyph Matrix', to: '/showcase?category=glyph-matrix-powered' },
+        { label: 'Glyph Tools', to: '/showcase?category=glyph-tools' },
+        { label: 'Widgets', to: '/showcase?category=customization&subcategory=customization--widgets' },
+        { label: 'Icon Packs', to: '/showcase?category=customization&subcategory=customization--icon-packs' },
+        { label: 'Desktop Themes', to: '/showcase?category=customization&subcategory=customization--desktop-rices' },
+        { label: 'Web Apps', to: '/showcase?category=web-apps' },
+        { label: 'Root Modules', to: '/showcase?category=root-modules' },
       ],
       spanCol: 6,
     },
     {
       id: 'guides',
       title: 'Guides',
-      badge: 'Bootloader & root',
-      badgeType: 'neutral',
       description: 'Step-by-step instructions to unlock bootloaders, root, and customize Nothing and CMF devices.',
       link: '/docs/guides',
       icon: <FaTerminal size={16} />,
-      pills: ['OTA Sideloading', 'Bootloader Unlock', 'Rooting', 'Flashing', 'Unbrick', 'Misc'],
+      pills: [
+        { label: 'OTA Sideloading', to: '/docs/guides#ota-sideloading' },
+        { label: 'Bootloader Unlock', to: '/docs/guides#unlocking-bootloader' },
+        { label: 'Rooting', to: '/docs/guides#rooting' },
+        { label: 'Flashing', to: '/docs/guides#flashing-custom-rom' },
+        { label: 'Unbrick', to: '/docs/guides#hard-unbrick' },
+        { label: 'Misc', to: '/docs/guides#device-features--accessories' },
+      ],
       spanCol: 6,
     },
     {
       id: 'changelogs',
       title: 'OTA Changelogs',
-      badge: 'NOS 2.6 & 3.0',
-      badgeType: 'neutral',
       description: 'Learn how software updates work on Nothing & CMF phones and browse official Nothing OS changelogs',
       link: '/docs/changelogs',
       icon: <FaClipboardList size={16} />,
-      pills: ['Release Notes', 'Version Builds', 'How updates work?'],
+      pills: [
+        { label: 'Release Notes', to: '/docs/changelogs#select-your-device' },
+        { label: 'Version Builds', to: '/docs/changelogs#3-understanding-build-numbers' },
+        { label: 'How updates work?', to: '/docs/changelogs#how-updates-work' },
+      ],
       spanCol: 6,
     },
     {
       id: 'official',
       title: 'Official Resources',
-      badge: 'Brand assets',
-      badgeType: 'neutral',
       description: 'Find official Nothing apps, wallpapers, custom fonts, kernel sources, and developer tools.',
       link: '/docs/official',
       icon: <FaBoxOpen size={16} />,
-      pills: ['Wallpapers', 'Kernel Sources', '3D Models', 'User Manuals'],
+      pills: [
+        { label: 'Wallpapers', to: '/docs/official#phone-resources' },
+        { label: 'Official Apps', to: '/docs/official#official-apps' },
+        { label: 'Fonts', to: '/docs/official#fonts' },
+        { label: 'Glyph Dev Kit', to: '/docs/official#glyph-developer-kit' },
+      ],
       spanCol: 4,
     },
     {
       id: 'devices',
       title: 'Device Catalog',
-      badge: '13 devices indexed',
-      badgeType: 'neutral',
       description: 'Explore specifications, codenames, and release history across Nothing & CMF products.',
       link: '/docs/devices',
       icon: <FaMobileAlt size={16} />,
-      pills: ['Phones', 'Audio', 'Watches', 'Accessories'],
+      pills: [
+        { label: 'Phones', to: '/docs/devices#phones' },
+        { label: 'Audio', to: '/docs/devices#audio' },
+        { label: 'Watches', to: '/docs/devices#watches' },
+        { label: 'Accessories', to: '/docs/devices#accessories' },
+      ],
       spanCol: 4,
     },
     {
       id: 'photography',
       title: 'Photography',
-      badge: 'Camera tuning',
-      badgeType: 'neutral',
       description: 'Improve your photos with GCAM ports, custom configurations, and presets tuned for Nothing and CMF phones.',
       link: '/docs/photography',
       icon: <FaCameraRetro size={16} />,
-      pills: ['GCam Ports', 'Config XMLs', 'Camera Presets'],
+      pills: [
+        { label: 'GCam Ports', to: '/docs/photography#google-camera-ports' },
+        { label: 'Config XMLs', to: '/docs/photography#gcam-configs' },
+        { label: 'Camera Presets', to: '/docs/photography#stock-camera-presets' },
+      ],
       spanCol: 4,
     },
   ];
 }
-
-/**
- * Renders the logo for Nothing.wiki using their live hosted image URL.
-
- * @param size Target edge dimension in pixels for icon display
-
- */
 
 function NothingWikiIcon({ size = 22 }: { size?: number }) {
   const [loadError, setLoadError] = React.useState(false);
@@ -145,19 +159,12 @@ function NothingWikiIcon({ size = 22 }: { size?: number }) {
     return (
       <svg
         width={size}
-
         height={size}
-
         viewBox="0 0 24 24"
-
         fill="currentColor"
-
         className={styles.socialIconImg}
-
         aria-label="Nothing.wiki"
-
       >
-
         <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z" />
       </svg>
     );
@@ -166,24 +173,16 @@ function NothingWikiIcon({ size = 22 }: { size?: number }) {
   return (
     <img
       src="https://nothing.wiki/lib/tpl/mikio/images/logo_white.svg"
-
       width={size}
-
       height={size}
-
       alt="Nothing.wiki"
-
       className={styles.socialIconImg}
-
       loading="lazy"
-
+      decoding="async"
       onError={() => setLoadError(true)}
-
     />
   );
 }
-
-/** Official web portals and developer resources. */
 
 const officialPortalLinks = [
   { label: 'Community', href: 'https://nothing.community/', icon: <TbMessageCircle size={22} /> },
@@ -193,8 +192,6 @@ const officialPortalLinks = [
   { label: 'Website', href: 'https://nothing.tech/', icon: <FaGlobe size={22} /> },
 ];
 
-/** Community-maintained platform links. */
-
 const communityMaintainedLinks = [
   { label: 'Community', ariaLabel: 'Community', href: 'https://t.me/s/NothingTechCommunity', icon: <FaTelegramPlane size={22} /> },
   { label: <span style={{ textTransform: 'none' }}>r/NothingTech</span>, ariaLabel: 'r/NothingTech', href: 'https://www.reddit.com/r/NothingTech', icon: <FaRedditAlien size={22} /> },
@@ -202,8 +199,6 @@ const communityMaintainedLinks = [
   { label: 'Wiki', ariaLabel: 'Wiki', href: 'https://nothing.wiki/', icon: <NothingWikiIcon size={22} /> },
   { label: 'XDA', ariaLabel: 'XDA', href: 'https://xdaforums.com/c/nothing.12583/', icon: <FaTerminal size={22} /> },
 ];
-
-/** Official social media channels. */
 
 const socialMediaLinks = [
   { label: 'CMF', href: 'https://x.com/cmfbynothing', icon: <FaXTwitter size={22} /> },
@@ -215,11 +210,6 @@ const socialMediaLinks = [
   { label: 'TikTok', href: 'https://www.tiktok.com/@nothing', icon: <FaTiktok size={22} /> },
   { label: 'YouTube', href: 'https://www.youtube.com/@NothingTechnology', icon: <FaYoutube size={22} /> },
 ];
-
-/**
- * Primary landing page hero header component.
-
- */
 
 function HomepageHeader() {
   const { siteConfig } = useDocusaurusContext();
@@ -247,11 +237,6 @@ function HomepageHeader() {
   );
 }
 
-/**
- * Feature card component linking to a resource category.
-
- */
-
 function BentoCard({ item }: { item: BentoItem }) {
   const colClass =
     item.spanCol === 8
@@ -262,52 +247,47 @@ function BentoCard({ item }: { item: BentoItem }) {
 
   return (
     <div className={clsx(styles.bentoCol, colClass)}>
-      <Link to={item.link} className={styles.bentoLink}>
-        <div className={clsx(styles.bentoCard, styles[`bentoCard_${item.id}`])}>
-          <div className={styles.bentoHeader}>
-            <div className={styles.bentoTitleGroup}>
-              <span className={styles.bentoIcon} aria-hidden="true">
-                {item.icon}
-              </span>
-              <Heading as="h3" className={styles.bentoTitle}>
-                {item.title}
-              </Heading>
-            </div>
-            <span className={styles.bentoAction}>
-              Explore
-              <FaArrowRight className={styles.bentoArrow} size={11} />
+      <div className={clsx(styles.bentoCard, styles[`bentoCard_${item.id}`])}>
+        <div className={styles.bentoHeader}>
+          <div className={styles.bentoTitleGroup}>
+            <span className={styles.bentoIcon} aria-hidden="true">
+              {item.icon}
             </span>
+            <Heading as="h3" className={styles.bentoTitle}>
+              <Link to={item.link} className={styles.bentoCardOverlayLink}>
+                {item.title}
+              </Link>
+            </Heading>
           </div>
-          <div className={styles.bentoBody}>
-            <p className={styles.bentoDesc}>{item.description}</p>
-          </div>
-
-          {item.codePreview && (
-            <div className={styles.terminalBox}>
-              <span className={styles.terminalPrompt}>$</span>
-              <code className={styles.terminalCode}>{item.codePreview}</code>
-            </div>
-          )}
-
-          {item.pills && item.pills.length > 0 && (
-            <div className={styles.pillsTray}>
-              {item.pills.map((pill) => (
-                <span key={pill} className={styles.bentoPill}>
-                  {pill}
-                </span>
-              ))}
-            </div>
-          )}
+          <span className={styles.bentoAction} aria-hidden="true">
+            Explore
+            <FaArrowRight className={styles.bentoArrow} size={11} />
+          </span>
         </div>
-      </Link>
+        <div className={styles.bentoBody}>
+          <p className={styles.bentoDesc}>{item.description}</p>
+        </div>
+
+        {item.codePreview && (
+          <div className={styles.terminalBox}>
+            <span className={styles.terminalPrompt}>$</span>
+            <code className={styles.terminalCode}>{item.codePreview}</code>
+          </div>
+        )}
+
+        {item.pills && item.pills.length > 0 && (
+          <div className={styles.pillsTray}>
+            {item.pills.map((pill) => (
+              <Link key={pill.label} to={pill.to} className={styles.bentoPill}>
+                {pill.label}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
-
-/**
- * Bento Grid container for ecosystem categories.
-
- */
 
 function HomepageFeatures() {
   const bentoList = getBentoList();
@@ -343,82 +323,48 @@ interface ContributorMetadata {
 }
 
 // SAFETY: Bundled static JSON matches the ContributorMetadata interface schema.
-
 const metadata = contributorMetadata as ContributorMetadata;
-
-/**
- * Resolves the display name for a contributor card, falling back to name or username.
-
- */
 
 function getContributorName(contrib: Contributor): string {
   const customNames = metadata.customNames || {};
-
   if (customNames[contrib.login]) {
     return customNames[contrib.login];
   }
-
   return contrib.name || contrib.login;
 }
 
-/**
- * Resolves the profile or commit history link for a contributor card.
-
- */
-
 function getContributorHref(contrib: Contributor): string {
   const customUrls = metadata.customUrls || {};
-
   if (customUrls[contrib.login]) {
     return customUrls[contrib.login];
   }
-
   return `https://github.com/spike0en/nothing_archive/commits?author=${contrib.login}`;
 }
-
-/**
- * Resolves the assigned contributor role from metadata.
-
- */
 
 function getContributorRole(login: string): string | undefined {
   const roles = metadata.roles || {};
   return roles[login];
 }
 
-/**
- * Resolves the avatar URL for a contributor, preferring curated overrides.
-
- */
-
 function getContributorAvatar(contrib: Contributor): string {
   const customAvatars = metadata.customAvatars || {};
-
   if (customAvatars[contrib.login]) {
     return customAvatars[contrib.login];
   }
-
   if (contrib.avatar_url && contrib.avatar_url.trim().length > 0) {
     return contrib.avatar_url;
   }
-
   return `https://avatars.githubusercontent.com/${contrib.login}?v=4`;
 }
 
-/**
- * Appends a dimension query parameter to GitHub avatar URLs for high-DPI rendering.
-
- */
-
+// Requests a fixed-size GitHub avatar to avoid downloading full-resolution user uploads.
 function getOptimizedAvatarUrl(url: string, size: number = 96): string {
   if (!url) return url;
-
   if (url.includes('githubusercontent.com')) {
     const cleanUrl = url.replace(/([?&])s=\d+/g, '');
     const separator = cleanUrl.includes('?') ? '&' : '?';
     return `${cleanUrl}${separator}s=${size}`;
   }
-
   return url;
 }
 
@@ -497,33 +443,22 @@ function ContributorCard({
   return (
     <a
       href={href}
-
       target="_blank"
-
       rel="noopener noreferrer"
-
       className={cardClass}
-
-      aria-label={`View ${contrib.name || contrib.login}'s commits on GitHub`}
-
+      title={`View ${contrib.name || contrib.login}'s commits on GitHub`}
     >
-
       <div className={avatarContainerClass}>
         <img
           src={getOptimizedAvatarUrl(avatarUrl, avatarFetchSize)}
-
-          alt={`${contrib.name || contrib.login}'s avatar`}
-
+          alt=""
+          aria-hidden="true"
           className={avatarClass}
-
           width={avatarPixelSize}
-
           height={avatarPixelSize}
-
           loading="lazy"
-
+          decoding="async"
         />
-
       </div>
       <div className={styles.cardContent}>
         <div className={clsx(styles.cardHeader, headerClass)}>
@@ -643,48 +578,31 @@ function HomepageCommunity() {
             return (
               <a
                 key={contrib.login}
-
                 href={href}
-
                 target="_blank"
-
                 rel="noopener noreferrer"
-
                 className={styles.leadCard}
-
-                aria-label={`View ${contrib.name || contrib.login}'s commits on GitHub`}
-
+                title={`View ${contrib.name || contrib.login}'s commits on GitHub`}
               >
-
                 <div className={styles.leadAvatarWrapper}>
                   <div className={styles.leadAvatarContainer}>
                     <img
                       src={getOptimizedAvatarUrl(avatarUrl, 130)}
-
-                      alt={`${contrib.name || contrib.login}'s avatar`}
-
+                      alt=""
+                      aria-hidden="true"
                       className={styles.leadAvatar}
-
                       width="62"
-
                       height="62"
-
                       loading="lazy"
-
+                      decoding="async"
                     />
-
                   </div>
-
                   {isFounder && (
                     <span
                       className={styles.crownBadge}
-
                       title="Founder & Project Lead"
-
                       aria-label="Founder & Project Lead"
-
                     >
-
                       <FaCrown size={10} />
                     </span>
                   )}
@@ -737,45 +655,29 @@ function HomepageCommunity() {
                 return (
                   <a
                     key={contrib.login}
-
                     href={getContributorHref(contrib)}
-
                     target="_blank"
-
                     rel="noopener noreferrer"
-
                     className={styles.avatarBubble}
-
                     title={title}
-
                     aria-label={title}
-
                   >
-
                     <img
                       src={getOptimizedAvatarUrl(getContributorAvatar(contrib), 96)}
-
                       alt={`${contrib.login}'s avatar`}
-
                       className={styles.avatarBubbleImg}
-
                       width="42"
-
                       height="42"
-
                       loading="lazy"
-
+                      decoding="async"
                       onError={(e) => {
                         const target = e.currentTarget;
-
                         if (!target.dataset.triedFallback) {
                           target.dataset.triedFallback = 'true';
                           target.src = `https://avatars.githubusercontent.com/${contrib.login}?v=4`;
                         }
                       }}
-
                     />
-
                   </a>
                 );
               })}
@@ -953,83 +855,24 @@ function HomepageSocials() {
   );
 }
 
-/**
- * Main homepage component.
-
- */
-
 export default function Home(): JSX.Element {
-  const homepageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = homepageRef.current;
-    if (!container) return;
-    let lastClientX: number | null = null;
-    let lastClientY: number | null = null;
-    let animFrameId: number | null = null;
-
-    const updateGlowPosition = () => {
-      if (!container) return;
-
-      // Default to top-right corner if pointer position is unset.
-
-      if (lastClientX === null || lastClientY === null) {
-        container.style.setProperty('--mouse-x', '75%');
-        container.style.setProperty('--mouse-y', '200px');
-        return;
-      }
-
-      const rect = container.getBoundingClientRect();
-      const x = lastClientX - rect.left;
-      const y = lastClientY - rect.top;
-      container.style.setProperty('--mouse-x', `${x}px`);
-      container.style.setProperty('--mouse-y', `${y}px`);
-    };
-
-    const requestUpdate = () => {
-      if (animFrameId !== null) return;
-
-      animFrameId = requestAnimationFrame(() => {
-        animFrameId = null;
-        updateGlowPosition();
-      });
-    };
-
-    const handlePointerMove = (e: PointerEvent) => {
-      lastClientX = e.clientX;
-      lastClientY = e.clientY;
-      requestUpdate();
-    };
-
-    const handleScroll = () => {
-      requestUpdate();
-    };
-
-    const handleResize = () => {
-      requestUpdate();
-    };
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize, { passive: true });
-    updateGlowPosition();
-
-    return () => {
-      if (animFrameId !== null) cancelAnimationFrame(animFrameId);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
+  const ndotFontUrl = useBaseUrl('/fonts/NDot-55.woff2');
 
   return (
     <Layout
       title="Nothing OS Firmware, OTA Updates & Community Apps"
-
       description="Community-driven archive for the Nothing & CMF ecosystem. Download official Nothing OS firmware, OTA updates, and community apps, and browse technical guides."
-
     >
-
-      <div ref={homepageRef} className={styles.homepageContainer}>
+      <Head>
+        <link
+          rel="preload"
+          href={ndotFontUrl}
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </Head>
+      <div className={styles.homepageContainer}>
         <div className={styles.glyphGrid} aria-hidden="true" />
         <HomepageHeader />
         <main className={styles.main}>

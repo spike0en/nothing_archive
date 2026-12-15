@@ -29,7 +29,8 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
     device.variants.length > 0 ? device.variants[0] : null
   );
 
-  const resolvedImageUrl = selectedColor ? useBaseUrl(selectedColor.imageUrl) : '';
+  const baseImageUrl = useBaseUrl(selectedColor?.imageUrl ?? '');
+  const resolvedImageUrl = selectedColor ? baseImageUrl : '';
 
   const match = device.name.match(/^(.*?)\s*\(([^)]+)\)$/);
   const displayName = match ? match[1] : device.name;
@@ -45,7 +46,10 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
               src={resolvedImageUrl}
               alt={`${device.name} - ${selectedColor.name}`}
               className={styles.deviceImage}
+              width={800}
+              height={800}
               loading="lazy"
+              decoding="async"
             />
           ) : (
             <div className={styles.fallbackContainer}>

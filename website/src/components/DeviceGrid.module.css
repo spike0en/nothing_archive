@@ -23,28 +23,23 @@
   display: flex;
   flex-direction: column;
   background-color: var(--ifm-card-background-color);
-  border: 2px solid var(--nothing-border);
-  border-radius: 16px;
+  border: 1px solid var(--nothing-border-strong);
+  border-radius: var(--radius-block-internal, 16px);
   overflow: hidden;
   text-decoration: none !important;
   color: inherit !important;
-  transition: transform 0.2s cubic-bezier(0.165, 0.84, 0.44, 1),
-              border-color 0.2s ease,
-              box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
   position: relative;
   min-height: 290px;
   height: 100%;
 }
 
 .card:hover {
-  transform: translateY(-4px);
   border-color: var(--ifm-color-primary);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
 }
 
 [data-theme='dark'] .card:hover {
-  background-color: #242424;
-  box-shadow: 0 12px 32px rgba(255, 255, 255, 0.02);
+  background-color: #1B1B1E;
 }
 
 .modelContainer {
@@ -139,13 +134,13 @@
 }
 
 .deviceBrand {
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.58rem;
-  font-weight: 700;
+  font-family: var(--f-lettera);
+  font-size: 0.62rem;
+  font-weight: 400;
   color: var(--ifm-color-emphasis-700);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  line-height: 1.2;
+  line-height: 1.25;
   margin: 0 !important;
 }
 
@@ -189,10 +184,10 @@
   justify-content: center;
   font-family: var(--ifm-font-family-base);
   font-size: 0.625rem;
-  font-weight: 500;
-  padding: 0.18rem 0.45rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
   border-radius: 999px;
-  border: 2px solid var(--nothing-border-strong);
+  border: 1.5px solid var(--nothing-border-strong);
   background-color: transparent;
   color: var(--ifm-color-emphasis-700);
   cursor: pointer;
@@ -209,18 +204,17 @@
 .colorPill:hover {
   border-color: var(--ifm-color-primary);
   color: var(--ifm-color-primary) !important;
-  background-color: rgba(215, 25, 33, 0.03);
+  background-color: rgba(215, 25, 32, 0.04);
 }
 
 [data-theme='dark'] .colorPill:hover {
-  background-color: rgba(215, 25, 33, 0.08);
+  background-color: rgba(215, 25, 32, 0.08);
 }
 
 .colorPillActive {
   background-color: var(--ifm-color-primary) !important;
   border-color: var(--ifm-color-primary) !important;
   color: #ffffff !important;
-  font-weight: 600;
 }
 
 .colorPillActive:hover {
@@ -257,12 +251,13 @@
   margin: 0 auto;
   position: relative;
   z-index: 2;
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.08));
 }
 
 .card:hover .deviceImage {
-  transform: scale(1.05) translateY(-2px);
+  transform: translate3d(0, -3px, 0) scale(1.04);
 }
 
 [data-theme='dark'] .deviceImage {

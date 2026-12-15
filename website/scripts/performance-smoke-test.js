@@ -69,10 +69,8 @@ assert(!firmware.includes('```mermaid'));
 assert(!guides.includes('```mermaid'));
 
 const homepage = read('src', 'pages', 'index.tsx');
-const pointerMoveStart = homepage.indexOf('const handlePointerMove');
-const pointerMoveEnd = homepage.indexOf("window.addEventListener('pointermove'", pointerMoveStart);
-assert(pointerMoveStart >= 0 && pointerMoveEnd > pointerMoveStart);
-assert(!homepage.slice(pointerMoveStart, pointerMoveEnd).includes('getBoundingClientRect'));
+assert(!homepage.includes("window.addEventListener('pointermove'"));
+assert(!homepage.includes('getBoundingClientRect'));
 
 const customCss = read('src', 'css', 'custom.css');
 assert(!customCss.includes('InterVariable.woff2'));
