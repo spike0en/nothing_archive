@@ -3,33 +3,34 @@
  */
 
 import React, { useEffect, useState, useRef } from 'react';
-import clsx from 'clsx';
 import styles from './MagneticCursorRing.module.css';
+
+const INTERACTIVE_SELECTOR =
+  'a, button, input, select, textarea, [role="button"], [data-magnetic], .button, [class*="featureCard"], [class*="coreCard"], [class*="socialLink"]';
 
 export default function MagneticCursorRing(): React.JSX.Element | null {
   const [enabled, setEnabled] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
+  const containerRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
 
-  // Position tracking ref persistent across effect tear-downs and visibility toggles
   const posRef = useRef({
     mouseX: -100,
     mouseY: -100,
     ringX: -100,
     ringY: -100,
-    dotX: -100,
-    dotY: -100,
-    targetScale: 1,
-    currentScale: 1,
+    ringScale: 1,
+    targetRingScale: 1,
+    dotScale: 1,
+    targetDotScale: 1,
     isInitialized: false,
   });
 
   const isVisibleRef = useRef(false);
-  const activeElementRef = useRef<HTMLElement | null>(null);
+  const isHoveredRef = useRef(false);
+  const lastTargetRef = useRef<EventTarget | null>(null);
 
   // Syncs viewport state across resize events to toggle cursor overlay on breakpoint boundaries
   useEffect(() => {
@@ -113,9 +114,6 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
     };
   }, [enabled, isMobile]);
 
-  /**
-   * Manages pointer listeners and requestAnimationFrame spring physics loop.
-   */
   useEffect(() => {
     if (globalThis.window === undefined || !enabled || isMobile) return;
 
@@ -124,6 +122,34 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
     if (isTouchOnly || isReducedMotion) return;
 
     let animFrameId: number | null = null;
+    let lastFrameTime = 0;
+
+    const setVisibility = (visible: boolean) => {
+      if (isVisibleRef.current === visible) return;
+      isVisibleRef.current = visible;
+      containerRef.current?.classList.toggle(styles.cursorVisible, visible);
+    };
+
+    const setHoverState = (hovered: boolean) => {
+      if (isHoveredRef.current === hovered) return;
+      isHoveredRef.current = hovered;
+      ringRef.current?.classList.toggle(styles.cursorRingHovered, hovered);
+      dotRef.current?.classList.toggle(styles.cursorDotHovered, hovered);
+      posRef.current.targetRingScale = hovered ? 38 / 28 : 1;
+      posRef.current.targetDotScale = hovered ? 1.25 : 1;
+    };
+
+    const applyDotTransform = (x: number, y: number, scale: number) => {
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+      }
+    };
+
+    const applyRingTransform = (x: number, y: number, scale: number) => {
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+      }
+    };
 
     const scheduleRender = () => {
       if (animFrameId === null) {
@@ -131,58 +157,45 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
       }
     };
 
-    // Handles incoming pointer movements and updates position state
     const handlePointerMove = (e: PointerEvent) => {
       const pos = posRef.current;
       const { clientX, clientY } = e;
 
-      // On initial move or re-entry after hide, snap positions immediately to prevent translation sweep
       if (!pos.isInitialized || !isVisibleRef.current) {
         pos.mouseX = clientX;
         pos.mouseY = clientY;
         pos.ringX = clientX;
         pos.ringY = clientY;
-        pos.dotX = clientX;
-        pos.dotY = clientY;
         pos.isInitialized = true;
+        applyRingTransform(clientX, clientY, pos.ringScale);
       } else {
         pos.mouseX = clientX;
         pos.mouseY = clientY;
       }
 
-      if (!isVisibleRef.current) {
-        setIsVisible(true);
-        isVisibleRef.current = true;
-      }
+      // Lock central pointer dot 1:1 with hardware pointer for zero tracking latency.
+      applyDotTransform(clientX, clientY, pos.dotScale);
+      setVisibility(true);
 
-      // SAFETY: Pointer event target in DOM tree is an HTML element or null.
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const interactive = target.closest<HTMLElement>(
-          'a, button, input, select, textarea, [role="button"], [data-magnetic], .button, [class*="featureCard"], [class*="coreCard"], [class*="socialLink"]'
-        );
-
-        const isNowHovered = interactive !== null;
-        if (isNowHovered !== (activeElementRef.current !== null)) {
-          setIsHovered(isNowHovered);
-        }
-        activeElementRef.current = interactive;
+      if (e.target !== lastTargetRef.current) {
+        lastTargetRef.current = e.target;
+        const target = e.target instanceof Element ? e.target : null;
+        setHoverState(target !== null && target.closest(INTERACTIVE_SELECTOR) !== null);
       }
 
       scheduleRender();
     };
 
-    // Retains last valid coordinates on leave so fade-out occurs in place rather than translating to off-screen origin
     const handleMouseLeave = () => {
-      setIsVisible(false);
-      isVisibleRef.current = false;
+      setVisibility(false);
+      lastTargetRef.current = null;
       if (animFrameId !== null) {
         cancelAnimationFrame(animFrameId);
         animFrameId = null;
       }
+      lastFrameTime = 0;
     };
 
-    // Re-initializes pointer coordinates on viewport re-entry and updates visibility state
     const handleMouseEnter = (e: MouseEvent) => {
       const pos = posRef.current;
       if (Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && e.clientX >= 0 && e.clientY >= 0) {
@@ -190,64 +203,55 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
         pos.mouseY = e.clientY;
         pos.ringX = e.clientX;
         pos.ringY = e.clientY;
-        pos.dotX = e.clientX;
-        pos.dotY = e.clientY;
         pos.isInitialized = true;
+        applyRingTransform(e.clientX, e.clientY, pos.ringScale);
+        applyDotTransform(e.clientX, e.clientY, pos.dotScale);
       }
-      setIsVisible(true);
-      isVisibleRef.current = true;
+      setVisibility(true);
       scheduleRender();
     };
 
-    /**
-     * Physics frame renderer updating lerp positions and GPU-composited transforms.
-     * Stops scheduling frames once deltas settle so idle pages consume zero CPU.
-     */
-    const render = () => {
+    const render = (now: number) => {
       animFrameId = null;
       const pos = posRef.current;
 
-      if (!pos.isInitialized || !isVisibleRef.current) return;
+      if (!pos.isInitialized || !isVisibleRef.current) {
+        lastFrameTime = 0;
+        return;
+      }
 
-      const targetX = pos.mouseX;
-      const targetY = pos.mouseY;
-      pos.targetScale = activeElementRef.current ? 38 / 28 : 1;
+      // Exponential damping keeps trailing feel identical across 60Hz, 120Hz, 144Hz, and 240Hz displays.
+      const dt = lastFrameTime > 0 ? Math.min((now - lastFrameTime) / 1000, 0.05) : 1 / 60;
+      lastFrameTime = now;
+      const ringAlpha = 1 - Math.exp(-18 * dt);
+      const scaleAlpha = 1 - Math.exp(-16 * dt);
 
-      // Inertial lerp spring factors: 0.18 for smooth ring trailing, 0.45 for rapid dot response
-      const ringDx = targetX - pos.ringX;
-      const ringDy = targetY - pos.ringY;
-      const dotDx = pos.mouseX - pos.dotX;
-      const dotDy = pos.mouseY - pos.dotY;
-      const scaleDelta = pos.targetScale - pos.currentScale;
+      const ringDx = pos.mouseX - pos.ringX;
+      const ringDy = pos.mouseY - pos.ringY;
+      const ringScaleDelta = pos.targetRingScale - pos.ringScale;
+      const dotScaleDelta = pos.targetDotScale - pos.dotScale;
 
-      pos.ringX += ringDx * 0.18;
-      pos.ringY += ringDy * 0.18;
-      pos.dotX += dotDx * 0.45;
-      pos.dotY += dotDy * 0.45;
-      pos.currentScale += scaleDelta * 0.2;
+      pos.ringX += ringDx * ringAlpha;
+      pos.ringY += ringDy * ringAlpha;
+      pos.ringScale += ringScaleDelta * scaleAlpha;
+      pos.dotScale += dotScaleDelta * scaleAlpha;
 
       const settled =
-        Math.abs(ringDx) < 0.1 &&
-        Math.abs(ringDy) < 0.1 &&
-        Math.abs(dotDx) < 0.1 &&
-        Math.abs(dotDy) < 0.1 &&
-        Math.abs(scaleDelta) < 0.005;
+        Math.abs(ringDx) < 0.08 &&
+        Math.abs(ringDy) < 0.08 &&
+        Math.abs(ringScaleDelta) < 0.002 &&
+        Math.abs(dotScaleDelta) < 0.002;
 
       if (settled) {
-        pos.ringX = targetX;
-        pos.ringY = targetY;
-        pos.dotX = pos.mouseX;
-        pos.dotY = pos.mouseY;
-        pos.currentScale = pos.targetScale;
+        pos.ringX = pos.mouseX;
+        pos.ringY = pos.mouseY;
+        pos.ringScale = pos.targetRingScale;
+        pos.dotScale = pos.targetDotScale;
+        lastFrameTime = 0;
       }
 
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${pos.ringX}px, ${pos.ringY}px, 0) translate(-50%, -50%) scale(${pos.currentScale})`;
-      }
-
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${pos.dotX}px, ${pos.dotY}px, 0) translate(-50%, -50%)`;
-      }
+      applyRingTransform(pos.ringX, pos.ringY, pos.ringScale);
+      applyDotTransform(pos.mouseX, pos.mouseY, pos.dotScale);
 
       if (!settled) {
         scheduleRender();
@@ -269,21 +273,9 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
   if (!enabled || isMobile) return null;
 
   return (
-    <div className={clsx(styles.cursorContainer, isVisible && styles.cursorVisible)} aria-hidden="true">
-      <div
-        ref={ringRef}
-        className={clsx(
-          styles.cursorRing,
-          isHovered && styles.cursorRingHovered
-        )}
-      />
-      <div
-        ref={dotRef}
-        className={clsx(
-          styles.cursorDot,
-          isHovered && styles.cursorDotHovered
-        )}
-      />
+    <div ref={containerRef} className={styles.cursorContainer} aria-hidden="true">
+      <div ref={ringRef} className={styles.cursorRing} />
+      <div ref={dotRef} className={styles.cursorDot} />
     </div>
   );
 }
