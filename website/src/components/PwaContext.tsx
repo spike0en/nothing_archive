@@ -2,7 +2,7 @@
  * Context provider and hook managing PWA installation prompts and status.
  */
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
 interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -62,7 +62,7 @@ export function PwaProvider({ children }: { children: React.ReactNode }): React.
     };
   }, []);
 
-  const install = async () => {
+  const install = useCallback(async () => {
     if (!deferredPrompt) return;
     try {
       await deferredPrompt.prompt();
@@ -75,10 +75,15 @@ export function PwaProvider({ children }: { children: React.ReactNode }): React.
       console.error('Failed to trigger PWA installation:', err);
     }
     setDeferredPrompt(null);
-  };
+  }, [deferredPrompt]);
+
+  const contextValue = useMemo(
+    () => ({ isInstallable, isInstalled, install }),
+    [isInstallable, isInstalled, install]
+  );
 
   return (
-    <PwaContext.Provider value={{ isInstallable, isInstalled, install }}>
+    <PwaContext.Provider value={contextValue}>
       {children}
     </PwaContext.Provider>
   );

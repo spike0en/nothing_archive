@@ -1,16 +1,24 @@
-# Global anti-AI scraping HTTP headers
+# Global anti-AI scraping and baseline security headers (used by Cloudflare/Netlify mirrors)
 /*
   X-Robots-Tag: noai, noimageai, max-snippet:160
   TDM-Reservation: 1
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# 1-year immutable cache lifetime headers for static assets
+# Never trap PWA service worker or manifest updates behind immutable caches
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+/manifest.json
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Immutable cache for hashed build bundles and versioned font assets
 /fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-/img/*
   Cache-Control: public, max-age=31536000, immutable
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
-/*.js
-  Cache-Control: public, max-age=31536000, immutable
-/*.css
-  Cache-Control: public, max-age=31536000, immutable
+
+# Unhashed images refresh cleanly while staying fast on repeat visits
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -634,20 +634,6 @@ const config: Config = {
     {
       tagName: 'link',
       attributes: {
-        rel: 'manifest',
-        href: `${baseUrl}manifest.json`,
-      },
-    },
-    {
-      tagName: 'meta',
-      attributes: {
-        name: 'theme-color',
-        content: '#080808',
-      },
-    },
-    {
-      tagName: 'link',
-      attributes: {
         rel: 'icon',
         type: 'image/png',
         sizes: '192x192',
