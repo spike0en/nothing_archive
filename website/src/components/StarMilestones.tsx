@@ -129,7 +129,7 @@ export default function StarMilestones(): React.JSX.Element {
           target="_blank"
           rel="noopener noreferrer"
           className={styles.starCta}
-          aria-label="Star Nothing Archive on GitHub"
+          title="Star Nothing Archive on GitHub"
         >
           <FaStar size={11} className={styles.starIcon} />
           Star on GitHub

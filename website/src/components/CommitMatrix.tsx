@@ -155,25 +155,32 @@ export default function CommitMatrix(): React.JSX.Element {
     return map;
   }, []);
 
+  const withAvatarSize = (url: string): string => {
+    if (!url || !url.includes('avatars.githubusercontent.com') || url.includes('s=')) {
+      return url;
+    }
+    return `${url}${url.includes('?') ? '&' : '?'}s=48`;
+  };
+
   const getAuthorAvatarUrl = (name: string, authorAvatar?: string, authorLogin?: string): string => {
     if (authorLogin && contributorAvatarMap.has(authorLogin.toLowerCase())) {
-      return contributorAvatarMap.get(authorLogin.toLowerCase())!;
+      return withAvatarSize(contributorAvatarMap.get(authorLogin.toLowerCase())!);
     }
     const clean = name.replace(/[^\w-]/g, '').toLowerCase().trim();
     if (contributorAvatarMap.has(clean)) {
-      return contributorAvatarMap.get(clean)!;
+      return withAvatarSize(contributorAvatarMap.get(clean)!);
     }
     const base = name.replace(/\s*\([^)]*\)/, '').trim().toLowerCase();
     if (contributorAvatarMap.has(base)) {
-      return contributorAvatarMap.get(base)!;
+      return withAvatarSize(contributorAvatarMap.get(base)!);
     }
     const cleanBase = base.replace(/[^\w-]/g, '');
     if (contributorAvatarMap.has(cleanBase)) {
-      return contributorAvatarMap.get(cleanBase)!;
+      return withAvatarSize(contributorAvatarMap.get(cleanBase)!);
     }
-    if (authorAvatar) return authorAvatar;
+    if (authorAvatar) return withAvatarSize(authorAvatar);
     if (/^[a-zA-Z0-9-]+$/.test(clean)) {
-      return `https://github.com/${clean}.png?size=40`;
+      return `https://github.com/${clean}.png?size=48`;
     }
     return '';
   };

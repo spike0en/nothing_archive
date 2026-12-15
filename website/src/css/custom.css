@@ -446,6 +446,10 @@ div[class*="tableWrapper"] table td,
   color: var(--ifm-color-primary) !important;
 }
 
+[data-theme='dark'] .navbar__link--active {
+  color: #FF4D52 !important;
+}
+
 /* Active primary navigation indicator bar anchored to the active route. */
 
 .navbar__link--active::after {

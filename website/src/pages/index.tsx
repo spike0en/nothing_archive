@@ -446,12 +446,13 @@ function ContributorCard({
       target="_blank"
       rel="noopener noreferrer"
       className={cardClass}
-      aria-label={`View ${contrib.name || contrib.login}'s commits on GitHub`}
+      title={`View ${contrib.name || contrib.login}'s commits on GitHub`}
     >
       <div className={avatarContainerClass}>
         <img
           src={getOptimizedAvatarUrl(avatarUrl, avatarFetchSize)}
-          alt={`${contrib.name || contrib.login}'s avatar`}
+          alt=""
+          aria-hidden="true"
           className={avatarClass}
           width={avatarPixelSize}
           height={avatarPixelSize}
@@ -581,13 +582,14 @@ function HomepageCommunity() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className={styles.leadCard}
-                aria-label={`View ${contrib.name || contrib.login}'s commits on GitHub`}
+                title={`View ${contrib.name || contrib.login}'s commits on GitHub`}
               >
                 <div className={styles.leadAvatarWrapper}>
                   <div className={styles.leadAvatarContainer}>
                     <img
                       src={getOptimizedAvatarUrl(avatarUrl, 130)}
-                      alt={`${contrib.name || contrib.login}'s avatar`}
+                      alt=""
+                      aria-hidden="true"
                       className={styles.leadAvatar}
                       width="62"
                       height="62"
