@@ -1,4 +1,4 @@
-import React, {type ComponentProps, type ReactNode} from 'react';
+import React, {type ComponentProps, type ReactNode, useEffect, useRef} from 'react';
 import Head from '@docusaurus/Head';
 import MDXCode from '@theme/MDXComponents/Code';
 import MDXA from '@theme/MDXComponents/A';
@@ -104,7 +104,7 @@ function enhanceTableChildren(children: ReactNode): ReactNode {
 
           return React.cloneElement(cell, {}, [
             existingChildren,
-            <span key="algolia-ctx" className="algolia-search-context sr-only">
+            <span key="algolia-ctx" className="algolia-search-context sr-only" aria-hidden="true">
               {` (${contextStr})`}
             </span>,
           ]);
@@ -118,6 +118,52 @@ function enhanceTableChildren(children: ReactNode): ReactNode {
   } catch {
     return children;
   }
+}
+
+function TableShell(props: ComponentProps<'table'>) {
+  const shellRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    const scroller = scrollerRef.current;
+    if (!shell || !scroller) {
+      return;
+    }
+
+    const syncMetrics = () => {
+      const thead = scroller.querySelector('thead');
+      const headH = thead ? thead.getBoundingClientRect().height : 0;
+      const gutterW = scroller.offsetWidth - scroller.clientWidth;
+      const hasVScroll = scroller.scrollHeight > scroller.clientHeight + 1;
+      if (headH > 0) {
+        shell.style.setProperty('--table-head-h', `${headH}px`);
+      }
+      if (hasVScroll && gutterW > 0 && headH > 0) {
+        shell.style.setProperty('--table-gutter-w', `${gutterW + 1}px`);
+        shell.dataset.vscroll = 'true';
+      } else {
+        shell.dataset.vscroll = 'false';
+      }
+    };
+
+    syncMetrics();
+    const observer = new ResizeObserver(syncMetrics);
+    observer.observe(scroller);
+    const thead = scroller.querySelector('thead');
+    if (thead) {
+      observer.observe(thead);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={shellRef} className="table-shell">
+      <div ref={scrollerRef} className="table-responsive-fallback">
+        <table {...props}>{enhanceTableChildren(props.children)}</table>
+      </div>
+    </div>
+  );
 }
 
 const MDXComponents: MDXComponentsObject = {
@@ -136,11 +182,7 @@ const MDXComponents: MDXComponentsObject = {
   h4: (props: ComponentProps<'h4'>) => <MDXHeading as="h4" {...props} />,
   h5: (props: ComponentProps<'h5'>) => <MDXHeading as="h5" {...props} />,
   h6: (props: ComponentProps<'h6'>) => <MDXHeading as="h6" {...props} />,
-  table: (props: ComponentProps<'table'>) => (
-    <div className="table-responsive-fallback">
-      <table {...props}>{enhanceTableChildren(props.children)}</table>
-    </div>
-  ),
+  table: (props: ComponentProps<'table'>) => <TableShell {...props} />,
   admonition: Admonition,
   mermaid: Mermaid,
 };

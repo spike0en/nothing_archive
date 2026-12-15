@@ -1,10 +1,11 @@
-import React, { useMemo, type ReactNode } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { ThemeClassNames } from '@docusaurus/theme-common';
 import { useSidebarBreadcrumbs } from '@docusaurus/plugin-content-docs/client';
 import { useHomePageRoute } from '@docusaurus/theme-common/internal';
 import Link from '@docusaurus/Link';
 import { translate } from '@docusaurus/Translate';
+import { LuPanelLeft } from 'react-icons/lu';
 import HomeBreadcrumbItem from '@theme/DocBreadcrumbs/Items/Home';
 import DocBreadcrumbsStructuredData from '@theme/DocBreadcrumbs/StructuredData';
 
@@ -71,6 +72,38 @@ function BreadcrumbsItem({
 export default function DocBreadcrumbs(): ReactNode {
   const rawBreadcrumbs = useSidebarBreadcrumbs();
   const homePageRoute = useHomePageRoute();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem('docs_sidebar_collapsed') === 'true';
+      setIsSidebarCollapsed(saved);
+      if (saved) {
+        document.documentElement.setAttribute('data-docs-sidebar', 'collapsed');
+      } else {
+        document.documentElement.removeAttribute('data-docs-sidebar');
+      }
+    } catch {
+      // Ignore storage access failures in restricted browsing modes.
+    }
+  }, []);
+
+  const handleToggleSidebar = useCallback(() => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.setAttribute('data-docs-sidebar', 'collapsed');
+      } else {
+        document.documentElement.removeAttribute('data-docs-sidebar');
+      }
+      try {
+        localStorage.setItem('docs_sidebar_collapsed', String(next));
+      } catch {
+        // Ignore storage write failures in restricted browsing modes.
+      }
+      return next;
+    });
+  }, []);
 
   const breadcrumbs = useMemo(() => {
     if (!rawBreadcrumbs) {
@@ -130,23 +163,39 @@ export default function DocBreadcrumbs(): ReactNode {
           message: 'Breadcrumbs',
           description: 'The ARIA label for the breadcrumbs',
         })}>
-        <ul className="breadcrumbs">
-          {homePageRoute && <HomeBreadcrumbItem />}
-          {breadcrumbs.map((item, idx) => {
-            const isLast = idx === breadcrumbs.length - 1;
-            const href =
-              item.type === 'category' && item.linkUnlisted
-                ? undefined
-                : item.href;
-            return (
-              <BreadcrumbsItem key={idx} active={isLast}>
-                <BreadcrumbsItemLink href={href} isLast={isLast}>
-                  {item.label}
-                </BreadcrumbsItemLink>
-              </BreadcrumbsItem>
-            );
-          })}
-        </ul>
+        <div className={styles.breadcrumbsRow}>
+          <button
+            type="button"
+            onClick={handleToggleSidebar}
+            className={clsx(
+              styles.sidebarTriggerBtn,
+              !isSidebarCollapsed && styles.sidebarTriggerBtnActive,
+            )}
+            title={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!isSidebarCollapsed}
+          >
+            <LuPanelLeft size={15} aria-hidden="true" />
+          </button>
+          <span className={styles.sidebarDivider} aria-hidden="true" />
+          <ul className="breadcrumbs">
+            {homePageRoute && <HomeBreadcrumbItem />}
+            {breadcrumbs.map((item, idx) => {
+              const isLast = idx === breadcrumbs.length - 1;
+              const href =
+                item.type === 'category' && item.linkUnlisted
+                  ? undefined
+                  : item.href;
+              return (
+                <BreadcrumbsItem key={idx} active={isLast}>
+                  <BreadcrumbsItemLink href={href} isLast={isLast}>
+                    {item.label}
+                  </BreadcrumbsItemLink>
+                </BreadcrumbsItem>
+              );
+            })}
+          </ul>
+        </div>
       </nav>
     </>
   );

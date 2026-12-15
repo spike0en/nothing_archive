@@ -758,18 +758,11 @@ const config: Config = {
         }
       `,
     },
-    // Preload responsive hero logo to eliminate LCP discovery lag across device DPRs.
+    // Restore collapsed docs sidebar attribute before first paint so navigation never flashes it open.
     {
-      tagName: 'link',
-      attributes: {
-        rel: 'preload',
-        as: 'image',
-        type: 'image/webp',
-        href: `${baseUrl}img/brand/logo-dark-hero-256.webp`,
-        imagesrcset: `${baseUrl}img/brand/logo-dark-hero-256.webp 256w, ${baseUrl}img/brand/logo-dark-hero-384.webp 384w, ${baseUrl}img/brand/logo-dark-hero.webp 512w`,
-        imagesizes: '(max-width: 576px) 146px, (max-width: 996px) 164px, 184px',
-        fetchpriority: 'high',
-      },
+      tagName: 'script',
+      attributes: {},
+      innerHTML: `try{if(localStorage.getItem('docs_sidebar_collapsed')==='true'){document.documentElement.setAttribute('data-docs-sidebar','collapsed')}}catch(e){}`,
     },
     // Preload critical headline font to eliminate FCP/LCP render delay.
     {
@@ -816,6 +809,12 @@ const config: Config = {
       defaultMode: 'dark',
       disableSwitch: false,
       respectPrefersColorScheme: true,
+    },
+    docs: {
+      sidebar: {
+        hideable: false,
+        autoCollapseCategories: true,
+      },
     },
     navbar: {
       title: 'Nothing Archive',

@@ -214,9 +214,12 @@ div[class*="tableWrapper"] table td,
   --radius-lg: 12px;
   --radius-xl: 16px;
   --radius-2xl: 24px;
+  --radius-block: 24px;
+  --radius-block-internal: 16px;
+  --radius-pill: 999px;
   --sidebar-width: 16rem;
   --sidebar-width-icon: 3rem;
-  --doc-sidebar-width: 280px;
+  --doc-sidebar-width: clamp(244px, 21vw, 280px);
   --doc-sidebar-hidden-width: 52px;
   --ifm-navbar-sidebar-width: min(340px, 88vw);
   --nothing-red: #D71920;
@@ -263,12 +266,12 @@ div[class*="tableWrapper"] table td,
   --ifm-color-success-light: #16ca8f;
   --ifm-color-success-lighter: #1cd094;
   --ifm-color-success-lightest: #34d39f;
-  --ifm-font-family-base: 'Geist', 'Inter var', 'Inter', system-ui, -apple-system, sans-serif;
+  --ifm-font-family-base: 'Geist', system-ui, -apple-system, sans-serif;
   --ifm-font-family-monospace: 'Geist Mono', GeistMono, 'Geist-Mono', 'JetBrains Mono', 'Fira Code', 'Fira Mono', 'SF Mono', Monaco, Consolas, 'Liberation Mono', monospace;
   /* Brand Typography Tokens */
   --f-ndot: 'NDot55', 'Geist Mono', GeistMono, monospace;
   --f-headline: 'NType82Headline', 'Geist', sans-serif;
-  --f-regular: 'NType82', 'Geist', 'Inter var', sans-serif;
+  --f-regular: 'NType82', 'Geist', system-ui, sans-serif;
   --f-mono: 'NType82Mono', 'Geist Mono', GeistMono, 'JetBrains Mono', monospace;
   --f-lettera: 'LetteraMonoLL', 'Geist Mono', GeistMono, monospace;
   --ifm-code-font-size: 90%;
@@ -295,7 +298,7 @@ div[class*="tableWrapper"] table td,
   --ifm-code-border-radius: 6px;
   --ifm-toggle-border-radius: 999px;
   --ifm-dropdown-border-radius: 12px;
-  --docusaurus-highlighted-code-line-bg: rgba(215, 25, 33, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(215, 25, 32, 0.1);
   /* Supplementary border tokens */
   --nothing-border: rgba(0, 0, 0, 0.08);
   --nothing-border-strong: rgba(0, 0, 0, 0.18);
@@ -313,11 +316,11 @@ div[class*="tableWrapper"] table td,
 }
 
 [data-theme='dark'] {
-  --background: 0 0% 4%;
+  --background: 0 0% 2%;
   --foreground: 0 0% 98%;
-  --card: 0 0% 7%;
+  --card: 0 0% 8%;
   --card-foreground: 0 0% 98%;
-  --popover: 0 0% 7%;
+  --popover: 0 0% 8%;
   --popover-foreground: 0 0% 98%;
   --primary: 358 75% 47%;
   --primary-foreground: 0 0% 100%;
@@ -332,46 +335,11 @@ div[class*="tableWrapper"] table td,
   --border: 0 0% 16%;
   --input: 0 0% 16%;
   --ring: 358 75% 47%;
-  --ifm-color-primary: #D71920;
-  --ifm-color-primary-dark: #c1161c;
-  --ifm-color-primary-darker: #b6151a;
-  --ifm-color-primary-darkest: #961116;
-  --ifm-color-primary-light: #e32a31;
-  --ifm-color-primary-lighter: #e5393f;
-  --ifm-color-primary-lightest: #ea5b60;
-  --ifm-color-info: #10b981;
-  --ifm-color-info-dark: #0fa774;
-  --ifm-color-info-darker: #0e9e6d;
-  --ifm-color-info-darkest: #0b8259;
-  --ifm-color-info-light: #16ca8f;
-  --ifm-color-info-lighter: #1cd094;
-  --ifm-color-info-lightest: #34d39f;
-  --ifm-color-warning: #FFC700;
-  --ifm-color-warning-dark: #e5b300;
-  --ifm-color-warning-darker: #d8a900;
-  --ifm-color-warning-darkest: #b28b00;
-  --ifm-color-warning-light: #ffcc19;
-  --ifm-color-warning-lighter: #ffcf26;
-  --ifm-color-warning-lightest: #fed74c;
-  --ifm-color-danger: #D71920;
-  --ifm-color-danger-dark: #c1161c;
-  --ifm-color-danger-darker: #b6151a;
-  --ifm-color-danger-darkest: #961116;
-  --ifm-color-danger-light: #e32a31;
-  --ifm-color-danger-lighter: #e5393f;
-  --ifm-color-danger-lightest: #ea5b60;
-  --ifm-color-success: #10b981;
-  --ifm-color-success-dark: #0fa774;
-  --ifm-color-success-darker: #0e9e6d;
-  --ifm-color-success-darkest: #0b8259;
-  --ifm-color-success-light: #16ca8f;
-  --ifm-color-success-lighter: #1cd094;
-  --ifm-color-success-lightest: #34d39f;
-  --ifm-background-color: #000000;
-  --ifm-navbar-background-color: #000000;
-  --ifm-footer-background-color: #000000;
-  --ifm-card-background-color: #1A1A1A;
-  --docusaurus-highlighted-code-line-bg: rgba(215, 25, 33, 0.15);
+  --ifm-background-color: #040404;
+  --ifm-navbar-background-color: #040404;
+  --ifm-footer-background-color: #040404;
+  --ifm-card-background-color: #141414;
+  --docusaurus-highlighted-code-line-bg: rgba(215, 25, 32, 0.15);
   --nothing-border: rgba(255, 255, 255, 0.06);
   --nothing-border-strong: rgba(255, 255, 255, 0.12);
   /* Torx Screw Variables (Dark Mode) */
@@ -384,14 +352,10 @@ div[class*="tableWrapper"] table td,
   --screw-recess-stroke: rgba(0, 0, 0, 0.85);
   --screw-rim-highlight: rgba(255, 255, 255, 0.08);
   --screw-slot-color: rgba(0, 0, 0, 0.6);
-  --nothing-hover-bg: #383838;
+  --nothing-hover-bg: #202020;
 }
 
-/* ==========================================
-
-   NAVIGATION BAR
-
-   ========================================== */
+/* Navigation bar */
 
 .navbar {
   border-bottom: 1px solid var(--nothing-border);
@@ -405,7 +369,7 @@ div[class*="tableWrapper"] table td,
 }
 
 [data-theme='dark'] .navbar {
-  background-color: rgba(0, 0, 0, 0.92) !important;
+  background-color: rgba(4, 4, 4, 0.92) !important;
   box-shadow: none;
 }
 
@@ -461,7 +425,11 @@ div[class*="tableWrapper"] table td,
   color: var(--ifm-color-primary) !important;
 }
 
-/* Active primary navigation indicator bar — centered horizontal pill anchored to active route */
+[data-theme='dark'] .navbar__link--active {
+  color: #FF4D52 !important;
+}
+
+/* Active primary navigation indicator bar anchored to the active route. */
 
 .navbar__link--active::after {
   content: '';
@@ -556,7 +524,7 @@ div[class*="tableWrapper"] table td,
 
 .navbar__items--right > .header-github-link:hover {
   border-color: var(--ifm-color-primary) !important;
-  background-color: rgba(215, 25, 33, 0.08) !important;
+  background-color: rgba(215, 25, 32, 0.08) !important;
   color: var(--ifm-color-primary) !important;
   text-decoration: none !important;
 }
@@ -643,19 +611,9 @@ div[class*="tableWrapper"] table td,
   .navbar__items--right > * {
     flex-shrink: 0 !important;
   }
-  .navbar__items--right .header-badge img {
-    height: 18px;
-  }
   /* Keep color mode toggle visible on tablet view */
   .navbar [class*="colorModeToggle"] {
     display: flex !important;
-  }
-}
-
-@media (max-width: 700px) {
-  /* Hide Hits badge on smaller screens to prioritize Stars & GitHub */
-  .navbar__items--right .header-github-hits {
-    display: none !important;
   }
 }
 
@@ -663,10 +621,6 @@ div[class*="tableWrapper"] table td,
   .navbar__items--right {
     justify-content: flex-end !important;
     gap: 0.25rem !important;
-  }
-  /* Hide the Stars badge to save space */
-  .navbar__items--right .header-github-stars {
-    display: none !important;
   }
   /* Ensure GitHub icon remains visible in navbar on mobile */
   .navbar__items--right .header-github-link {
@@ -678,22 +632,75 @@ div[class*="tableWrapper"] table td,
   }
 }
 
-/* GitHub stars badge styles merged with global .header-badge styles below */
-
-/* ==========================================
-
-   SIDEBAR
-
-   ========================================== */
+/* Sidebar */
 
 .theme-doc-sidebar-container {
   border-right: 1px solid var(--nothing-border) !important;
-  width: 280px;
-  min-width: 280px;
+  width: var(--doc-sidebar-width);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, border-color 180ms ease;
+}
+
+@media (min-width: 997px) {
+  .theme-doc-sidebar-container {
+    min-width: 244px;
+  }
+
+  html[data-docs-sidebar='collapsed'] .theme-doc-sidebar-container {
+    width: 0 !important;
+    min-width: 0 !important;
+    opacity: 0 !important;
+    border-right-width: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+
+  html[data-docs-sidebar='collapsed'] main[class*="docMainContainer"] {
+    max-width: 100% !important;
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  html[data-docs-sidebar='collapsed'] main[class*="docMainContainer"] > .container {
+    max-width: 1440px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
 }
 
 .theme-doc-sidebar-menu {
   padding: 1rem 0;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .theme-doc-sidebar-menu {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.16) transparent;
+  }
+
+  [data-theme='dark'] .theme-doc-sidebar-menu {
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  }
+}
+
+.theme-doc-sidebar-menu::-webkit-scrollbar {
+  width: 4px;
+}
+
+.theme-doc-sidebar-menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.theme-doc-sidebar-menu::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+}
+
+[data-theme='dark'] .theme-doc-sidebar-menu::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.theme-doc-sidebar-menu::-webkit-scrollbar-thumb:hover {
+  background: var(--ifm-color-primary);
 }
 
 .menu__list {
@@ -707,12 +714,13 @@ div[class*="tableWrapper"] table td,
 /* First-level category headers */
 
 .theme-doc-sidebar-menu>.menu__list>.menu__list-item>.menu__list-item-collapsible>.menu__link {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-family: var(--f-lettera);
+  font-size: 0.72rem;
+  font-weight: 400;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  opacity: 0.7;
-  padding: 0.85rem 1.25rem 0.65rem;
+  opacity: 0.72;
+  padding: 0.85rem 1.1rem 0.6rem;
   border-left: none !important;
   color: inherit !important;
 }
@@ -726,7 +734,7 @@ div[class*="tableWrapper"] table td,
 
 .menu__list .menu__list .menu__list-item-collapsible>.menu__link {
   font-weight: 500;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   letter-spacing: -0.01em;
   text-transform: none;
   opacity: 1;
@@ -736,13 +744,13 @@ div[class*="tableWrapper"] table td,
 
 .menu__link {
   font-weight: 500;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   letter-spacing: -0.01em;
-  padding: 0.5rem 1.25rem;
+  padding: 0.48rem 1.1rem;
   /* Level 1 default */
   border-radius: 6px;
   border-left: none !important;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   position: relative;
 }
 
@@ -760,8 +768,11 @@ div[class*="tableWrapper"] table td,
 }
 
 .menu__link:hover {
-  background: rgba(0, 0, 0, 0.03);
-  transform: translateX(3px);
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme='dark'] .menu__link:hover {
+  background-color: rgba(255, 255, 255, 0.05);
 }
 
 /* Collapsible chevron background normalization */
@@ -789,13 +800,7 @@ div[class*="tableWrapper"] table td,
   width: auto !important;
 }
 
-/* ── Navigation Tree Active State Architecture ──────────────────────────────
-
- * Active document cards (.menu__list-item:not(.menu__list-item-collapsible) > .menu__link--active)
-
- * are isolated to target leaf nodes to prevent sub-branch visual noise.
-
- * Parent categories receive high-contrast text color accents while maintaining transparent containers. */
+/* Active leaf document cards isolate highlights to leaf nodes so ancestor categories stay clean. */
 
 .menu__link::before,
 .menu__link--active::before {
@@ -807,31 +812,29 @@ div[class*="tableWrapper"] table td,
 .menu__list-item:not(.menu__list-item-collapsible) > .menu__link--active {
   font-weight: 600 !important;
   color: var(--ifm-color-primary) !important;
-  background-color: rgba(215, 25, 33, 0.06) !important;
-  border: 1px solid rgba(215, 25, 33, 0.15) !important;
+  background-color: rgba(215, 25, 32, 0.06) !important;
+  border: 1px solid rgba(215, 25, 32, 0.15) !important;
   border-radius: 8px !important;
 }
 
 .menu__list-item:not(.menu__list-item-collapsible) > .menu__link--active:hover {
-  background-color: rgba(215, 25, 33, 0.1) !important;
-  transform: translateX(3px);
+  background-color: rgba(215, 25, 32, 0.1) !important;
 }
 
 /* Active Leaf Document Link (Dark Mode) */
 
 [data-theme='dark'] .menu__list-item:not(.menu__list-item-collapsible) > .menu__link--active {
   color: #FFFFFF !important;
-  background-color: rgba(215, 25, 33, 0.12) !important;
-  border: 1px solid rgba(215, 25, 33, 0.25) !important;
+  background-color: rgba(215, 25, 32, 0.12) !important;
+  border: 1px solid rgba(215, 25, 32, 0.25) !important;
   border-radius: 8px !important;
 }
 
 [data-theme='dark'] .menu__list-item:not(.menu__list-item-collapsible) > .menu__link--active:hover {
-  background-color: rgba(215, 25, 33, 0.18) !important;
-  transform: translateX(3px);
+  background-color: rgba(215, 25, 32, 0.18) !important;
 }
 
-/* Ancestor category container normalization — preserves flat hierarchy across collapsible branches */
+/* Keep ancestor collapsible categories flat across nested branches. */
 
 .menu__list-item-collapsible,
 .menu__list-item-collapsible > .menu__link,
@@ -849,7 +852,12 @@ div[class*="tableWrapper"] table td,
   border-left: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  outline: none !important;
+}
+
+.menu__list-item-collapsible > .menu__link:focus-visible,
+.menu__link--sublist:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .menu__list-item-collapsible > .menu__link--active,
@@ -867,39 +875,27 @@ div[class*="tableWrapper"] table td,
 [data-theme='dark'] .menu__link--sublist.menu__link--active:hover {
   background: transparent !important;
   background-color: transparent !important;
-  transform: translateX(2px);
 }
 
-/* Sidebar hierarchical indentation & nested active tab alignment */
+/* Desktop sidebar indentation scoped to >= 997px so mobile .navbar-sidebar never double-indents. */
 
-.menu__list-item > .menu__link {
-  margin-left: 0.4rem;
-  padding-left: 0.75rem !important;
-  width: calc(100% - 0.6rem);
-}
+@media (min-width: 997px) {
+  .theme-doc-sidebar-menu .menu__list .menu__list {
+    margin-left: 0.85rem;
+    padding-left: 0.45rem;
+    border-left: 1px solid var(--nothing-border);
+  }
 
-.menu__list .menu__list > .menu__list-item > .menu__link,
-.menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible > .menu__link {
-  margin-left: 1.1rem !important;
-  padding-left: 0.75rem !important;
-  width: calc(100% - 1.3rem);
-  font-size: 0.85rem;
-}
+  .theme-doc-sidebar-menu .menu__list-item > .menu__link {
+    margin-left: 0.35rem;
+    margin-right: 0.5rem;
+    padding-left: 0.7rem !important;
+    width: calc(100% - 0.85rem);
+  }
 
-.menu__list .menu__list .menu__list > .menu__list-item > .menu__link,
-.menu__list .menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible > .menu__link {
-  margin-left: 1.75rem !important;
-  padding-left: 0.75rem !important;
-  width: calc(100% - 1.95rem);
-  font-size: 0.85rem;
-}
-
-.menu__list .menu__list .menu__list .menu__list > .menu__list-item > .menu__link,
-.menu__list .menu__list .menu__list .menu__list > .menu__list-item > .menu__list-item-collapsible > .menu__link {
-  margin-left: 2.4rem !important;
-  padding-left: 0.75rem !important;
-  width: calc(100% - 2.6rem);
-  font-size: 0.85rem;
+  .theme-doc-sidebar-menu .menu__list .menu__list .menu__link {
+    font-size: 0.84rem;
+  }
 }
 
 /* Mobile sidebar drawer */
@@ -934,7 +930,6 @@ div[class*="tableWrapper"] table td,
   color: inherit !important;
   opacity: 0.5;
   border: none !important;
-  outline: none !important;
   box-shadow: none !important;
   cursor: pointer;
   transition: opacity 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
@@ -942,14 +937,20 @@ div[class*="tableWrapper"] table td,
   margin-left: auto;
 }
 
-.navbar-sidebar__close:hover,
-.navbar-sidebar__close:focus-visible {
+.navbar-sidebar__close:hover {
   opacity: 1;
   background-color: var(--nothing-hover-bg) !important;
   color: inherit !important;
   border: none !important;
-  outline: none !important;
   box-shadow: none !important;
+}
+
+.navbar-sidebar__close:focus-visible {
+  opacity: 1;
+  background-color: var(--nothing-hover-bg) !important;
+  color: inherit !important;
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .navbar-sidebar__close:active {
@@ -1128,11 +1129,7 @@ div[class*="tableWrapper"] table td,
   }
 }
 
-/* ==========================================
-
-   LAYOUT
-
-   ========================================== */
+/* Layout */
 
 .main-wrapper {
   min-height: 100vh;
@@ -1202,11 +1199,7 @@ article h3 {
   border: 0 !important;
 }
 
-/* ==========================================
-
-   TABLE STYLING
-
-   ========================================== */
+/* Table styling */
 
 /* Scrollable table container */
 
@@ -1216,33 +1209,70 @@ article {
   overflow-x: visible;
 }
 
-/* Horizontal scrolling for wide tables & custom wrapper fallback */
+/* Outer shell clips scrollbars cleanly inside rounded corners across Chrome, Firefox, and Safari */
+
+.table-shell {
+  position: relative;
+  max-width: 100%;
+  margin: 0.5rem 0 1.25rem 0;
+  border-radius: 16px;
+  border: 1px solid var(--nothing-border);
+  overflow: hidden;
+  background-color: var(--ifm-card-background-color);
+  isolation: isolate;
+}
+
+/* Fill the classic vertical scrollbar gutter beside sticky thead so no notch appears */
+
+.table-shell[data-vscroll='true']::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--table-gutter-w, 7px);
+  height: var(--table-head-h, 0px);
+  background-color: #E8E8E3;
+  box-shadow: inset 0 -1px 0 var(--nothing-border);
+  pointer-events: none;
+  z-index: 4;
+}
+
+[data-theme='dark'] .table-shell[data-vscroll='true']::after {
+  background-color: #1D1D1F;
+}
+
+details .table-shell {
+  margin: 12px 0 0 0 !important;
+  border-radius: 12px;
+  background-color: var(--ifm-background-color);
+}
+
+details .table-shell[data-vscroll='true']::after {
+  background-color: #E3E3DE;
+}
+
+[data-theme='dark'] details .table-shell[data-vscroll='true']::after {
+  background-color: #1B1B1E;
+}
+
+/* Horizontal and vertical scrolling inside the clipped shell */
 
 div[class*="tableWrapper"],
 .tableWrapper,
 .table-responsive-fallback {
+  position: relative;
   overflow-x: auto !important;
   overflow-y: auto !important;
-  overflow-y: overlay !important;
-  /* Overlay scrollbar in Chromium to prevent layout gaps */
   max-width: 100%;
   max-height: 75vh;
   padding: 0 !important;
-  /* Override default framework padding to ensure full-width tables */
-  margin: 0.5rem 0 1.25rem 0;
+  margin: 0;
   border: none !important;
-  border-radius: 24px !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   background-color: transparent !important;
-  /* Prevent scroll overflow bleeding through rounded corners */
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-  isolation: isolate;
+  overscroll-behavior: contain;
 }
-
-/* Ensure details tables have min-width to overflow on mobile and support horizontal scrolling */
 
 .markdown details table,
 .theme-doc-markdown details table {
@@ -1256,22 +1286,18 @@ div[class*="tableWrapper"],
   background-color: transparent !important;
 }
 
-/* Base table styling - restore standard table layout inside containers */
+/* Base table layout with zero border-spacing so sticky thead never leaks a top gap */
 
 table {
   display: table !important;
   width: 100%;
   min-width: 100%;
   margin: 0 !important;
-  /* Remove any margins to fit container exactly */
   border-collapse: separate !important;
-  border-spacing: 0 1.5px !important;
-  /* 1.5px vertical spacing between rows */
+  border-spacing: 0 !important;
   font-size: 0.9rem;
   background: transparent !important;
 }
-
-/* Ensure proper table structure */
 
 table thead {
   display: table-header-group;
@@ -1289,38 +1315,31 @@ table th,
 table td {
   display: table-cell;
   border: none !important;
-  /* Override standard Infima borders and remove outlines */
   background-color: var(--ifm-card-background-color) !important;
 }
 
-/* Contrast nested tables inside details/cards against their containers */
+table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid var(--nothing-border) !important;
+}
 
 details table td,
 .card table td {
   background-color: var(--ifm-background-color) !important;
 }
 
-details table th,
-.card table th {
-  background-color: rgba(0, 0, 0, 0.1) !important;
-}
-
-[data-theme='dark'] details table th,
-[data-theme='dark'] .card table th {
-  background-color: rgba(255, 255, 255, 0.10) !important;
-}
-
-/* Table header styling */
+/* Opaque sticky table headers keep column labels visible while scrolling tall tables */
 
 table th {
-  background-color: rgba(0, 0, 0, 0.075) !important;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background-color: #E8E8E3 !important;
+  box-shadow: inset 0 -1px 0 var(--nothing-border);
   font-family: var(--ifm-font-family-base);
   font-weight: 700;
   text-transform: uppercase;
   font-size: 0.75rem;
-  /* Exactly 12px to prevent fractional subpixel blurriness */
   letter-spacing: 0.5px;
-  /* Pixel-aligned spacing prevents subpixel glyph distortion */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -1328,64 +1347,39 @@ table th {
   word-wrap: break-word;
   overflow-wrap: break-word;
   max-width: 160px;
-  padding: 1rem 1.25rem;
+  padding: 0.9rem 1.15rem;
   text-align: left;
   color: var(--ifm-color-emphasis-900) !important;
   opacity: 1 !important;
 }
 
 [data-theme='dark'] table th {
-  background-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: #1D1D1F !important;
   color: var(--ifm-color-emphasis-900) !important;
   opacity: 1 !important;
 }
 
-/* Table cell styling */
+details table th,
+.card table th {
+  background-color: #E3E3DE !important;
+}
+
+[data-theme='dark'] details table th,
+[data-theme='dark'] .card table th {
+  background-color: #1B1B1E !important;
+}
 
 table td {
   vertical-align: middle;
-  padding: 1rem 1.25rem;
+  padding: 0.95rem 1.15rem;
   white-space: normal;
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
-/* Apply corner radius profiles on first, middle, and last table cells to emulate grouped list items */
-
-table thead tr th {
-  border-radius: 0 !important;
-}
-
-table thead tr th:first-child {
-  border-top-left-radius: 8px !important;
-  border-bottom-left-radius: 0 !important;
-}
-
-table thead tr th:last-child {
-  border-top-right-radius: 8px !important;
-  border-bottom-right-radius: 0 !important;
-}
-
+table thead tr th,
 table tbody tr td {
   border-radius: 0 !important;
-}
-
-table tbody tr:not(:last-child) td:first-child {
-  border-radius: 0 !important;
-}
-
-table tbody tr:not(:last-child) td:last-child {
-  border-radius: 0 !important;
-}
-
-table tbody tr:last-child td:first-child {
-  border-top-left-radius: 0 !important;
-  border-bottom-left-radius: 8px !important;
-}
-
-table tbody tr:last-child td:last-child {
-  border-top-right-radius: 0 !important;
-  border-bottom-right-radius: 8px !important;
 }
 
 /* Spacing for table breaks */
@@ -1426,41 +1420,37 @@ table td a:visited {
   padding: 0.2rem 0.6rem;
   background-color: rgba(0, 0, 0, 0.04);
   color: var(--ifm-color-primary) !important;
-  border: 2px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.12);
   border-radius: 6px;
   font-family: var(--ifm-font-family-base);
   font-size: 0.8rem;
   font-weight: 600 !important;
   text-decoration: none !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
   white-space: nowrap;
 }
 
 table td a:hover,
 .table-copy-wrapper:hover a {
-  background-color: rgba(215, 25, 33, 0.08) !important;
+  background-color: rgba(215, 25, 32, 0.08) !important;
   color: var(--ifm-color-primary) !important;
-  border: 2px solid var(--ifm-color-primary) !important;
-}
-
-table td a:hover {
-  transform: translateY(-1px);
+  border: 1px solid var(--ifm-color-primary) !important;
 }
 
 [data-theme='dark'] table td a,
 [data-theme='dark'] table td a:link,
 [data-theme='dark'] table td a:visited {
   background-color: rgba(255, 255, 255, 0.04);
-  border: 2px solid rgba(255, 255, 255, 0.08);
-  color: var(--ifm-color-primary) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #FF4D52 !important;
   font-weight: 600 !important;
 }
 
 [data-theme='dark'] table td a:hover,
 [data-theme='dark'] .table-copy-wrapper:hover a {
-  background-color: rgba(215, 25, 33, 0.15) !important;
-  color: var(--ifm-color-primary) !important;
-  border: 2px solid var(--ifm-color-primary) !important;
+  background-color: rgba(215, 25, 32, 0.16) !important;
+  color: #FF6B70 !important;
+  border: 1px solid var(--ifm-color-primary) !important;
 }
 
 /* Mobile adjustments */
@@ -1496,7 +1486,6 @@ table td a:hover {
   }
   table th {
     font-size: 0.6875rem;
-    /* Exactly 11px to align with pixel grid on mobile/tablet */
   }
 }
 
@@ -1510,32 +1499,33 @@ table td a:hover {
   }
   table th {
     font-size: 0.625rem;
-    /* Exactly 10px to align with pixel grid on mobile */
   }
 }
 
-/* Firefox support for custom scrollbars */
+/* Standard thin scrollbars for Firefox only so Chrome keeps custom pill tracks */
 
-.markdown,
-.theme-doc-markdown,
-div[class*="tableWrapper"],
-.tableWrapper,
-.table-responsive-fallback,
-table {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+@supports not selector(::-webkit-scrollbar) {
+  .markdown,
+  .theme-doc-markdown,
+  div[class*="tableWrapper"],
+  .tableWrapper,
+  .table-responsive-fallback,
+  table {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  }
+
+  [data-theme='dark'] .markdown,
+  [data-theme='dark'] .theme-doc-markdown,
+  [data-theme='dark'] div[class*="tableWrapper"],
+  [data-theme='dark'] .tableWrapper,
+  [data-theme='dark'] .table-responsive-fallback,
+  [data-theme='dark'] table {
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  }
 }
 
-[data-theme='dark'] .markdown,
-[data-theme='dark'] .theme-doc-markdown,
-[data-theme='dark'] div[class*="tableWrapper"],
-[data-theme='dark'] .tableWrapper,
-[data-theme='dark'] .table-responsive-fallback,
-[data-theme='dark'] table {
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
-}
-
-/* Custom scrollbar for tables and scrollable containers (Webkit) */
+/* Custom pill scrollbars inset below sticky table headers and away from curved corners */
 
 .markdown::-webkit-scrollbar,
 .theme-doc-markdown::-webkit-scrollbar,
@@ -1543,8 +1533,8 @@ div[class*="tableWrapper"]::-webkit-scrollbar,
 .tableWrapper::-webkit-scrollbar,
 .table-responsive-fallback::-webkit-scrollbar,
 table::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 6px;
 }
 
 .markdown::-webkit-scrollbar-track,
@@ -1556,14 +1546,26 @@ table::-webkit-scrollbar-track {
   background: transparent;
 }
 
+.table-responsive-fallback::-webkit-scrollbar-track:vertical {
+  margin-top: calc(var(--table-head-h, 48px) + 2px);
+  margin-bottom: 10px;
+}
+
+.table-responsive-fallback::-webkit-scrollbar-track:horizontal {
+  margin-left: 12px;
+  margin-right: 12px;
+}
+
 .markdown::-webkit-scrollbar-thumb,
 .theme-doc-markdown::-webkit-scrollbar-thumb,
 div[class*="tableWrapper"]::-webkit-scrollbar-thumb,
 .tableWrapper::-webkit-scrollbar-thumb,
 .table-responsive-fallback::-webkit-scrollbar-thumb,
 table::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 2px;
+  background-color: rgba(0, 0, 0, 0.18);
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-clip: content-box;
 }
 
 .markdown::-webkit-scrollbar-corner,
@@ -1581,7 +1583,8 @@ table::-webkit-scrollbar-corner {
 [data-theme='dark'] .tableWrapper::-webkit-scrollbar-thumb,
 [data-theme='dark'] .table-responsive-fallback::-webkit-scrollbar-thumb,
 [data-theme='dark'] table::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background-color: rgba(255, 255, 255, 0.18);
+  background-clip: content-box;
 }
 
 .markdown::-webkit-scrollbar-thumb:hover,
@@ -1590,11 +1593,11 @@ div[class*="tableWrapper"]::-webkit-scrollbar-thumb:hover,
 .tableWrapper::-webkit-scrollbar-thumb:hover,
 .table-responsive-fallback::-webkit-scrollbar-thumb:hover,
 table::-webkit-scrollbar-thumb:hover {
-  background: var(--ifm-color-primary) !important;
-  /* Signature active red */
+  background-color: var(--ifm-color-primary) !important;
+  background-clip: content-box !important;
 }
 
-/* Code blocks — monochrome containment */
+/* Code blocks */
 
 pre {
   border: 1px solid rgba(0, 0, 0, 0.06);
@@ -1610,80 +1613,6 @@ code {
   border-radius: 4px;
 }
 
-/* Navbar Badges */
-
-.header-badge {
-  display: flex;
-  align-items: center;
-  padding: 0 0.5rem;
-}
-
-.header-badge:hover {
-  text-decoration: none;
-}
-
-.header-badge img {
-  box-sizing: content-box !important;
-  height: 20px;
-  border-radius: 6px;
-  /* Match standard border radius for visual consistency */
-  overflow: hidden;
-  border: 1px solid var(--nothing-border);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-/* Light mode overrides for badge default borders */
-
-[data-theme='light'] .header-badge img {
-  border-color: rgba(0, 0, 0, 0.1);
-}
-
-/* Hover effects only applied to devices that support true hover pointers (prevents mobile sticky hover glitches) */
-
-@media (hover: hover) {
-  .header-badge:hover img {
-    transform: translateY(-1px) scale(1.02);
-  }
-  [data-theme='light'] .header-badge:hover img {
-    border-color: rgba(0, 0, 0, 0.25);
-  }
-  [data-theme='dark'] .header-badge:hover img {
-    border-color: var(--ifm-color-primary-light);
-  }
-}
-
-/* Refined styles for badges inside the mobile sidebar drawer */
-
-.navbar-sidebar .header-badge {
-  background: transparent !important;
-  padding: 0.6rem 1rem !important;
-  /* aligns perfectly with standard menu items */
-}
-
-.navbar-sidebar .header-badge:hover {
-  background: transparent !important;
-}
-
-.navbar-sidebar .header-badge img {
-  box-sizing: content-box !important;
-  height: 20px;
-  border-radius: 6px;
-  /* Match standard border radius for visual consistency */
-  border: 1px solid var(--nothing-border);
-}
-
-/* Explicitly disable hover scaling/glows inside the mobile sidebar drawer to prevent glitchy styling */
-
-.navbar-sidebar .header-badge:hover img {
-  transform: none !important;
-  box-shadow: none !important;
-  border-color: var(--nothing-border) !important;
-}
-
-[data-theme='light'] .navbar-sidebar .header-badge:hover img {
-  border-color: rgba(0, 0, 0, 0.1) !important;
-}
-
 /* Links */
 
 a {
@@ -1694,11 +1623,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* ==========================================
-
-   FOOTER
-
-   ========================================== */
+/* Footer */
 
 .footer {
   border-top: 1px solid var(--nothing-border);
@@ -1776,31 +1701,6 @@ a:hover {
   font-weight: 500;
 }
 
-.footer-info .info-dot {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background-color: var(--ifm-color-primary);
-  color: transparent;
-  opacity: 1;
-  user-select: none;
-  font-size: 0;
-  line-height: 0;
-  flex: 0 0 4px;
-}
-
-.credit-link {
-  color: inherit !important;
-  text-decoration: underline !important;
-  text-underline-offset: 2px;
-  transition: color 0.2s ease, opacity 0.2s ease;
-}
-
-.credit-link:hover {
-  color: var(--ifm-color-primary) !important;
-  opacity: 1 !important;
-}
-
 .footer-disclaimer {
   /* Opacity 0.75 satisfies WCAG AA contrast against dark and light footers */
   opacity: 0.75;
@@ -1862,15 +1762,6 @@ a:hover {
   color: var(--ifm-color-primary) !important;
 }
 
-/* Dot separator style */
-
-.dot-separator {
-  text-align: center;
-  letter-spacing: 0.5em;
-  opacity: 0.6;
-  margin: 2rem 0;
-}
-
 /* Cards */
 
 .card {
@@ -1924,7 +1815,7 @@ div[class*="admonition-"] {
 [data-theme='light'] div[class*="theme-admonition-danger"] {
   background-color: #FFF5F5 !important;
   color: #961116 !important;
-  border-color: rgba(215, 25, 33, 0.25) !important;
+  border-color: rgba(215, 25, 32, 0.25) !important;
 }
 
 [data-theme='light'] .admonition-warning,
@@ -1966,7 +1857,7 @@ div[class*="admonition-"] {
 [data-theme='dark'] div[class*="theme-admonition-danger"] {
   background-color: rgba(215, 25, 32, 0.10) !important;
   color: #FCA5A5 !important;
-  border-color: rgba(215, 25, 33, 0.35) !important;
+  border-color: rgba(215, 25, 32, 0.35) !important;
 }
 
 [data-theme='dark'] .admonition-warning,
@@ -2020,7 +1911,7 @@ div[class*="admonition"] [class*="admonitionIcon"] svg {
 .admonition a,
 .theme-admonition a,
 div[class*="admonition"] a {
-  color: var(--nothing-red, #D71921) !important;
+  color: var(--nothing-red, #D71920) !important;
   text-decoration: none !important;
   font-weight: 600;
   transition: color 0.15s ease, opacity 0.15s ease;
@@ -2052,16 +1943,16 @@ div[class*="admonition"] a:hover {
 div[class*="admonition"] a code {
   color: inherit !important;
   text-decoration: none !important;
-  border-color: rgba(215, 25, 33, 0.25) !important;
-  background-color: rgba(215, 25, 33, 0.08) !important;
+  border-color: rgba(215, 25, 32, 0.25) !important;
+  background-color: rgba(215, 25, 32, 0.08) !important;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .admonition a:hover code,
 .theme-admonition a:hover code,
 div[class*="admonition"] a:hover code {
-  background-color: rgba(215, 25, 33, 0.15) !important;
-  border-color: rgba(215, 25, 33, 0.45) !important;
+  background-color: rgba(215, 25, 32, 0.15) !important;
+  border-color: rgba(215, 25, 32, 0.45) !important;
 }
 
 [data-theme="dark"] .admonition a code,
@@ -2184,184 +2075,7 @@ span.breadcrumbs__link:not(.breadcrumbs__item--active *) {
   background: transparent !important;
 }
 
-/* ==========================================
-
-   MOBILE RESPONSIVE STYLES
-
-   ========================================== */
-
-/* General mobile content adjustments */
-
-@media screen and (max-width: 996px) {
-  .hero__title {
-    font-size: 2.25rem;
-  }
-  .hero__subtitle {
-    font-size: 1.1rem;
-  }
-  article h1 {
-    font-size: 1.75rem;
-  }
-  article h2 {
-    font-size: 1.4rem;
-  }
-  article h3 {
-    font-size: 1.15rem;
-  }
-  .footer__links {
-    flex-direction: column;
-    gap: 2rem;
-  }
-  /* Doc page content width */
-  main[class*="docMainContainer"] {
-    padding: 0.5rem 0.5rem 2rem 0.5rem !important;
-  }
-  /* Docs sidebar toggle button */
-  .theme-doc-sidebar-menu {
-    padding: 0.5rem;
-  }
-  /* Footer mobile */
-  .footer {
-    padding: 1.5rem 1rem !important;
-  }
-  .footer-links {
-    gap: 0.4rem;
-  }
-  .footer-info {
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-  .footer-info .info-dot {
-    display: none;
-  }
-  .footer__title {
-    font-size: 0.7rem;
-  }
-  .footer__item {
-    font-size: 0.85rem;
-  }
-}
-
-@media screen and (max-width: 576px) {
-  .hero__title {
-    font-size: 1.85rem;
-  }
-  .hero__subtitle {
-    font-size: 1rem;
-    padding: 0 1rem;
-  }
-  article h1 {
-    font-size: 1.5rem;
-  }
-  article h2 {
-    font-size: 1.25rem;
-    margin-top: 2rem;
-  }
-  article h3 {
-    font-size: 1.1rem;
-  }
-  /* Better content padding on mobile */
-  .markdown {
-    padding: 0;
-  }
-  .markdown>* {
-    overflow-wrap: break-word;
-    word-wrap: break-word;
-  }
-  /* Navbar adjustments - mobile */
-  .navbar {
-    padding: 0.5rem 0.75rem;
-  }
-  .navbar__title {
-    font-size: 0.9rem;
-  }
-  .navbar__logo {
-    height: 24px;
-  }
-  .navbar__item {
-    padding: 0.25rem 0;
-  }
-  /* Footer mobile */
-  .footer {
-    padding: 1rem !important;
-  }
-  .footer__title {
-    font-size: 0.7rem;
-  }
-  .footer__item {
-    font-size: 0.85rem;
-  }
-  /* Button sizing */
-  .button--lg {
-    padding: 0.75rem 1.25rem;
-    font-size: 0.9rem;
-  }
-  /* Cards on mobile */
-  .card {
-    border-radius: 8px;
-  }
-  /* Admonitions */
-  .admonition {
-    padding: 0.75rem;
-    font-size: 0.9rem;
-  }
-}
-
-/* Pagination (prev/next) */
-
-.pagination-nav__link {
-  border: 2px solid var(--nothing-border);
-  border-radius: 12px;
-  transition: border-color 0.2s ease;
-}
-
-.pagination-nav__link:hover {
-  border-color: var(--ifm-color-primary);
-  text-decoration: none !important;
-}
-
-.pagination-nav__link:hover * {
-  text-decoration: none !important;
-}
-
-/* Scrollbar */
-
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 3px;
-  transition: background 0.15s ease;
-}
-
-[data-theme='dark'] ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.3) !important;
-}
-
-[data-theme='dark'] ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
-}
-
-::-webkit-scrollbar-corner {
-  background: transparent !important;
-}
-
-/* ==========================================
-
-   MOBILE RESPONSIVE STYLES
-
-   ========================================== */
+/* Mobile responsive styles */
 
 /* General mobile content adjustments */
 
@@ -2521,22 +2235,22 @@ details:not(:has(+ details)) {
 
 /* Grouped corner radii for stacked details lists */
 
-details:has(+ details),
-details[class*="details"]:has(+ details[class*="details"]) {
+details:not([open]):has(+ details:not([open])),
+details[class*="details"]:not([open]):has(+ details[class*="details"]:not([open])) {
   border-bottom-left-radius: 6px !important;
   border-bottom-right-radius: 6px !important;
 }
 
-details + details,
-details[class*="details"] + details[class*="details"] {
+details:not([open]) + details:not([open]),
+details[class*="details"]:not([open]) + details[class*="details"]:not([open]) {
   border-top-left-radius: 6px !important;
   border-top-right-radius: 6px !important;
   border-bottom-left-radius: 24px !important;
   border-bottom-right-radius: 24px !important;
 }
 
-details + details:has(+ details),
-details[class*="details"] + details[class*="details"]:has(+ details[class*="details"]) {
+details:not([open]) + details:not([open]):has(+ details:not([open])),
+details[class*="details"]:not([open]) + details[class*="details"]:not([open]):has(+ details[class*="details"]:not([open])) {
   border-radius: 6px !important;
 }
 
@@ -2557,14 +2271,14 @@ details [class*="collapsibleContent"] {
 details div[class*="tableWrapper"],
 details .tableWrapper,
 details .table-responsive-fallback {
-  margin: 12px 0 0 0 !important;
+  margin: 0 !important;
   width: 100% !important;
 }
 
 [data-theme='dark'] details,
 [data-theme='dark'] details[class*="details"],
 [data-theme='dark'] details.alert {
-  background-color: #1C1C1C !important;
+  background-color: #141414 !important;
   border-color: var(--nothing-border) !important;
   box-shadow: none !important;
 }
@@ -2579,7 +2293,7 @@ details.alert:hover {
 [data-theme='dark'] details:hover,
 [data-theme='dark'] details[class*="details"]:hover,
 [data-theme='dark'] details.alert:hover {
-  border-color: var(--nothing-border-strong) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
   box-shadow: none !important;
 }
 
@@ -2596,7 +2310,7 @@ details[open] {
 }
 
 [data-theme='dark'] details[open] {
-  background-color: #1C1C1C !important;
+  background-color: #141414 !important;
   box-shadow: none !important;
 }
 
@@ -2606,10 +2320,9 @@ details summary {
   color: inherit !important;
   font-weight: 600 !important;
   padding: 0.85rem 1.25rem 0.85rem 2.65rem !important;
-  /* Slightly more vertical padding for breathing room */
   border: none !important;
   cursor: pointer;
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
   line-height: 1.3 !important;
   list-style: none;
   display: block;
@@ -2623,20 +2336,31 @@ details summary:has(.summary-title) {
 
 .summary-title {
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ifm-color-emphasis-900);
+  transition: color 0.15s ease;
 }
 
 .summary-subtitle {
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-family: var(--f-lettera);
+  font-size: 0.68rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
   color: var(--ifm-color-emphasis-600);
-  opacity: 0.65;
-  margin-top: 2px;
+  opacity: 0.72;
+  margin-top: 3px;
+  transition: color 0.15s ease, opacity 0.15s ease;
 }
 
-details summary:focus {
-  outline: none !important;
+details summary:focus:not(:focus-visible) {
+  outline: none;
+}
+
+details summary:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: 12px;
 }
 
 details[open] summary {
@@ -2649,12 +2373,14 @@ details summary::-webkit-details-marker {
 
 details summary:hover {
   background-color: transparent !important;
-  color: var(--ifm-color-primary) !important;
 }
 
-details summary:hover .summary-title,
+details summary:hover .summary-title {
+  color: var(--ifm-color-content) !important;
+}
+
 details summary:hover .summary-subtitle {
-  color: var(--ifm-color-primary) !important;
+  opacity: 0.95;
 }
 
 /* Force perfect vertical centering of the Docusaurus arrow */
@@ -2692,11 +2418,7 @@ details summary:hover::before {
   overflow-x: hidden !important;
 }
 
-/* ==========================================
-
-   DOCSEARCH
-
-   ========================================== */
+/* DocSearch */
 
 .DocSearch {
   --docsearch-primary-color: var(--ifm-color-primary);
@@ -2742,7 +2464,7 @@ details summary:hover::before {
 
 .DocSearch-Button:hover,
 .DocSearch-Button:focus-visible {
-  background-color: rgba(215, 25, 33, 0.08) !important;
+  background-color: rgba(215, 25, 32, 0.08) !important;
   border-color: var(--ifm-color-primary) !important;
   color: var(--ifm-color-primary) !important;
   box-shadow: none !important;
@@ -2906,12 +2628,12 @@ but disable pointer events so hover doesn't show browser URL status bar */
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-/* Selected / hovered result item — subtle elevated card in tune with site background */
+/* Selected or hovered DocSearch result item */
 
 .DocSearch-Hit[aria-selected='true'] a,
 .DocSearch-Hit a:hover {
   background: rgba(0, 0, 0, 0.04) !important;
-  border-color: rgba(215, 25, 33, 0.5) !important;
+  border-color: rgba(215, 25, 32, 0.5) !important;
   color: var(--ifm-color-content) !important;
   box-shadow: none !important;
   text-decoration: none !important;
@@ -2920,7 +2642,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
 [data-theme='dark'] .DocSearch-Hit[aria-selected='true'] a,
 [data-theme='dark'] .DocSearch-Hit a:hover {
   background: rgba(255, 255, 255, 0.06) !important;
-  border-color: rgba(215, 25, 33, 0.6) !important;
+  border-color: rgba(215, 25, 32, 0.6) !important;
   color: #ffffff !important;
   box-shadow: none !important;
   text-decoration: none !important;
@@ -3069,7 +2791,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   transform: none !important;
 }
 
-/* ::after must start at left: 100% — a full-width bridge intercepts link clicks. */
+/* ::after starts at left: 100% because a full-width bridge intercepts link clicks. */
 
 @media (hover: hover) and (pointer: fine) {
   .table-copy-wrapper::after {
@@ -3194,11 +2916,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   100% { transform: scale(1); }
 }
 
-/* ==========================================
-
-   LAST UPDATED TIMESTAMP
-
-   ========================================== */
+/* Last updated timestamp */
 
 .theme-last-updated {
   font-family: var(--ifm-font-family-base);
@@ -3214,11 +2932,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   color: #888;
 }
 
-/* ==========================================
-
-   BACK TO TOP BUTTON
-
-   ========================================== */
+/* Back to top button */
 
 .theme-back-to-top-button {
   width: 44px !important;
@@ -3305,8 +3019,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
 }
 
 .theme-back-to-top-button:hover {
-  background-color: rgba(215, 25, 33, 0.06) !important;
-  border-color: rgba(215, 25, 33, 0.4) !important;
+  background-color: rgba(215, 25, 32, 0.06) !important;
+  border-color: rgba(215, 25, 32, 0.4) !important;
   transform: translateY(-3px) scale(1.04) !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
 }
@@ -3322,8 +3036,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
 }
 
 [data-theme='dark'] .theme-back-to-top-button:hover {
-  background-color: rgba(215, 25, 33, 0.1) !important;
-  border-color: rgba(215, 25, 33, 0.5) !important;
+  background-color: rgba(215, 25, 32, 0.1) !important;
+  border-color: rgba(215, 25, 32, 0.5) !important;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5) !important;
 }
 
@@ -3331,11 +3045,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   transform: translateY(-1px) scale(0.96) !important;
 }
 
-/* ==========================================
-
-   KEYBOARD SHORTCUT MAP MODAL
-
-   ========================================== */
+/* Keyboard shortcut map modal */
 
 .shortcut-modal-overlay {
   position: fixed;
@@ -3523,32 +3233,21 @@ but disable pointer events so hover doesn't show browser URL status bar */
   }
 }
 
-@keyframes digitalBlink {
-  0%,
-  49% {
-    opacity: 1;
-  }
-  50%,
-  100% {
-    opacity: 0.15;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .shortcut-modal-overlay,
-  .shortcut-modal {
-    animation: none;
+  .shortcut-modal,
+  .navbar__link--active::after,
+  .DocSearch-Container,
+  .DocSearch-Modal,
+  .table-copy-btn.copied svg {
+    animation: none !important;
   }
   .theme-back-to-top-button::before {
     transition: none;
   }
 }
 
-/* ==========================================
-
-   TABLE OF CONTENTS (TOC)
-
-   ========================================== */
+/* Table of contents */
 
 /* Maintain separation line between the primary content channel and the table of contents */
 
@@ -3776,40 +3475,52 @@ but disable pointer events so hover doesn't show browser URL status bar */
   background-color: #262626 !important;
 }
 
-/* Full-width details on mobile */
-
 @media screen and (max-width: 576px) {
   details {
-    padding: 0.65rem 0.85rem !important;
     margin-left: 0 !important;
     margin-right: 0 !important;
-    border-radius: 12px !important;
+  }
+
+  details [class*="collapsibleContent"] {
+    padding: 0 10px 12px 10px !important;
+  }
+
+  .table-shell {
+    border-radius: 12px;
+  }
+
+  .table-responsive-fallback {
+    max-height: 68vh;
   }
 }
 
-/* When a details element is open, it should stand out as a spaced, fully rounded island */
+/* Open details stand out as a spaced, rounded island matching the outer 20px-24px geometry */
 
 .markdown details[open],
-.theme-doc-markdown details[open] {
-  margin-top: 16px !important;
-  margin-bottom: 16px !important;
-  border-radius: 12px !important;
+.theme-doc-markdown details[open],
+.markdown details[class*="details"][open],
+.theme-doc-markdown details[class*="details"][open] {
+  margin-top: 14px !important;
+  margin-bottom: 14px !important;
+  border-radius: 20px !important;
 }
 
-/* Restore border radii and add spacing to neighbors of an open details element */
-
 .markdown details:has(+ details[open]),
-.theme-doc-markdown details:has(+ details[open]) {
-  margin-bottom: 16px !important;
-  border-bottom-left-radius: 12px !important;
-  border-bottom-right-radius: 12px !important;
+.theme-doc-markdown details:has(+ details[open]),
+.markdown details[class*="details"]:has(+ details[class*="details"][open]),
+.theme-doc-markdown details[class*="details"]:has(+ details[class*="details"][open]) {
+  margin-bottom: 14px !important;
+  border-bottom-left-radius: 20px !important;
+  border-bottom-right-radius: 20px !important;
 }
 
 .markdown details[open] + details,
-.theme-doc-markdown details[open] + details {
-  margin-top: 16px !important;
-  border-top-left-radius: 12px !important;
-  border-top-right-radius: 12px !important;
+.theme-doc-markdown details[open] + details,
+.markdown details[class*="details"][open] + details[class*="details"],
+.theme-doc-markdown details[class*="details"][open] + details[class*="details"] {
+  margin-top: 14px !important;
+  border-top-left-radius: 20px !important;
+  border-top-right-radius: 20px !important;
 }
 
 /* Render non-tabular list items in standard document groups */
@@ -3829,27 +3540,17 @@ but disable pointer events so hover doesn't show browser URL status bar */
 }
 
 .card-list li {
-  margin: 0 0 3px 0 !important;
-  /* vertical spacing between bars */
+  margin: 0 0 2px 0 !important;
   padding: 0 !important;
   list-style-type: none !important;
   background-color: var(--ifm-card-background-color) !important;
-  border: none !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-[data-theme='dark'] .card-list li {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--nothing-border) !important;
+  box-shadow: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .card-list li:hover {
   border-color: var(--nothing-border-strong) !important;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
-}
-
-[data-theme='dark'] .card-list li:hover {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
 }
 
 .card-list li,
@@ -3916,11 +3617,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   transform: scale(1.25);
 }
 
-/* ==========================================
-
-   DOCUSAURUS TABS — Monochrome Pill Style
-
-   ========================================== */
+/* Docusaurus tabs */
 
 /* Tab list container */
 
@@ -3949,7 +3646,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   margin-bottom: -1px;
 }
 
-/* Tab hover — monochrome surface lift */
+/* Tab hover surface highlight */
 
 .tabs__item:hover {
   background-color: rgba(0, 0, 0, 0.035);
@@ -3961,27 +3658,27 @@ but disable pointer events so hover doesn't show browser URL status bar */
   background-color: rgba(255, 255, 255, 0.05);
 }
 
-/* Active tab — red accent with dot indicator */
+/* Active tab accent with dot indicator */
 
 .tabs__item--active {
   font-weight: 600;
   opacity: 1;
   color: var(--ifm-color-primary) !important;
-  background-color: rgba(215, 25, 33, 0.04) !important;
+  background-color: rgba(215, 25, 32, 0.04) !important;
   border-bottom: 2px solid var(--ifm-color-primary) !important;
   border-radius: 8px 8px 0 0;
 }
 
 [data-theme='dark'] .tabs__item--active {
-  background-color: rgba(215, 25, 33, 0.08) !important;
+  background-color: rgba(215, 25, 32, 0.08) !important;
 }
 
 .tabs__item--active:hover {
-  background-color: rgba(215, 25, 33, 0.06) !important;
+  background-color: rgba(215, 25, 32, 0.06) !important;
 }
 
 [data-theme='dark'] .tabs__item--active:hover {
-  background-color: rgba(215, 25, 33, 0.1) !important;
+  background-color: rgba(215, 25, 32, 0.1) !important;
 }
 
 /* Warning badge custom text color for accessibility contrast in both light and dark themes */
@@ -4010,15 +3707,18 @@ but disable pointer events so hover doesn't show browser URL status bar */
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
-  outline: none !important;
 }
 
 .navbar__item.header-home-link,
 .navbar__item.header-home-link:hover,
-.navbar__item.header-home-link:focus,
 .navbar__item.header-home-link:active {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
-  outline: none !important;
+}
+
+.navbar__item.header-home-link:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
