@@ -247,7 +247,7 @@
   align-items: center;
   color: inherit;
   display: grid;
-  grid-template-columns: 2.4rem 7rem minmax(0, 1fr);
+  grid-template-columns: 7rem minmax(0, 1fr);
   flex: 1;
   gap: 0.5rem;
   min-width: 0;
@@ -270,7 +270,8 @@
 }
 
 .timeLag {
-  grid-column: 1;
+  width: 2.4rem;
+  flex-shrink: 0;
   color: var(--ifm-color-content-muted);
   font-weight: 500;
   font-size: 0.72rem;
@@ -283,8 +284,31 @@
   opacity: 1;
 }
 
+.phoneCutoutImg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.phoneCutoutFallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  font-family: var(--f-lettera);
+  font-size: 0.62rem;
+  color: var(--ifm-color-content-muted);
+  pointer-events: none;
+}
+
 .deviceBadge {
-  grid-column: 2;
+  grid-column: 1;
   justify-self: start;
   display: inline-flex;
   align-items: center;
@@ -297,25 +321,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   border: 1px solid hsl(var(--border));
-}
-
-.deviceBadgeNothing {
   background-color: hsl(var(--secondary) / 0.6);
   color: var(--ifm-color-content);
 }
 
-[data-theme='dark'] .deviceBadgeNothing {
+[data-theme='dark'] .deviceBadge {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.deviceBadgeCmf {
-  background: rgba(255, 83, 16, 0.08);
-  color: var(--cmf-orange, #FF5310);
-  border-color: rgba(255, 83, 16, 0.25);
-}
-
 .messageText {
-  grid-column: 3;
+  grid-column: 2;
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -525,8 +540,18 @@
     right: 0;
   }
 
+  .timeLag {
+    width: 2.15rem;
+  }
+
+  .phoneCutoutImg,
+  .phoneCutoutFallback {
+    width: 20px;
+    height: 20px;
+  }
+
   .releaseLink {
-    grid-template-columns: 2.15rem 6.2rem minmax(0, 1fr);
+    grid-template-columns: 5.8rem minmax(0, 1fr);
     gap: 0.35rem;
   }
 
