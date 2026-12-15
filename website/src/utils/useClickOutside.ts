@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /**
  * Invokes a callback when a mousedown event occurs outside the referenced DOM element.
@@ -8,12 +8,15 @@ export function useClickOutside<T extends HTMLElement>(
   handler: () => void,
   active: boolean
 ): void {
+  const handlerRef = useRef(handler);
+  handlerRef.current = handler;
+
   useEffect(() => {
     if (!active) return;
 
     function handleClickOutside(event: MouseEvent) {
       if (ref.current && event.target instanceof Node && !ref.current.contains(event.target)) {
-        handler();
+        handlerRef.current();
       }
     }
 
@@ -21,5 +24,5 @@ export function useClickOutside<T extends HTMLElement>(
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [ref, handler, active]);
+  }, [ref, active]);
 }

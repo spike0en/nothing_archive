@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 export function useScrollLight<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
   const [isScrolling, setIsScrolling] = useState(false);
+  const isScrollingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -14,8 +15,11 @@ export function useScrollLight<T extends HTMLElement>() {
     if (!el) return;
 
     const startLit = () => {
-      setIsScrolling(true);
-      el.setAttribute('data-scrolling', 'true');
+      if (!isScrollingRef.current) {
+        isScrollingRef.current = true;
+        setIsScrolling(true);
+        el.setAttribute('data-scrolling', 'true');
+      }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
@@ -26,6 +30,7 @@ export function useScrollLight<T extends HTMLElement>() {
         clearTimeout(timerRef.current);
       }
       timerRef.current = setTimeout(() => {
+        isScrollingRef.current = false;
         setIsScrolling(false);
         el.removeAttribute('data-scrolling');
       }, 800);

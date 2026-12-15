@@ -106,6 +106,7 @@ export default function CopyButtonSetup(): null {
         button.className = 'table-copy-btn';
         button.type = 'button';
         button.title = 'Copy link';
+        button.setAttribute('aria-label', 'Copy link');
         button.innerHTML = COPY_SVG;
 
         button.addEventListener('click', (clickEvent) => {
@@ -113,6 +114,7 @@ export default function CopyButtonSetup(): null {
           clickEvent.stopPropagation();
 
           const fullUrl = anchor.href;
+          if (!navigator.clipboard?.writeText) return;
 
           navigator.clipboard.writeText(fullUrl).then(() => {
             button.classList.add('copied');
@@ -137,16 +139,15 @@ export default function CopyButtonSetup(): null {
 
     setupCopyButtons();
 
-    // Client-side route changes inject new markdown tables after initial mount.
+    // Observe document.body so route transitions replacing <main> never stale the observer.
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
-    const targetEl = document.querySelector('main') || document.body;
     const routeObserver = new MutationObserver(() => {
       if (debounceTimer) clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
         setupCopyButtons();
       }, 100);
     });
-    routeObserver.observe(targetEl, {
+    routeObserver.observe(document.body, {
       childList: true,
       subtree: true,
     });

@@ -231,7 +231,8 @@ function parseDevices() {
       });
 
       // Convert catalog date strings to millisecond timestamps for sorting comparisons.
-      const timestamp = new Date(row.releaseDate).getTime();
+      const parsedTimestamp = new Date(row.releaseDate).getTime();
+      const timestamp = Number.isNaN(parsedTimestamp) ? 0 : parsedTimestamp;
 
       metadata.push({
         name: displayName,

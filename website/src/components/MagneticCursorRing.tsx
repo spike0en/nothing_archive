@@ -10,10 +10,7 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
   const [enabled, setEnabled] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
-  const [isMobile, setIsMobile] = useState<boolean>(() => {
-    if (globalThis.window === undefined) return false;
-    return window.matchMedia('(max-width: 575px)').matches;
-  });
+  const [isMobile, setIsMobile] = useState(false);
 
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
@@ -26,10 +23,8 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
     ringY: -100,
     dotX: -100,
     dotY: -100,
-    targetWidth: 28,
-    targetHeight: 28,
-    currentWidth: 28,
-    currentHeight: 28,
+    targetScale: 1,
+    currentScale: 1,
     isInitialized: false,
   });
 
@@ -44,6 +39,7 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
     const handleMediaChange = () => {
       setIsMobile(mql.matches);
     };
+    handleMediaChange();
 
     if (mql.addEventListener) {
       mql.addEventListener('change', handleMediaChange);
@@ -103,36 +99,17 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
     const isReducedMotion = globalThis.window !== undefined && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isActive = enabled && !isMobile && !isTouchOnly && !isReducedMotion;
 
-    // SAFETY: Element retrieved by known ID string matches DOM style element interface.
-    let styleEl = document.getElementById('nothing-hide-cursor-style') as HTMLStyleElement | null;
-
     if (isActive) {
       document.documentElement.classList.add('nothing-custom-cursor-active');
       document.body?.classList.add('nothing-custom-cursor-active');
-
-      if (!styleEl) {
-        styleEl = document.createElement('style');
-        styleEl.id = 'nothing-hide-cursor-style';
-        styleEl.innerHTML = `
-          @media (min-width: 576px) and (hover: hover) {
-            html, body, *, *::before, *::after, *:hover, *:focus, *:active {
-              cursor: none !important;
-            }
-          }
-        `;
-        document.head.appendChild(styleEl);
-      }
     } else {
       document.documentElement.classList.remove('nothing-custom-cursor-active');
       document.body?.classList.remove('nothing-custom-cursor-active');
-      styleEl?.remove();
     }
 
     return () => {
       document.documentElement.classList.remove('nothing-custom-cursor-active');
       document.body?.classList.remove('nothing-custom-cursor-active');
-      const el = document.getElementById('nothing-hide-cursor-style');
-      el?.remove();
     };
   }, [enabled, isMobile]);
 
@@ -147,6 +124,12 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
     if (isTouchOnly || isReducedMotion) return;
 
     let animFrameId: number | null = null;
+
+    const scheduleRender = () => {
+      if (animFrameId === null) {
+        animFrameId = requestAnimationFrame(render);
+      }
+    };
 
     // Handles incoming pointer movements and updates position state
     const handlePointerMove = (e: PointerEvent) => {
@@ -174,23 +157,29 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
 
       // SAFETY: Pointer event target in DOM tree is an HTML element or null.
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (target) {
+        const interactive = target.closest<HTMLElement>(
+          'a, button, input, select, textarea, [role="button"], [data-magnetic], .button, [class*="featureCard"], [class*="coreCard"], [class*="socialLink"]'
+        );
 
-      const interactive = target.closest<HTMLElement>(
-        'a, button, input, select, textarea, [role="button"], [data-magnetic], .button, [class*="featureCard"], [class*="coreCard"], [class*="socialLink"]'
-      );
-
-      const isNowHovered = interactive !== null;
-      if (isNowHovered !== (activeElementRef.current !== null)) {
-        setIsHovered(isNowHovered);
+        const isNowHovered = interactive !== null;
+        if (isNowHovered !== (activeElementRef.current !== null)) {
+          setIsHovered(isNowHovered);
+        }
+        activeElementRef.current = interactive;
       }
-      activeElementRef.current = interactive;
+
+      scheduleRender();
     };
 
     // Retains last valid coordinates on leave so fade-out occurs in place rather than translating to off-screen origin
     const handleMouseLeave = () => {
       setIsVisible(false);
       isVisibleRef.current = false;
+      if (animFrameId !== null) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
     };
 
     // Re-initializes pointer coordinates on viewport re-entry and updates visibility state
@@ -207,56 +196,67 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
       }
       setIsVisible(true);
       isVisibleRef.current = true;
+      scheduleRender();
     };
 
     /**
-     * Physics frame renderer updating lerp positions and direct DOM transforms.
+     * Physics frame renderer updating lerp positions and GPU-composited transforms.
+     * Stops scheduling frames once deltas settle so idle pages consume zero CPU.
      */
     const render = () => {
+      animFrameId = null;
       const pos = posRef.current;
 
-      if (pos.isInitialized) {
-        const targetX = pos.mouseX;
-        const targetY = pos.mouseY;
+      if (!pos.isInitialized || !isVisibleRef.current) return;
 
-        if (activeElementRef.current) {
-          pos.targetWidth = 38; // Hover enlarged target diameter (px)
-          pos.targetHeight = 38;
-        } else {
-          pos.targetWidth = 28; // Default cursor ring diameter (px)
-          pos.targetHeight = 28;
-        }
+      const targetX = pos.mouseX;
+      const targetY = pos.mouseY;
+      pos.targetScale = activeElementRef.current ? 38 / 28 : 1;
 
-        // Inertial lerp spring factors: 0.18 for smooth ring trailing, 0.45 for rapid dot response
-        pos.ringX += (targetX - pos.ringX) * 0.18;
-        pos.ringY += (targetY - pos.ringY) * 0.18;
+      // Inertial lerp spring factors: 0.18 for smooth ring trailing, 0.45 for rapid dot response
+      const ringDx = targetX - pos.ringX;
+      const ringDy = targetY - pos.ringY;
+      const dotDx = pos.mouseX - pos.dotX;
+      const dotDy = pos.mouseY - pos.dotY;
+      const scaleDelta = pos.targetScale - pos.currentScale;
 
-        pos.dotX += (pos.mouseX - pos.dotX) * 0.45;
-        pos.dotY += (pos.mouseY - pos.dotY) * 0.45;
+      pos.ringX += ringDx * 0.18;
+      pos.ringY += ringDy * 0.18;
+      pos.dotX += dotDx * 0.45;
+      pos.dotY += dotDy * 0.45;
+      pos.currentScale += scaleDelta * 0.2;
 
-        // Smooth size expansion/contraction factor (0.2)
-        pos.currentWidth += (pos.targetWidth - pos.currentWidth) * 0.2;
-        pos.currentHeight += (pos.targetHeight - pos.currentHeight) * 0.2;
+      const settled =
+        Math.abs(ringDx) < 0.1 &&
+        Math.abs(ringDy) < 0.1 &&
+        Math.abs(dotDx) < 0.1 &&
+        Math.abs(dotDy) < 0.1 &&
+        Math.abs(scaleDelta) < 0.005;
 
-        if (ringRef.current) {
-          ringRef.current.style.transform = `translate3d(${pos.ringX}px, ${pos.ringY}px, 0) translate(-50%, -50%)`;
-          ringRef.current.style.width = `${pos.currentWidth}px`;
-          ringRef.current.style.height = `${pos.currentHeight}px`;
-        }
-
-        if (dotRef.current) {
-          dotRef.current.style.transform = `translate3d(${pos.dotX}px, ${pos.dotY}px, 0) translate(-50%, -50%)`;
-        }
+      if (settled) {
+        pos.ringX = targetX;
+        pos.ringY = targetY;
+        pos.dotX = pos.mouseX;
+        pos.dotY = pos.mouseY;
+        pos.currentScale = pos.targetScale;
       }
 
-      animFrameId = requestAnimationFrame(render);
+      if (ringRef.current) {
+        ringRef.current.style.transform = `translate3d(${pos.ringX}px, ${pos.ringY}px, 0) translate(-50%, -50%) scale(${pos.currentScale})`;
+      }
+
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${pos.dotX}px, ${pos.dotY}px, 0) translate(-50%, -50%)`;
+      }
+
+      if (!settled) {
+        scheduleRender();
+      }
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
-
-    animFrameId = requestAnimationFrame(render);
 
     return () => {
       if (animFrameId !== null) cancelAnimationFrame(animFrameId);
@@ -269,7 +269,7 @@ export default function MagneticCursorRing(): React.JSX.Element | null {
   if (!enabled || isMobile) return null;
 
   return (
-    <div className={clsx(styles.cursorContainer, isVisible && styles.cursorVisible)}>
+    <div className={clsx(styles.cursorContainer, isVisible && styles.cursorVisible)} aria-hidden="true">
       <div
         ref={ringRef}
         className={clsx(

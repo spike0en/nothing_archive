@@ -18,7 +18,7 @@ async function fetchJSON(urlPath) {
     headers['Authorization'] = `Bearer ${AUTH_TOKEN}`;
   }
   const url = urlPath.startsWith('http') ? urlPath : `https://api.github.com${urlPath}`;
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
@@ -313,6 +313,7 @@ async function main() {
     execSync(`node "${path.join(__dirname, 'parse-showcase.js')}"`, { stdio: 'inherit' });
   } catch (e) {
     console.error(`[prefetch] local parsers failed: ${e.message}`);
+    process.exit(1);
   }
 
   // Cache app update icons locally to avoid hotlinking and CORS/ORB blocking
@@ -330,7 +331,8 @@ async function main() {
             headers: { 'User-Agent': 'Mozilla/5.0' },
             signal: AbortSignal.timeout(5000),
           });
-          if (res.ok) {
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && contentType.startsWith('image/')) {
             const buf = Buffer.from(await res.arrayBuffer());
             fs.writeFileSync(destWebp, buf);
           }

@@ -114,11 +114,8 @@ function useNavigator({
 }
 
 /**
- * Intercepts Algolia search queries to capture exact total hits for active query.
- * Resolves the upstream bug in @docsearch/react where context.nbHits accumulates across keystrokes.
- * 
- * @returns {{ transformSearchClient: DocSearchModalProps['transformSearchClient'], latestHitsCount: number }}
- * Transformed client wrapper and current query's exact non-accumulating hit count.
+ * Intercepts Algolia search queries to capture exact total hits for the active query.
+ * Works around the @docsearch/react bug where context.nbHits accumulates across keystrokes.
  */
 export interface TransformSearchClientResult {
   transformSearchClient: (searchClient: DocSearchTransformClient) => DocSearchTransformClient;
@@ -192,12 +189,6 @@ function useResultsFooterComponent({
   );
 }
 
-/**
- * Renders individual search result item links.
- * 
- * @param {Object} props - Hit component props containing result item and children node.
- * @returns {ReactNode} Link element pointing to result URL.
- */
 function Hit({
   hit,
   children,
@@ -214,13 +205,7 @@ type ResultsFooterProps = {
   hitsCount: number;
 };
 
-/**
- * Modal footer component displaying "See all {count} results" link.
- * Uses exact intercepted hits count over accumulated context count.
- * 
- * @param {ResultsFooterProps} props - Footer state, close callback, and intercepted hits count.
- * @returns {ReactNode} Footer link element.
- */
+// Uses intercepted query hit count instead of the accumulating DocSearch context count.
 function ResultsFooter({state, onClose, hitsCount}: ResultsFooterProps) {
   const createSearchLink = useSearchLinkCreator();
   const count = hitsCount > 0 ? hitsCount : (state.context?.nbHits ?? 0);
@@ -236,12 +221,6 @@ function ResultsFooter({state, onClose, hitsCount}: ResultsFooterProps) {
   );
 }
 
-/**
- * Merges contextual facet filters for multi-version / language doc search routing.
- * 
- * @param {DocSearchProps} props - Contextual search and configuration parameters.
- * @returns {DocSearchProps['searchParameters']} Combined Algolia search parameters.
- */
 function useSearchParameters({
   contextualSearch,
   ...props
@@ -259,13 +238,6 @@ function useSearchParameters({
   };
 }
 
-/**
- * Core DocSearch trigger button and modal manager component.
- * Manages modal visibility, portal creation, keyboard shortcuts, and lazy bundle loading.
- * 
- * @param {DocSearchV4Props} props - Theme configuration and Algolia parameters.
- * @returns {ReactNode} Search bar trigger button and portal modal dialog.
- */
 function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
   const location = useLocation();
   const isShowcase = location.pathname.startsWith('/showcase');
@@ -291,9 +263,22 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
     }
   }, []);
 
+  React.useEffect(() => {
+    return () => {
+      if (searchContainer.current) {
+        searchContainer.current.remove();
+        searchContainer.current = null;
+      }
+    };
+  }, []);
+
   const openModal = useCallback(() => {
     prepareSearchContainer();
-    importDocSearchModalIfNeeded().then(() => setIsOpen(true));
+    importDocSearchModalIfNeeded()
+      .then(() => setIsOpen(true))
+      .catch((err) => {
+        console.error('Failed to load DocSearch modal:', err);
+      });
   }, [prepareSearchContainer]);
 
   const closeModal = useCallback(() => {
@@ -393,13 +378,6 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
   );
 }
 
-/**
- * Main SearchBar exported component swizzling Docusaurus Algolia search bar.
- * Reads site config parameters and renders the DocSearch integration.
- * 
- * @param {Partial<DocSearchV4Props>} props - Optional component property overrides.
- * @returns {ReactNode} Instantiated DocSearch component.
- */
 export default function SearchBar(props: Partial<DocSearchV4Props>): ReactNode {
   const {siteConfig} = useDocusaurusContext();
 
