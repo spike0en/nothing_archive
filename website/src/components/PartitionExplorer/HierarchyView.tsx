@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import styles from './PartitionExplorer.module.css';
 import {
@@ -6,7 +6,7 @@ import {
   PARTITION_GROUPS,
   type PartitionKey,
 } from './partitionData';
-import { useClickOutside } from './useClickOutside';
+import { useClickOutside } from '../../utils/useClickOutside';
 import { PartitionInspector } from './PartitionInspector';
 import { SuperEmptyRecoveryHub } from './SuperEmptyRecoveryHub';
 
@@ -23,8 +23,36 @@ function TierPartitionDropdown({
 }): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useClickOutside(dropdownRef, () => setIsOpen(false), isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const selectedIdx = Math.max(0, keys.indexOf(selectedKey));
+    optionRefs.current[selectedIdx]?.focus();
+  }, [isOpen, keys, selectedKey]);
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    const focusedIdx = optionRefs.current.findIndex((el) => el === document.activeElement);
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowDown') nextIdx = (focusedIdx + 1) % keys.length;
+    else if (e.key === 'ArrowUp') nextIdx = (focusedIdx - 1 + keys.length) % keys.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = keys.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      optionRefs.current[nextIdx]?.focus();
+    }
+  };
 
   const isCurrentGroupSelected = keys.includes(selectedKey);
   const activeInfo = isCurrentGroupSelected ? PARTITIONS_DATA[selectedKey] : null;
@@ -32,6 +60,7 @@ function TierPartitionDropdown({
   return (
     <div className={styles.tierDropdownContainer} ref={dropdownRef}>
       <button
+        ref={triggerRef}
         type="button"
         className={clsx(
           styles.tierDropdownTrigger,
@@ -39,6 +68,12 @@ function TierPartitionDropdown({
           isCurrentGroupSelected && styles.tierDropdownTriggerSelected
         )}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
@@ -69,14 +104,17 @@ function TierPartitionDropdown({
       </button>
 
       {isOpen && (
-        <div className={styles.tierDropdownMenu} role="listbox">
-          {keys.map((key) => {
+        <div className={styles.tierDropdownMenu} role="listbox" onKeyDown={handleMenuKeyDown}>
+          {keys.map((key, idx) => {
             const info = PARTITIONS_DATA[key];
             if (!info) return null;
             const isSelected = selectedKey === key;
             return (
               <button
                 key={key}
+                ref={(el) => {
+                  optionRefs.current[idx] = el;
+                }}
                 type="button"
                 role="option"
                 aria-selected={isSelected}
@@ -84,6 +122,7 @@ function TierPartitionDropdown({
                 onClick={() => {
                   onSelect(key);
                   setIsOpen(false);
+                  triggerRef.current?.focus();
                 }}
               >
                 <div className={styles.tierItemLeft}>

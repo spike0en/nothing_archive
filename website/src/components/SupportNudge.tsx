@@ -4,6 +4,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FaHeart, FaTimes, FaCheckCircle } from 'react-icons/fa';
+import { useSwipeToDismiss } from '../utils/useSwipeToDismiss';
 import styles from './SupportNudge.module.css';
 
 /**
@@ -53,6 +54,7 @@ export default function SupportNudge(): React.JSX.Element | null {
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
   const autoHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearAutoHide = useCallback(() => {
     if (autoHideTimer.current) {
@@ -61,25 +63,30 @@ export default function SupportNudge(): React.JSX.Element | null {
     }
   }, []);
 
+  const scheduleHide = useCallback(() => {
+    if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = setTimeout(() => setVisible(false), 350);
+  }, []);
+
   const dismiss = useCallback(() => {
     setExiting(true);
     clearAutoHide();
-    setTimeout(() => setVisible(false), 350);
-  }, [clearAutoHide]);
+    scheduleHide();
+  }, [clearAutoHide, scheduleHide]);
 
   const dismissWithCooldown = useCallback(() => {
     setExiting(true);
     setDismissed();
     clearAutoHide();
-    setTimeout(() => setVisible(false), 350);
-  }, [clearAutoHide]);
+    scheduleHide();
+  }, [clearAutoHide, scheduleHide]);
 
   const dismissPermanently = useCallback(() => {
     setExiting(true);
     setPermanentlyHidden();
     clearAutoHide();
-    setTimeout(() => setVisible(false), 350);
-  }, [clearAutoHide]);
+    scheduleHide();
+  }, [clearAutoHide, scheduleHide]);
 
   // Broadcast visibility events so PWA reload popup can adaptively stack above SupportNudge
   useEffect(() => {
@@ -135,61 +142,15 @@ export default function SupportNudge(): React.JSX.Element | null {
     return () => clearTimeout(timer);
   }, [dismiss]);
 
-  // Cleanup: cancel any pending auto-hide timer on component unmount.
+  // Cleanup: cancel any pending timers on component unmount.
   useEffect(() => {
-    return () => clearAutoHide();
+    return () => {
+      clearAutoHide();
+      if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+    };
   }, [clearAutoHide]);
 
-  const dragStartXRef = useRef<number | null>(null);
-  const dragXRef = useRef<number>(0);
-  const [dragX, setDragX] = useState<number>(0);
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== undefined && e.button !== 0) return;
-    // SAFETY: Pointer event target HTMLElement casting
-    if ((e.target as HTMLElement).closest('button, a')) return;
-
-    dragStartXRef.current = e.clientX;
-    dragXRef.current = 0;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {
-      // Degrade gracefully if setPointerCapture is unsupported
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    const diff = e.clientX - dragStartXRef.current;
-    dragXRef.current = diff;
-    setDragX(diff);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragStartXRef.current === null) return;
-    try {
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    } catch {
-      // Degrade gracefully
-    }
-
-    const finalDrag = dragXRef.current;
-    if (Math.abs(finalDrag) > 75) {
-      dismissWithCooldown();
-    } else {
-      setDragX(0);
-    }
-    dragStartXRef.current = null;
-    dragXRef.current = 0;
-  };
-
-  const handlePointerCancel = () => {
-    setDragX(0);
-    dragStartXRef.current = null;
-    dragXRef.current = 0;
-  };
+  const { dragStyle, handlers: swipeHandlers } = useSwipeToDismiss(dismissWithCooldown);
 
   const handleCta = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -203,28 +164,21 @@ export default function SupportNudge(): React.JSX.Element | null {
     <div className={styles.nudgeContainer} role="complementary" aria-label="Support prompt">
       <div
         className={`${styles.nudge} ${exiting ? styles.nudgeExiting : ''}`}
-        style={{
-          transform: dragX !== 0 ? `translateX(${dragX}px)` : undefined,
-          opacity: dragX !== 0 ? Math.max(0, 1 - Math.abs(dragX) / 200) : undefined,
-          transition: dragX !== 0 ? 'none' : undefined,
-          animation: dragX !== 0 ? 'none' : undefined,
-        }}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerCancel}
+        style={dragStyle}
+        {...swipeHandlers}
       >
         <div className={styles.nudgeHeader}>
           <div className={styles.nudgeTitleGroup}>
-            <FaHeart size={13} className={styles.heartIcon} />
+            <FaHeart size={13} className={styles.heartIcon} aria-hidden="true" />
             <p className={styles.nudgeTitle}>Enjoying Nothing Archive?</p>
           </div>
           <button
+            type="button"
             className={styles.closeBtn}
             onClick={dismissWithCooldown}
             aria-label="Dismiss support prompt"
           >
-            <FaTimes size={12} />
+            <FaTimes size={12} aria-hidden="true" />
           </button>
         </div>
 
@@ -233,17 +187,18 @@ export default function SupportNudge(): React.JSX.Element | null {
         </p>
 
         <div className={styles.nudgeActions}>
-          <button className={styles.nudgeCta} onClick={handleCta}>
-            <FaHeart size={10} className={styles.ctaIcon} />
+          <button type="button" className={styles.nudgeCta} onClick={handleCta}>
+            <FaHeart size={10} className={styles.ctaIcon} aria-hidden="true" />
             <span>Support Project</span>
           </button>
 
           <button
+            type="button"
             className={styles.alreadySupported}
             onClick={dismissPermanently}
             title="Hide this prompt forever"
           >
-            <FaCheckCircle size={10} />
+            <FaCheckCircle size={10} aria-hidden="true" />
             <span>Already Supported</span>
           </button>
         </div>

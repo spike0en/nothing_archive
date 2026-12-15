@@ -1,9 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import styles from './PartitionExplorer.module.css';
 import { SUPER_EMPTY_DEVICES } from './partitionData';
 import { CommandCodeBlock } from './CommandCodeBlock';
-import { useClickOutside } from './useClickOutside';
+import { useClickOutside } from '../../utils/useClickOutside';
 
 function DeviceSelectDropdown({
   value,
@@ -14,17 +14,52 @@ function DeviceSelectDropdown({
 }): React.JSX.Element {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   useClickOutside(dropdownRef, () => setIsOpen(false), isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const selectedIdx = Math.max(0, SUPER_EMPTY_DEVICES.findIndex((d) => d.codename === value));
+    optionRefs.current[selectedIdx]?.focus();
+  }, [isOpen, value]);
+
+  const handleMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    }
+    const focusedIdx = optionRefs.current.findIndex((el) => el === document.activeElement);
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowDown') nextIdx = (focusedIdx + 1) % SUPER_EMPTY_DEVICES.length;
+    else if (e.key === 'ArrowUp') nextIdx = (focusedIdx - 1 + SUPER_EMPTY_DEVICES.length) % SUPER_EMPTY_DEVICES.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = SUPER_EMPTY_DEVICES.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      optionRefs.current[nextIdx]?.focus();
+    }
+  };
 
   const selected = SUPER_EMPTY_DEVICES.find((d) => d.codename === value) || SUPER_EMPTY_DEVICES[0];
 
   return (
     <div className={styles.customDeviceDropdown} ref={dropdownRef}>
       <button
+        ref={triggerRef}
         type="button"
         className={clsx(styles.deviceDropdownTrigger, isOpen && styles.deviceDropdownTriggerActive)}
         onClick={() => setIsOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !isOpen) {
+            e.preventDefault();
+            setIsOpen(true);
+          }
+        }}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
       >
@@ -48,12 +83,15 @@ function DeviceSelectDropdown({
       </button>
 
       {isOpen && (
-        <div className={styles.deviceDropdownMenu} role="listbox">
-          {SUPER_EMPTY_DEVICES.map((d) => {
+        <div className={styles.deviceDropdownMenu} role="listbox" onKeyDown={handleMenuKeyDown}>
+          {SUPER_EMPTY_DEVICES.map((d, idx) => {
             const isSelected = d.codename === value;
             return (
               <button
                 key={d.codename}
+                ref={(el) => {
+                  optionRefs.current[idx] = el;
+                }}
                 type="button"
                 role="option"
                 aria-selected={isSelected}
@@ -61,6 +99,7 @@ function DeviceSelectDropdown({
                 onClick={() => {
                   onChange(d.codename);
                   setIsOpen(false);
+                  triggerRef.current?.focus();
                 }}
               >
                 <span className={styles.itemDeviceName}>{d.name}</span>

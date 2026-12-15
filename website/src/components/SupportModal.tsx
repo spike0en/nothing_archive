@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import clsx from 'clsx';
 import { FaCopy, FaCheck, FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
 import { FaPaypal, FaIndianRupeeSign, FaMoneyBills, FaHandshake, FaClipboardList } from 'react-icons/fa6';
 import donationsData from '../data/donations.json';
 import donorsData from '../data/donors.json';
 import SupporterWidget from './SupporterWidget';
+import { useFocusTrap } from '../utils/useFocusTrap';
 import styles from './SupportModal.module.css';
 
 interface DonationChannel {
@@ -27,6 +28,16 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(isOpen);
   const [isExiting, setIsExiting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useFocusTrap(dialogRef, isMounted && !isExiting, onClose);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -55,22 +66,12 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
     };
   }, [isMounted]);
 
-  useEffect(() => {
-    if (globalThis.window === undefined) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !isExiting) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, isExiting, onClose]);
-
   if (!isMounted) return null;
 
   const handleCopy = (id: string, text: string) => {
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedId(null), 2000);
 
     if (globalThis.navigator !== undefined && globalThis.navigator.clipboard) {
       globalThis.navigator.clipboard.writeText(text).catch(() => {
@@ -95,6 +96,8 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       className={clsx(styles.overlay, isExiting && styles.overlayExiting)}
       onClick={() => {
         if (!isExiting) onClose();
@@ -112,6 +115,7 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
             <h2 id="support-modal-title" className={styles.title}>SUPPORT THE PROJECT</h2>
           </div>
           <button
+            type="button"
             className={styles.closeBtn}
             onClick={onClose}
             aria-label="Close dialog"
@@ -135,7 +139,7 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
                   <FaClipboardList size={18} />
                 </span>
                 <div className={styles.formCalloutTextGroup}>
-                  <h4 className={styles.formCalloutTitle}>Already donated?</h4>
+                  <h3 className={styles.formCalloutTitle}>Already donated?</h3>
                   <p className={styles.formCalloutSub}>
                     Fill out our supporter form so we can track your donation and feature you on the widget below.
                   </p>
@@ -193,6 +197,7 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
                       aria-label={`${channel.title} address`}
                     />
                     <button
+                      type="button"
                       className={`${styles.copyBtn} ${copiedId === channel.id ? styles.copied : ''}`}
                       onClick={() => handleCopy(channel.id, channel.address)}
                       title={copiedId === channel.id ? 'Copied to clipboard' : 'Copy address'}

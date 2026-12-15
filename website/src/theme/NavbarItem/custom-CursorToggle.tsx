@@ -11,12 +11,12 @@ export default function CursorToggle({ mobile }: CursorToggleProps): React.JSX.E
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-
     // Disable toggle interface on touchscreens or reduced motion environments
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     const isReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (isTouch || isReducedMotion) return;
+
+    setMounted(true);
 
     try {
       const stored = localStorage.getItem('nothing_archive_cursor');
@@ -49,10 +49,11 @@ export default function CursorToggle({ mobile }: CursorToggleProps): React.JSX.E
       type="button"
       className={clsx(styles.cursorToggleBtn, enabled && styles.cursorToggleBtnActive)}
       onClick={handleToggle}
+      aria-pressed={enabled}
       title={enabled ? 'Disable Magnetic Target Cursor' : 'Enable Magnetic Target Cursor'}
       aria-label={enabled ? 'Disable Magnetic Target Cursor' : 'Enable Magnetic Target Cursor'}
     >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="8" />
         <circle cx="12" cy="12" r="2.5" fill="currentColor" />
         {!enabled && <line x1="4" y1="4" x2="20" y2="20" stroke="currentColor" strokeWidth="2" />}
