@@ -5,7 +5,7 @@
 #
 # Modified by: spike0en
 
-set -e
+set -euo pipefail
 ORIGINAL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Clamp thread allocation to prevent memory exhaustion and I/O thrashing on large nodes
@@ -14,12 +14,9 @@ CORES=$((DETECTED_CORES > 44 ? 44 : DETECTED_CORES))
 echo "Detected $DETECTED_CORES CPU cores, using $CORES cores for parallel processing"
 
 ARIA2C_CONNECTIONS=16
-PARALLEL_JOBS=$CORES
 COMPRESSION_THREADS=$CORES
 
-echo "Thread allocation - ARIA2C: $ARIA2C_CONNECTIONS, PARALLEL: $PARALLEL_JOBS, ZSTD: $COMPRESSION_THREADS"
-
-export PARALLEL="-j$PARALLEL_JOBS"
+echo "Thread allocation - ARIA2C: $ARIA2C_CONNECTIONS, EXTRACT: $CORES, ZSTD: $COMPRESSION_THREADS"
 
 OTA_EXTRACTOR_MANIFEST="$ORIGINAL_DIR/tools/ota_extractor/Cargo.toml"
 OTA_EXTRACTOR_BIN="${OTA_EXTRACTOR:-$ORIGINAL_DIR/tools/ota_extractor/target/release/ota_extractor}"
@@ -96,35 +93,36 @@ download_file() {
     fi
 }
 
-if [ -z "$1" ]; then
+if [ $# -eq 0 ] || [ -z "${1:-}" ]; then
     echo "Error: No OTA URL provided." >&2
     exit 1
 fi
 
-extract_fingerprint() {
-    unzip -p ota.zip META-INF/com/android/metadata | grep "^post-build=" | cut -d'=' -f2 || echo "InvalidFingerprint"
-}
-
-extract_version() {
-    unzip -p ota.zip payload_properties.txt | grep "^POST_OTA_VERSION=" | cut -d'=' -f2 || echo "UnknownVersion"
+read_ota_metadata() {
+    local zip_file="${1:-ota.zip}"
+    OTA_META_CONTENT="$(unzip -p "$zip_file" META-INF/com/android/metadata payload_properties.txt 2>/dev/null || true)"
+    TAG="$(printf '%s\n' "$OTA_META_CONTENT" | awk -F= '/^POST_OTA_VERSION=/{print substr($0, index($0, "=") + 1); exit}')"
+    FINGERPRINT="$(printf '%s\n' "$OTA_META_CONTENT" | awk -F= '/^post-build=/{print substr($0, index($0, "=") + 1); exit}')"
+    [ -n "$TAG" ] || TAG="UnknownVersion"
+    [ -n "$FINGERPRINT" ] || FINGERPRINT="InvalidFingerprint"
 }
 
 detect_model() {
     local detected_model="UnknownModel"
     local models
-    models=$(jq -r '.devices | keys[]' "$DEVICES_JSON")
-    
+    # Sort longest-first so Pro variants match before their base prefix (e.g. FroggerPro before Frogger).
+    models="$(jq -r '.devices | keys | sort_by(-length)[]' "$DEVICES_JSON")"
+
     if [ -z "$models" ]; then
         echo "Error: Could not read models from $DEVICES_JSON or jq is not installed." >&2
         echo "$detected_model"
         return
     fi
 
-    local combined_content
-    combined_content=$(unzip -p ota.zip META-INF/com/android/metadata payload_properties.txt 2>/dev/null || true)
-    if [ -n "$combined_content" ]; then
+    if [ -n "${OTA_META_CONTENT:-}" ]; then
+        local model
         for model in $models; do
-            if echo "$combined_content" | grep -qi "\b$model\b"; then
+            if printf '%s\n' "$OTA_META_CONTENT" | grep -qiE "(^|[^[:alnum:]])${model}([^[:alnum:]]|$)"; then
                 detected_model="$model"
                 echo "$detected_model"
                 return
@@ -132,12 +130,12 @@ detect_model() {
         done
     fi
 
-    if [ -n "$FALLBACK_MODEL" ]; then
+    if [ -n "${FALLBACK_MODEL:-}" ]; then
         echo "Auto-detection failed. Using provided fallback model: $FALLBACK_MODEL" >&2
         echo "$FALLBACK_MODEL"
         return
     fi
-    
+
     echo "$detected_model"
 }
 
@@ -149,11 +147,12 @@ fi
 URLS=("$@")
 WORK_ROOT="$PWD"
 DL_PID=""
+HASH_TMP="$WORK_ROOT/.hashes.tmp"
 cleanup_bg() {
     if [ -n "$DL_PID" ]; then
         kill "$DL_PID" 2>/dev/null || true
     fi
-    rm -f "$WORK_ROOT/ota.zip" "$WORK_ROOT/ota_next.zip" "$WORK_ROOT/ota_next.zip.aria2" "$WORK_ROOT/ota.zip.aria2"
+    rm -f "$WORK_ROOT/ota.zip" "$WORK_ROOT/ota_next.zip" "$WORK_ROOT/ota_next.zip.aria2" "$WORK_ROOT/ota.zip.aria2" "$HASH_TMP"
 }
 trap cleanup_bg EXIT
 
@@ -161,6 +160,7 @@ echo "Downloading initial OTA package..."
 download_file "${URLS[0]}" "ota.zip"
 echo "Download complete."
 
+read_ota_metadata "ota.zip"
 echo "Detecting device model..."
 MODEL=$(detect_model)
 echo "Detected model: $MODEL"
@@ -170,20 +170,21 @@ if [ "$MODEL" == "UnknownModel" ]; then
     exit 1
 fi
 
-TAG=$(extract_version)
-FINGERPRINT=$(extract_fingerprint)
 BODY="[$TAG](${URLS[0]}) (full)"
 
 mkdir -p ota out dyn boot
 
-# Prefetch first incremental package while extracting the initial full OTA
 if [ ${#URLS[@]} -gt 1 ]; then
     download_file "${URLS[1]}" "ota_next.zip" &
     DL_PID=$!
 fi
 
 echo "Extracting initial payload..."
-"$OTA_EXTRACTOR" -output_dir ota -payload ota.zip -threads "$CORES" || { echo "Error: Failed to extract initial payload"; exit 1; }
+INIT_HASH_ARGS=()
+if [ ${#URLS[@]} -eq 1 ]; then
+    INIT_HASH_ARGS=(-hash_out "$HASH_TMP")
+fi
+"$OTA_EXTRACTOR" -output_dir ota -payload ota.zip -threads "$CORES" "${INIT_HASH_ARGS[@]}" || { echo "Error: Failed to extract initial payload"; exit 1; }
 echo "Initial payload extracted."
 rm -f ota.zip
 
@@ -197,8 +198,7 @@ for (( idx=1; idx<${#URLS[@]}; idx++ )); do
     DL_PID=""
     mv ota_next.zip ota.zip
 
-    TAG=$(extract_version)
-    FINGERPRINT=$(extract_fingerprint)
+    read_ota_metadata "ota.zip"
     BODY="$BODY -> [$TAG]($url)"
 
     if [ $((idx + 1)) -lt ${#URLS[@]} ]; then
@@ -207,7 +207,19 @@ for (( idx=1; idx<${#URLS[@]}; idx++ )); do
     fi
 
     mkdir -p ota_new
-    "$OTA_EXTRACTOR" -input_dir ota -output_dir ota_new -payload ota.zip -threads "$CORES" -prune_input || { echo "Error: Failed to extract incremental payload for $url"; exit 1; }
+    STEP_HASH_ARGS=()
+    if [ $((idx + 1)) -eq ${#URLS[@]} ]; then
+        STEP_HASH_ARGS=(-hash_out "$HASH_TMP")
+    fi
+    "$OTA_EXTRACTOR" \
+        -input_dir ota \
+        -output_dir ota_new \
+        -payload ota.zip \
+        -threads "$CORES" \
+        -prune_input \
+        -skip_source_hash \
+        -carry_unlisted \
+        "${STEP_HASH_ARGS[@]}" || { echo "Error: Failed to extract incremental payload for $url"; exit 1; }
     rm -f ota.zip
     rm -rf ota
     mv ota_new ota
@@ -215,7 +227,7 @@ done
 
 BODY=$(printf "%s\n\n**Fingerprint:**\n%s" "$BODY" "${FINGERPRINT//|/$'\n'}")
 
-if [ -n "$GITHUB_RUN_ID" ]; then
+if [ -n "${GITHUB_RUN_ID:-}" ]; then
     RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
     BODY=$(printf "%s\n\n**Workflow Run**: [Here](%s)" "$BODY" "$RUN_URL")
 fi
@@ -227,7 +239,6 @@ LOGICAL_PARTITIONS=$(jq -r --arg model "$MODEL" '.devices[$model].logical_partit
 
 if [ -z "$BOOT_PARTITIONS" ] || [ "$BOOT_PARTITIONS" == "null" ] || [ -z "$LOGICAL_PARTITIONS" ] || [ "$LOGICAL_PARTITIONS" == "null" ]; then
     echo "Error: Could not find partition info for model '$MODEL' in $DEVICES_JSON or jq failed." >&2
-    rm -f ota.zip
     exit 1
 fi
 
@@ -235,7 +246,6 @@ echo "Using dynamically fetched partitions for model: $MODEL"
 echo "Boot Partitions: $BOOT_PARTITIONS"
 echo "Logical Partitions: $LOGICAL_PARTITIONS"
 
-echo "Generating file hashes using $PARALLEL_JOBS parallel jobs..."
 cd ota
 
 HASH_FILE="../out/${TAG}-hash.sha256"
@@ -244,8 +254,9 @@ HASH_FILE="../out/${TAG}-hash.sha256"
 generate_metadata_notice | sed 's/^/# /' > "$HASH_FILE"
 echo "" >> "$HASH_FILE"
 
-echo "--- SHA256 Hashes ---"
-find . -maxdepth 1 -type f -print0 | parallel -0 -j $PARALLEL_JOBS "openssl dgst -sha256 -r" 2>/dev/null | sort -k2 -V | tee -a "$HASH_FILE"
+echo "--- SHA256 Hashes (verified during extraction) ---"
+sort -k2 -V "$HASH_TMP" | tee -a "$HASH_FILE"
+rm -f "$HASH_TMP"
 
 echo "Organizing images..."
 
@@ -264,41 +275,34 @@ generate_metadata_notice > spike0en_nothing_archive.txt
 
 echo "Archiving images using Rust streaming .tar.zst..."
 
-BOOT_PACK_PID=""
-FW_PACK_PID=""
-if [ -d "../boot" ] && [ "$(ls -A ../boot 2>/dev/null)" ]; then
-    "$OTA_EXTRACTOR" pack -input_dir ../boot -output "../out/${TAG}-image-boot.tar.zst" -level 15 -threads "$COMPRESSION_THREADS" -prune &
-    BOOT_PACK_PID=$!
+if [ -d "../boot" ] && [ -n "$(ls -A ../boot 2>/dev/null)" ]; then
+    "$OTA_EXTRACTOR" pack -input_dir ../boot -output "../out/${TAG}-image-boot.tar.zst" -level 6 -threads "$COMPRESSION_THREADS" -prune
 fi
 
-if [ -d "../ota" ] && [ "$(ls -A ../ota 2>/dev/null)" ]; then
-    "$OTA_EXTRACTOR" pack -input_dir ../ota -output "../out/${TAG}-image-firmware.tar.zst" -level 15 -threads "$COMPRESSION_THREADS" -prune &
-    FW_PACK_PID=$!
+if [ -d "../ota" ] && [ -n "$(ls -A ../ota 2>/dev/null)" ]; then
+    "$OTA_EXTRACTOR" pack -input_dir ../ota -output "../out/${TAG}-image-firmware.tar.zst" -level 6 -threads "$COMPRESSION_THREADS" -prune
 fi
 
-[ -n "$BOOT_PACK_PID" ] && wait "$BOOT_PACK_PID"
-[ -n "$FW_PACK_PID" ] && wait "$FW_PACK_PID"
-
-# Split dynamic/super partition images into 1950 MiB chunks (<2 GiB GitHub Release limit) with long-distance dedup
-if [ -d "../dyn" ] && [ "$(ls -A ../dyn 2>/dev/null)" ]; then
-    LOGICAL_ZSTD_LEVEL=6
+# 1950 MiB chunks stay under the 2 GiB GitHub Release asset limit
+if [ -d "../dyn" ] && [ -n "$(ls -A ../dyn 2>/dev/null)" ]; then
+    LOGICAL_ZSTD_LEVEL=3
     if [ "$COMPRESSION_THREADS" -gt 8 ]; then
-        LOGICAL_ZSTD_LEVEL=10
+        LOGICAL_ZSTD_LEVEL=5
     fi
-    "$OTA_EXTRACTOR" pack -input_dir ../dyn -output "../out/${TAG}-image-logical.tar.zst" -level "$LOGICAL_ZSTD_LEVEL" -threads "$COMPRESSION_THREADS" -window_log 27 -split_mib 1950 -prune
+    "$OTA_EXTRACTOR" pack -input_dir ../dyn -output "../out/${TAG}-image-logical.tar.zst" -level "$LOGICAL_ZSTD_LEVEL" -threads "$COMPRESSION_THREADS" -window_log 25 -split_mib 1950 -prune
 fi
 
 echo "Setting GitHub Actions outputs..."
 
 RELEASE_TAG_NAME="$TAG"
-if [ -n "$INPUT_NAME" ]; then
+if [ -n "${INPUT_NAME:-}" ]; then
     echo "Using provided input name '$INPUT_NAME' as release tag name."
     RELEASE_TAG_NAME="$INPUT_NAME"
 else
     echo "No input name provided, using extracted tag '$TAG' as release tag name."
 fi
 
-if [ -n "$GITHUB_OUTPUT" ]; then
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
     {
         echo "release_tag=$RELEASE_TAG_NAME"
         echo "release_name=$TAG"

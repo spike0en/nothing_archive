@@ -1,22 +1,29 @@
 [package]
 name = "ota_extractor"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 authors = ["spike0en"]
 license = "Apache-2.0"
-description = "Rust OTA payload extractor for Nothing Archive using payload_dumper"
+description = "High-speed synchronous Rust AOSP OTA payload extractor and packer for Nothing Archive"
 
 [dependencies]
 anyhow = "1.0"
-futures = "0.3"
-payload_dumper = { version = "0.8.4", default-features = false, features = ["local_zip", "diff_ota"] }
-sha1 = "0.11"
-sha2 = "0.11"
+blake2 = "0.11"
+bsdiff-android = "0.0.2"
+bzip2 = "0.6"
+libc = "0.2"
+liblzma = "0.4"
+lz4diff = "0.1"
+memmap2 = "0.9"
+prost = "0.14"
+puffdiff = "0.1"
+rayon = "1.10"
+ring = "0.17"
 tar = "0.4.46"
-tokio = { version = "1", features = ["rt-multi-thread", "macros", "fs", "io-util", "sync"] }
 zstd = { version = "0.14.5", features = ["zstdmt"] }
 
 [profile.release]
 opt-level = 3
 lto = "thin"
+codegen-units = 1
 strip = true

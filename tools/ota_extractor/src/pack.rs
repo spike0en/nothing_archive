@@ -10,6 +10,7 @@ use zstd::stream::write::Encoder;
 
 const MIB: u64 = 1024 * 1024;
 const WRITE_BUF_BYTES: usize = 4 * 1024 * 1024;
+const TAR_FEED_BUF_BYTES: usize = 4 * 1024 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct PackConfig {
@@ -223,13 +224,21 @@ pub fn run_pack(cfg: PackConfig) -> Result<()> {
     let split_bytes = cfg.split_mib.saturating_mul(MIB);
     let sink = SplitWriter::new(cfg.output.clone(), split_bytes)?;
     let mut encoder = Encoder::new(sink, cfg.level)?;
-    encoder.multithread(cfg.threads)?;
+    // Cap multithread workers when LDM window is large to avoid multi-GB RSS spikes on high-core nodes.
+    let zstd_threads = if cfg.window_log >= 26 {
+        cfg.threads.min(16)
+    } else {
+        cfg.threads.min(32)
+    };
+    encoder.multithread(zstd_threads)?;
     if cfg.window_log > 0 {
         encoder.long_distance_matching(true)?;
         encoder.window_log(cfg.window_log)?;
     }
 
-    let mut builder = Builder::new(encoder);
+    // Batch tar's internal 8 KiB io::copy writes into 4 MiB chunks before crossing libzstd FFI.
+    let buffered_encoder = BufWriter::with_capacity(TAR_FEED_BUF_BYTES, encoder);
+    let mut builder = Builder::new(buffered_encoder);
     builder.mode(HeaderMode::Deterministic);
 
     let mut total_input_bytes = 0u64;
@@ -247,7 +256,11 @@ pub fn run_pack(cfg: PackConfig) -> Result<()> {
         }
     }
 
-    let encoder = builder.into_inner()?;
+    let mut buffered_encoder = builder.into_inner()?;
+    buffered_encoder.flush()?;
+    let encoder = buffered_encoder
+        .into_inner()
+        .map_err(|e| anyhow::anyhow!("Failed flushing tar buffer into zstd encoder: {}", e.error()))?;
     let sink = encoder.finish()?;
     let (parts, total_out) = sink.finish()?;
 
@@ -284,7 +297,7 @@ mod tests {
             "-split_mib".into(),
             "1950".into(),
             "-window_log".into(),
-            "27".into(),
+            "25".into(),
             "-prune".into(),
         ])
         .unwrap();
@@ -294,7 +307,7 @@ mod tests {
         assert_eq!(cfg.level, 6);
         assert_eq!(cfg.threads, 4);
         assert_eq!(cfg.split_mib, 1950);
-        assert_eq!(cfg.window_log, 27);
+        assert_eq!(cfg.window_log, 25);
         assert!(cfg.prune);
     }
 
@@ -315,17 +328,16 @@ mod tests {
         run_pack(PackConfig {
             input_dir: in_dir.clone(),
             output: out_file.clone(),
-            level: 6,
+            level: 3,
             threads: 4,
             split_mib: 1,
-            window_log: 27,
+            window_log: 25,
             prune: true,
         })
         .unwrap();
 
         assert!(!in_dir.exists());
 
-        // Reassemble any split parts (or single file) and verify tar + zstd round-trip.
         let mut combined = Vec::new();
         if out_file.exists() {
             combined = fs::read(&out_file).unwrap();
