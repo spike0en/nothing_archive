@@ -8,7 +8,7 @@ description: Credits and attributions for open-source tools, scripts, and commun
 
 Nothing Archive builds upon community contributions. Special thanks to:
 
-*   **[PHATWalrus](https://github.com/PHATWalrus)** for project operations, domain maintenance, and web infrastructure.
+*   **[PHATWalrus](https://github.com/PHATWalrus) & [Manasmay Singh](https://github.com/singhmanasmay)** for project operations, domain maintenance, and web infrastructure.
 *   **[luk1337](https://github.com/luk1337/oplus_archive)** for the AOSP OTA extraction tool.
 *   **[arter97](https://github.com/arter97/nothing_archive)** for adapting the archive for Phone (2).
 *   **[Shiki](https://github.com/guptavishalxm1)** for building the initial website.
