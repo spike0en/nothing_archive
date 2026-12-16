@@ -105,10 +105,12 @@ export default function Root({ children }: RootProps): React.JSX.Element {
               const scrollToElement = () => {
                 const navbar = document.querySelector('.navbar');
                 const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 60;
+                const breadcrumbs = document.querySelector('.theme-doc-breadcrumbs');
+                const breadcrumbsHeight = breadcrumbs ? breadcrumbs.getBoundingClientRect().height : 0;
                 const rect = details.getBoundingClientRect();
                 const targetTop = rect.top + window.scrollY;
-                // Offset by navbar height + 20px padding so the summary header is completely visible with breathing room
-                const offsetPosition = Math.max(0, targetTop - navbarHeight - 20);
+                // Offset by navbar + sticky breadcrumbs height + 20px padding so the summary header is completely visible with breathing room
+                const offsetPosition = Math.max(0, targetTop - navbarHeight - breadcrumbsHeight - 20);
 
                 window.scrollTo({
                   top: offsetPosition,

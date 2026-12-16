@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useCallback, type ReactNode } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import clsx from 'clsx';
 import { ThemeClassNames } from '@docusaurus/theme-common';
 import { useSidebarBreadcrumbs } from '@docusaurus/plugin-content-docs/client';
@@ -73,6 +73,7 @@ export default function DocBreadcrumbs(): ReactNode {
   const rawBreadcrumbs = useSidebarBreadcrumbs();
   const homePageRoute = useHomePageRoute();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const breadcrumbsListRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     try {
@@ -146,6 +147,19 @@ export default function DocBreadcrumbs(): ReactNode {
     });
   }, [rawBreadcrumbs]);
 
+  useEffect(() => {
+    const list = breadcrumbsListRef.current;
+    if (!list) {
+      return;
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      if (list.scrollWidth > list.clientWidth) {
+        list.scrollLeft = list.scrollWidth;
+      }
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [breadcrumbs]);
+
   if (!breadcrumbs) {
     return null;
   }
@@ -178,7 +192,7 @@ export default function DocBreadcrumbs(): ReactNode {
             <LuPanelLeft size={15} aria-hidden="true" />
           </button>
           <span className={styles.sidebarDivider} aria-hidden="true" />
-          <ul className="breadcrumbs">
+          <ul ref={breadcrumbsListRef} className="breadcrumbs">
             {homePageRoute && <HomeBreadcrumbItem />}
             {breadcrumbs.map((item, idx) => {
               const isLast = idx === breadcrumbs.length - 1;

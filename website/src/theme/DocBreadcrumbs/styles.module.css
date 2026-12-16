@@ -6,14 +6,29 @@
  */
 
 .breadcrumbsContainer {
+  position: sticky;
+  top: var(--ifm-navbar-height);
+  z-index: 50;
   --ifm-breadcrumb-size-multiplier: 0.8;
-  margin-bottom: 0.8rem;
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  padding: 0.625rem 0;
+  background-color: rgba(245, 245, 240, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--nothing-border);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+:global([data-theme='dark']) .breadcrumbsContainer {
+  background-color: rgba(4, 4, 4, 0.92);
 }
 
 .breadcrumbsRow {
   display: flex;
   align-items: center;
   gap: 0.55rem;
+  min-width: 0;
 }
 
 .sidebarTriggerBtn {
@@ -56,6 +71,17 @@
 }
 
 @media (max-width: 996px) {
+  .breadcrumbsContainer {
+    --ifm-breadcrumb-size-multiplier: 0.78;
+    padding: 0.45rem 0;
+    margin-bottom: 0.85rem;
+  }
+
+  .breadcrumbsContainer :global(.breadcrumbs__link) {
+    padding: 0.25rem 0.6rem;
+    min-height: 28px;
+  }
+
   .sidebarTriggerBtn,
   .sidebarDivider {
     display: none;
@@ -64,12 +90,27 @@
 
 .breadcrumbsContainer :global(.breadcrumbs) {
   display: flex;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   align-items: center;
-  gap: 0.35rem 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 12px;
+  gap: 0;
   margin: 0;
-  padding: 0;
+  padding: 3px 2px;
   list-style: none;
+}
+
+.breadcrumbsContainer :global(.breadcrumbs)::-webkit-scrollbar {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .breadcrumbsContainer :global(.breadcrumbs) {
+    scrollbar-width: none;
+  }
 }
 
 .breadcrumbsContainer :global(.breadcrumbs__item) {
@@ -85,6 +126,13 @@
   text-decoration: none !important;
 }
 
+.breadcrumbsContainer :global(.breadcrumbs__link) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  white-space: nowrap;
+}
+
 .breadcrumbsContainer :global(a.breadcrumbs__link) {
   cursor: pointer;
   color: inherit;
@@ -96,6 +144,15 @@
   opacity: 1;
   color: var(--ifm-color-primary) !important;
   text-decoration: none !important;
+}
+
+:global([data-theme='dark']) .breadcrumbsContainer :global(a.breadcrumbs__link:hover) {
+  color: #FF4D52 !important;
+}
+
+.breadcrumbsContainer :global(a.breadcrumbs__link:focus-visible) {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 2px;
 }
 
 .breadcrumbsContainer :global(span.breadcrumbs__link) {

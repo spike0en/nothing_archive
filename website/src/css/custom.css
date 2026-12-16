@@ -221,6 +221,7 @@ div[class*="tableWrapper"] table td,
   --sidebar-width-icon: 3rem;
   --doc-sidebar-width: clamp(244px, 21vw, 280px);
   --doc-sidebar-hidden-width: 52px;
+  --doc-breadcrumbs-height: 3.35rem;
   --ifm-navbar-sidebar-width: min(340px, 88vw);
   --nothing-red: #D71920;
   --nothing-orange: #FA471F;
@@ -1140,7 +1141,11 @@ div[class*="tableWrapper"] table td,
 }
 
 main[class*="docMainContainer"] {
-  padding-top: 1rem !important;
+  padding-top: 0 !important;
+}
+
+main[class*="docMainContainer"] > .container {
+  padding-top: 0 !important;
 }
 
 .container {
@@ -1998,6 +2003,10 @@ a.breadcrumbs__link:hover {
   text-decoration: none !important;
 }
 
+[data-theme='dark'] a.breadcrumbs__link:hover {
+  color: #FF4D52 !important;
+}
+
 span.breadcrumbs__link {
   cursor: default;
 }
@@ -2100,8 +2109,11 @@ span.breadcrumbs__link:not(.breadcrumbs__item--active *) {
     gap: 2rem;
   }
   /* Doc page content width */
+  :root {
+    --doc-breadcrumbs-height: 2.75rem;
+  }
   main[class*="docMainContainer"] {
-    padding: 0.5rem 0.5rem 2rem 0.5rem !important;
+    padding: 0 0.5rem 2rem 0.5rem !important;
   }
   /* Docs sidebar toggle button */
   .theme-doc-sidebar-menu {
@@ -2213,6 +2225,11 @@ details.alert {
 
 details[id] {
   scroll-margin-top: calc(var(--ifm-navbar-height, 60px) + 24px) !important;
+}
+
+main[class*="docMainContainer"] .anchor,
+main[class*="docMainContainer"] details[id] {
+  scroll-margin-top: calc(var(--ifm-navbar-height, 60px) + var(--doc-breadcrumbs-height, 54px) + 1rem) !important;
 }
 
 /* Grouped accordion list layout: unifies adjacent collapsible sections into cohesive list items */
@@ -3253,6 +3270,17 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .theme-doc-toc-desktop {
   border-left: 1px solid var(--nothing-border);
+  top: var(--ifm-navbar-height) !important;
+  max-height: calc(100vh - var(--ifm-navbar-height) - 1rem) !important;
+  padding-top: 0.75rem;
+}
+
+.theme-doc-toc-desktop .table-of-contents {
+  padding-top: 0;
+}
+
+.theme-doc-toc-desktop .table-of-contents > li:first-child {
+  margin-top: 0;
 }
 
 .table-of-contents {
