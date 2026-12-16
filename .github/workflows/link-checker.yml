@@ -13,14 +13,189 @@ on:
         options:
           - self-hosted
           - ubuntu-latest
+      dry_run:
+        description: "Check links and report planned edits without opening a pull request"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: link-checker
+  cancel-in-progress: true
 
 jobs:
   check-links:
+    permissions:
+      contents: write
+      pull-requests: write
     runs-on: ${{ inputs.runner == 'ubuntu-latest' && 'ubuntu-latest' || fromJSON('["self-hosted", "X64"]') }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Lychee Link Checker
-        uses: lycheeverse/lychee-action@v1.9.3
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - name: Check links with Lychee
+        id: lychee
+        uses: lycheeverse/lychee-action@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          args: --accept 200,429 --verbose --no-progress --max-concurrency 8 --timeout 20 --max-retries 3 --retry-wait-time 2 --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36" --exclude "reddit.com" --exclude "archive.org" --exclude "support.nothing.tech" --exclude "forms.gle" --exclude "xdaforums.com" --exclude "hardreset.info" --exclude "apkmirror.com" --exclude "android.googleapis.com" --exclude "developer.android.com" --exclude "sourceforge.net" --exclude "droidwin.com" --exclude "codeberg.org" --exclude "fonts.gstatic.com" --exclude "fonts.googleapis.com" --exclude "localhost" --exclude "dumps.tadiphone.dev" './**/*.md' './website/src/**/*.{ts,tsx,js,jsx}' './website/docusaurus.config.ts'
+          fail: false
+          failIfEmpty: true
+          format: json
+          checkbox: false
+          jobSummary: false
+          output: ${{ runner.temp }}/lychee/out.json
+          args: --config .github/lychee.toml --root-dir "${{ github.workspace }}/website" './**/*.md' './website/src/**/*.{ts,tsx,js,jsx}' './website/docusaurus.config.ts'
+
+      - name: Fix dead links
+        id: fix
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPORT_PATH: ${{ runner.temp }}/lychee/out.json
+          SUMMARY_PATH: ${{ runner.temp }}/lychee/fix-summary.md
+          STATUS_PATH: ${{ runner.temp }}/lychee/status.json
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "${DRY_RUN}" = "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
+          fi
+          node scripts/fix-dead-links.mjs \
+            --report "${REPORT_PATH}" \
+            --summary "${SUMMARY_PATH}" \
+            --status-file "${STATUS_PATH}" \
+            "${EXTRA_ARGS[@]}"
+          cat "${SUMMARY_PATH}" >> "${GITHUB_STEP_SUMMARY}"
+          CHANGED_COUNT=$(node -e "const s = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); console.log(s.changedFiles.length);" "${STATUS_PATH}")
+          REVIEW_COUNT=$(node -e "const s = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')); console.log(s.reviewCount);" "${STATUS_PATH}")
+          echo "changed_count=${CHANGED_COUNT}" >> "${GITHUB_OUTPUT}"
+          echo "review_count=${REVIEW_COUNT}" >> "${GITHUB_OUTPUT}"
+
+      - name: Validate updated Markdown tables
+        if: steps.fix.outputs.changed_count != '0' && inputs.dry_run != true
+        run: |
+          set -euo pipefail
+          node website/scripts/parse-devices.js
+          node website/scripts/parse-showcase.js
+
+      - name: Sync pull request and branch
+        if: inputs.dry_run != true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANGED_COUNT: ${{ steps.fix.outputs.changed_count }}
+          SUMMARY_PATH: ${{ runner.temp }}/lychee/fix-summary.md
+        run: |
+          set -euo pipefail
+          BRANCH="chore/fix-dead-links"
+          TITLE="docs(links): Replace dead product pages and remove broken links"
+
+          git fetch origin "+refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}" --depth=1 2>/dev/null || true
+
+          if [ "${CHANGED_COUNT}" != "0" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+            if git rev-parse --verify --quiet "refs/remotes/origin/${BRANCH}" >/dev/null && \
+               git merge-base --is-ancestor HEAD "refs/remotes/origin/${BRANCH}" && \
+               git diff --quiet "refs/remotes/origin/${BRANCH}" -- website/docs/devices.md website/docs/apps.md website/docs/projects.md website/docs/guides.md; then
+              echo "Branch ${BRANCH} is up to date with main and matches the updated files; skipping force-push."
+            else
+              git checkout -B "${BRANCH}"
+              git add website/docs/devices.md website/docs/apps.md website/docs/projects.md website/docs/guides.md
+              if ! git diff --cached --quiet; then
+                git commit -s -m "${TITLE}"
+                git push --force-with-lease origin "${BRANCH}"
+              fi
+            fi
+          fi
+
+          BRANCH="${BRANCH}" TITLE="${TITLE}" node - <<'EOF'
+          const fs = require('node:fs');
+
+          const repo = process.env.GITHUB_REPOSITORY;
+          const [owner] = repo.split('/');
+          const branch = process.env.BRANCH;
+          const title = process.env.TITLE;
+          const changedCount = Number(process.env.CHANGED_COUNT || '0');
+          const body = fs.readFileSync(process.env.SUMMARY_PATH, 'utf8');
+          const headers = {
+            Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+            Accept: 'application/vnd.github+json',
+            'X-GitHub-Api-Version': '2022-11-28',
+            'Content-Type': 'application/json',
+          };
+
+          async function ghFetch(url, options = {}) {
+            const resp = await fetch(url, { ...options, headers });
+            const text = await resp.text();
+            if (!resp.ok) {
+              throw new Error(`GitHub API ${resp.status}: ${text}`);
+            }
+            return text ? JSON.parse(text) : null;
+          }
+
+          async function deleteBranchIfPresent() {
+            const refUrl = `https://api.github.com/repos/${repo}/git/refs/heads/${encodeURIComponent(branch)}`;
+            const resp = await fetch(refUrl, { method: 'DELETE', headers });
+            if (resp.status === 204) {
+              console.log(`Deleted leftover branch ${branch}.`);
+            } else if (resp.status !== 404 && resp.status !== 422) {
+              throw new Error(`Failed deleting branch ${branch}: HTTP ${resp.status}`);
+            }
+          }
+
+          (async () => {
+            const pullsBase = `https://api.github.com/repos/${repo}/pulls`;
+            const openPrs = await ghFetch(
+              `${pullsBase}?head=${encodeURIComponent(`${owner}:${branch}`)}&state=open`,
+            );
+
+            if (changedCount === 0) {
+              for (const pr of openPrs) {
+                await ghFetch(`https://api.github.com/repos/${repo}/issues/${pr.number}/comments`, {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    body: 'All checked links are now passing on `main`. Closing this pull request.',
+                  }),
+                });
+                await ghFetch(`${pullsBase}/${pr.number}`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ state: 'closed' }),
+                });
+                console.log(`Closed stale pull request #${pr.number}.`);
+              }
+              await deleteBranchIfPresent();
+              return;
+            }
+
+            if (openPrs.length > 0) {
+              const pr = await ghFetch(`${pullsBase}/${openPrs[0].number}`, {
+                method: 'PATCH',
+                body: JSON.stringify({ title, body }),
+              });
+              console.log(`Updated pull request #${pr.number}: ${pr.html_url}`);
+            } else {
+              const pr = await ghFetch(pullsBase, {
+                method: 'POST',
+                body: JSON.stringify({ title, head: branch, base: 'main', body }),
+              });
+              console.log(`Created pull request #${pr.number}: ${pr.html_url}`);
+            }
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Fail if links still need review
+        if: steps.fix.outputs.review_count != '0' || (inputs.dry_run == true && steps.fix.outputs.changed_count != '0')
+        run: |
+          echo "Broken links require review or dry_run skipped pull request creation."
+          exit 1
