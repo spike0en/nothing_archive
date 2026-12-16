@@ -47,15 +47,22 @@ All entries must use the standard 3-column markdown table structure:
 
 ### 2. Naming Conventions
 
-* **Clean display names**: Keep product titles clean without parenthetical OS tags (e.g., **Nothing Clock**, **Attune**, **Nothing Desktop**, **EarA**).
-* **Parenthetical disambiguation**: Reserve `(OS)` suffixes in titles strictly for disambiguating identical project names across authors or platforms (e.g., **Nothing X (macOS)** vs **Nothing X (Windows)**, or **Notes (Windows)** vs mobile Notes).
-* **Add spaces between words**: Use **Glyph Glow** instead of `GlyphGlow`, **Nothing OS** instead of `NothingOS`, and **Better Battery** instead of `BetterBattery`.
-* **Use title case**: Capitalize words properly. Avoid all-lowercase or repo-style names (e.g., **Nothing Rice** instead of `nothing-rice`).
-* **Preserve acronyms & abbreviations**: Keep 2-4 letter technical acronyms, protocol abbreviations, and product codes in ALL CAPS (**FMC**, **SDDM**, **KWGT**, **AOD**, **BLE**, **PWA**, **ADB**, **GUI**, **CLI**).
+* **Match the author's primary name**: Follow this order to pick the display name:
+  1. Official store title (Google Play, Apple App Store, or Chrome Web Store).
+  2. Dedicated project website title or main hero heading.
+  3. GitHub repository README `<h1>` heading or app manifest. Skip status banners, jokes, and raw kebab-case slugs.
+  4. Humanized repository slug in Title Case with spaces when steps 1 to 3 give no distinct brand name (e.g., **Nothing Rice** from `nothing-rice`).
+* **Keep compound brand names**: Keep intentional PascalCase, camelCase, or hyphenated names unsplit (e.g., **GlyphWorks**, **GlyphNexus**, **GlyphSlot**, **OpenCalc**, **N-Deck**). Do not add spaces to an author's compound brand.
+* **Keep stylized casing**: Keep intentional mixed-case brands (e.g., **nNotes**, **dotCalc**, **qMetronome**, **n0w**, **nthCord**). Change plain all-caps or plain all-lowercase titles to Title Case (e.g., `GLYPH Studio` to **Glyph Studio**, `blockit` to **Blockit**).
+* **Keep acronyms and codes uppercase**: Keep 2-4 letter technical acronyms, protocol codes, and catalog codes in ALL CAPS (**FMC**, **SDDM**, **KWGT**, **AOD**, **BLE**, **PWA**, **ADB**, **GUI**, **CLI**).
+* **Strip store taglines, prefixes, and device suffixes**: Remove subtitles after `:`, `-`, or `|` (e.g., `404+ : Glyph Matrix Maxxing` becomes **404+**). Remove leading category prefixes (e.g., `Glyph Toy - Glyph Bike` becomes **Glyph Bike**). Remove device or platform suffixes (e.g., `GlyphWorks for Nothing` becomes **GlyphWorks**, `Dot Hub for Glyph Matrix` becomes **Dot Hub**). Remove decorative emojis, `™`/`®`, and version or stability tags.
+* **Keep generic titles distinct**: Keep a descriptive word when a store listing uses a generic single word such as `Calculator`, `News`, or `Chats` (e.g., **Dot Calculator**, **Nothing News**).
+* **Use tags in parentheses only for duplicates**: Add `(OS)` or `(Author)` only when two projects share a name. Example: **Nothing X (macOS)** vs **Nothing X (Windows)**, or **Notes (Windows)** vs mobile Notes.
+* **List each entry in one file**: Add mobile apps to `website/docs/apps.md` only. Add desktop software, web apps, browser extensions, developer tools, and root modules to `website/docs/projects.md` only.
 
 ### 3. Alphabetical Sorting
-* All entries within a table must be sorted **alphabetically by display name** (inside the square brackets `[...]`).
-* Sorting is case-insensitive (e.g., `No Volume` comes before `Nothing Audio`).
+* Sort every table **alphabetically by display name** (the text inside `[...]`).
+* Use case-insensitive sorting where shorter strings come before longer strings (e.g., `Glyph` comes before `GlyphWorks`, and `Nothing Audio` comes before `Nothing Notes`).
 
 ## How to Contribute
 
