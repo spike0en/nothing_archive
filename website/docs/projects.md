@@ -52,7 +52,6 @@ Community-built widgets inspired by Nothing OS for various platforms and desktop
 | [Kdear](https://github.com/AndresLopezzz/Kdear-nothing-cmf) | AndresLopezzz | KDE Plasma 6 desktop widget to control ANC, EQ, and battery for Nothing and CMF earbuds |
 | [KWGT Widgets](https://github.com/rjwarrier/KWGT-Widgets) | rjwarrier | KWGT Widgets inspired by Ndot |
 | [N KWGT](https://github.com/avnishkt2783/nKWGT) | avnishkt2783 | Nothing-style widgets |
-| [N Thing UI](https://github.com/Runixe786/NThing-UI) | Runixe786 | Rainmeter widgets |
 | [Not Widgets](https://github.com/GXX0T/NotWidgets) | GXX0T | Rainmeter widgets |
 | [Nothing Display Toggle](https://github.com/fatihaydost/nothing-display-toggle) | fatihaydost | KDE Plasma 6 widget to toggle connected displays for Linux |
 | [Nothing KDE Widgets](https://github.com/jaxparrow07/nothing-kde-widgets) | jaxparrow07 | Nothing OS themed widgets for KDE Plasma |
@@ -168,7 +167,7 @@ Web-based applications inspired by Nothing OS.
 | [Nothing History](https://ironstike.github.io/nothing-history/) | Ironstike | A website about the history of Nothing's phones [Repo](https://github.com/Ironstike/nothing-history) |
 | [Nothing OS Weather Web App](https://nothingos-weather-webapp.vercel.app/) | ROCK-CON | Nothing OS inspired weather web app [Repo](https://github.com/ROCK-CON/NothingOS-Weather-WebApp) |
 | [Nothing Profile](https://whoisfazenda.github.io/nothing-profile/) | whoisfazenda | GitHub profile README generator with custom colors and animated SVG widgets [Repo](https://github.com/whoisfazenda/nothing-profile) |
-| [Nothing Solitaire](https://solitaire-swart.vercel.app/) | S1r1u511 | Classic Solitaire card game web app built with Nothing OS design aesthetics [Repo](https://github.com/S1r1u511/Solitaire) |
+| [Nothing Solitaire](https://github.com/S1r1u511/Solitaire) | S1r1u511 | Classic Solitaire card game web app built with Nothing OS design aesthetics |
 | [Nothing Store Landing](https://github.com/Vladislav-Korsun/nothing-store-landing) | Vladislav-Korsun | Product store landing page with Nothing OS styling |
 | [Nothing Weather Clone](https://github.com/Avadhkumar-geek/nothing_weather_clone) | Avadhkumar-geek | Flutter-based weather application replicating the Nothing OS weather design |
 | [OmniTill](https://andrasulthan-alt.github.io/OmniTill/) | andrasulthan-alt | Offline-first point of sale system with Nothing OS design for web and Android [Repo](https://github.com/andrasulthan-alt/OmniTill) |

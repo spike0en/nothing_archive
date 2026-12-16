@@ -56,7 +56,6 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Lights Out](https://github.com/SamridhVikhasS/lights-out-glyph) | SamridhVikhasS | Start-lights reaction speed game for the Nothing Phone (4a) Pro Glyph Matrix with millisecond timing |
 | [Magic 8 Ball](https://play.google.com/store/apps/details?id=com.frank.magic8ball) | Fr4nKB | Classic Magic 8 Ball |
 | [Matrix Dice](https://github.com/Snakehater/matrixdice/) | Snakehater | Glyph matrix dice toy |
-| [Minecraft Glyph Matrix](https://github.com/nosoyyo0717/Minecraft-Glyph-Matrix) | nosoyyo0717 | Minecraft pixel art |
 | [Nono Gotchi (Beta)](https://www.jkn.me/pet) | Jkn | Tamagotchi-styled virtual pet |
 | [Nothing Dot](https://github.com/kavastore/nothing-dot#english) | kavastore | Glyph Matrix toy app with a pixel editor, AOD toys, and a mini Arkanoid-style game with support for the Essential Key |
 | [Pikachu Glyph](https://github.com/nadigchinnu/pikachu-glyph) | nadigchinnu | Pikachu Glyph Matrix toy for Nothing Phone (3) |
@@ -328,7 +327,6 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Battery Health](https://play.google.com/store/apps/details?id=com.monospace.battery) | monospace | Battery health monitoring |
 | [Battery Info](https://github.com/burakdede0/NothingBatteryHealth) | burakdede0 | One-tap launcher shortcut to open the hidden Nothing OS battery health and information screen directly |
 | [BoltShot](https://github.com/Red-Bolt-Design/BoltShot) | Red-Bolt-Design | Screenshot helper for Nothing style workflows |
-| [Bulk Compressor](https://github.com/steimerbyte/bulkcompressor) | steimerbyte | Batch image and video compressor for Android with in-place processing and Nothing OS styling |
 | [CMF True Stereo Manager](https://github.com/Dr-Essence/CMF-true-stereo-manager) | Dr-Essence | Root companion app for the CMF True Stereo module on CMF Phone 1. |
 | [CMF Watch Client](https://github.com/ArunaK-netizen/cmf_watch_client) | ArunaK-netizen | Independent Android companion app for CMF by Nothing smartwatches with Bluetooth LE health sync, settings, and watch-face support |
 | [Crucial Space](https://github.com/LainsMain/CrucialSpace) | LainsMain | Vibe coded copy of Nothing's essential space app |
@@ -508,7 +506,6 @@ General games inspired by the Nothing design language.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [Game & Magic](https://play.google.com/store/apps/details?id=com.repomedia.gameandmagic) | Repomedia | Magic: The Gathering life counter app with retro LCD aesthetics |
-| [GameNothing](https://github.com/gabrielmartinslascau-lsxnya/GameNothing) | gabrielmartinslascau-lsxnya | PC gaming launcher and emulation frontend for Android with Nothing OS glass UI |
 | [Gamething](https://play.google.com/store/apps/details?id=com.LevMatuzin.Gamething) | Lev Matuzin | Dino game inspired |
 | [Pixel Golf](https://github.com/saberzou/pixel-golf) | saberzou | Minimalist mini golf game with Nothing-inspired pixel aesthetics |
 | [Tetris](https://github.com/ItsCR24/tetris-m3) | ItsCR24 | Material You & Nothing OS inspired Tetris game |
