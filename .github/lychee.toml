@@ -1,0 +1,58 @@
+# Lychee configuration for Nothing Archive link checks.
+# Run locally from repository root:
+#   lychee --config .github/lychee.toml --root-dir "$PWD/website" './**/*.md' './website/src/**/*.{ts,tsx,js,jsx}' './website/docusaurus.config.ts'
+
+verbose = "info"
+no_progress = true
+
+max_concurrency = 8
+host_concurrency = 4
+host_request_interval = "25ms"
+timeout = 20
+max_retries = 3
+retry_wait_time = 4
+
+accept = ["200..=204", "429"]
+user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+exclude_all_private = true
+
+exclude_path = [
+  "website/docs/contributing\\.md$",
+  "(^|/)website/build/",
+  "(^|/)website/node_modules/",
+  "(^|/)docs/superpowers/",
+]
+
+exclude = [
+  # Docusaurus internal routes (validated by `npm run build`)
+  "^file://.*/website/(docs|showcase)",
+
+  # Nothing storefronts return 403 to Lychee's TLS client;
+  # scripts/fix-dead-links.mjs checks Nothing product pages via Node fetch
+  "^https://([a-z0-9-]+\\.)?nothing\\.tech/",
+
+  # Bot-protected sites and forums
+  "reddit\\.com",
+  "xdaforums\\.com",
+  "hardreset\\.info",
+  "apkmirror\\.com",
+  "droidwin\\.com",
+  "sourceforge\\.net",
+  "codeberg\\.org",
+  "^https://trendshift\\.io/",
+
+  # GitHub returns 404 to unauthenticated /stargazers requests;
+  # skip own OTA release tag links in firmware.md to avoid burst 502s
+  "^https://github\\.com/.+/stargazers$",
+  "^https://github\\.com/spike0en/nothing_archive/releases/tag/",
+
+  # Rate-limited archives, forms, OTA CDNs, and font endpoints
+  "archive\\.org",
+  "forms\\.gle",
+  "android\\.googleapis\\.com",
+  "developer\\.android\\.com",
+  "fonts\\.gstatic\\.com",
+  "fonts\\.googleapis\\.com",
+  "dumps\\.tadiphone\\.dev",
+]
