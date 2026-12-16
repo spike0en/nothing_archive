@@ -22,21 +22,21 @@ A collection of tools for creating custom Glyph tones and compositions.
 | [Cassette](https://github.com/Chipik0/Cassette) | Chipik0 | Create glyph compositions |
 | [Custom Nothing Glyph Tools](https://github.com/SebiAi/custom-nothing-glyph-tools) | SebiAi | Create custom tones with Audacity |
 | [Glyph Converter](https://github.com/jarpl-o-pvl/glyph-converter) | jarpl-o-pvl | Convert Audacity labels into custom Glyph ringtones for Nothing Phone |
-| [Glyph Creator](https://bella-breaux.github.io/Glyph-Creator/) | bella-breaux | Design, animate, and generate LED patterns for the Nothing Phone (4a) Pro Glyph Matrix [Repo](https://github.com/bella-breaux/Glyph-Creator) |
 | [Glyph Ctrl](https://github.com/Nonta72/glyph_ctrl) | Nonta72 | Simple helper used by the Glyphs Lights Click app for Ubuntu Touch on the Nothing Phone (1) |
 | [Glyph Matrix Editor](https://github.com/pauwma/GlyphMatrixEditor) | pauwma | Pixel art editor for Phone (3) |
 | [Glyph Matrix Image Maker](https://quintenvandamme.github.io/glyph-matrix-image-maker/) | quintenvandamme | Convert images into Glyph Matrix patterns [Repo](https://github.com/quintenvandamme/glyph-matrix-image-maker) |
-| [Glyph Tone Merger](https://github.com/danissomo/GlyphToneMerger) | danissomo | CLI tool for merging animations from GlyphMuseum with any audio for Windows, Linux, and macOS |
-| [Glyph Tones](https://glyphtones.firu.dev/) | Firu11 | Collection of community Glyph tones. [Repo](https://github.com/firu11/nothing-glyphtones) |
+| [Glyph Studio](https://bella-breaux.github.io/Glyph-Creator/) | bella-breaux | Design, animate, and generate LED patterns for the Nothing Phone (4a) Pro Glyph Matrix [Repo](https://github.com/bella-breaux/Glyph-Creator) |
 | [Glyph Utils](https://github.com/pgsk33/Glyph-Utils) | pgsk33 | Java helper for frame-based Glyph Interface animations |
-| [Glyph Visualizer](https://github.com/SebiAi/GlyphVisualizer) | SebiAi | Desktop visualizer for .ogg compositions for Windows, Linux, and macOS |
+| [GlyphToneMerger](https://github.com/danissomo/GlyphToneMerger) | danissomo | CLI tool for merging animations from GlyphMuseum with any audio for Windows, Linux, and macOS |
+| [Glyphtones](https://glyphtones.firu.dev/) | Firu11 | Collection of community Glyph tones. [Repo](https://github.com/firu11/nothing-glyphtones) |
+| [GlyphVisualizer](https://github.com/SebiAi/GlyphVisualizer) | SebiAi | Desktop visualizer for .ogg compositions for Windows, Linux, and macOS |
 | [Haptificator](https://github.com/Fr4nKB/Haptificator) | Fr4nKB | Add haptics to Phone (1) compositions |
 | [Matrices](https://udaign.github.io/matrices/) | Uday | Glyph Matrix design tool [Repo](https://github.com/udaign/matrices) |
 | [Nothing Glyph Studio](https://danniel4ev.github.io/Nothing-Glyph-Studio/) | danniel4ev | Browser-based Glyph ringtone maker and simulator that turns an audio file into an installable .ogg composition for Nothing phones [Repo](https://github.com/danniel4ev/Nothing-Glyph-Studio) |
-| [Nothing Toyph Notifications](https://antonvidishchev.github.io/nothing-toyph-notifications/) | antonvidishchev | A tool for creating notification icons for the Nothing Phone (4a) Pro Glyph Matrix [Repo](https://github.com/antonvidishchev/nothing-toyph-notifications) |
 | [Osu To Glyph](https://github.com/taiixu/osu-to-glyph) | taiixu | Convert osu! beatmaps to Nothing Phone glyph ringtones |
 | [Pyglyph](https://github.com/Snakehater/pyglyph) | Snakehater | Python script for audio visualization |
-| [Vizmatrices](https://udaign.github.io/vizmatrices/) | udaign | Real time audio reactive visualizer [Repo](https://github.com/udaign/vizmatrices) |
+| [Toyph Glyph Generator](https://antonvidishchev.github.io/nothing-toyph-notifications/) | antonvidishchev | A tool for creating notification icons for the Nothing Phone (4a) Pro Glyph Matrix [Repo](https://github.com/antonvidishchev/nothing-toyph-notifications) |
+| [Viz Matrices](https://udaign.github.io/vizmatrices/) | udaign | Real time audio reactive visualizer [Repo](https://github.com/udaign/vizmatrices) |
 
 ## Customization
 
@@ -51,12 +51,12 @@ Community-built widgets inspired by Nothing OS for various platforms and desktop
 | [Everything UI](https://github.com/Prince-1652/EveryThing-UI) | Prince-1652 | Nothing OS-inspired Rainmeter widget suite with clocks, media player, audio visualizers, system monitors, weather, and quick toggles for Windows |
 | [Kdear](https://github.com/AndresLopezzz/Kdear-nothing-cmf) | AndresLopezzz | KDE Plasma 6 desktop widget to control ANC, EQ, and battery for Nothing and CMF earbuds |
 | [KWGT Widgets](https://github.com/rjwarrier/KWGT-Widgets) | rjwarrier | KWGT Widgets inspired by Ndot |
-| [N KWGT](https://github.com/avnishkt2783/nKWGT) | avnishkt2783 | Nothing-style widgets |
-| [Not Widgets](https://github.com/GXX0T/NotWidgets) | GXX0T | Rainmeter widgets |
+| [nKWGT](https://github.com/avnishkt2783/nKWGT) | avnishkt2783 | Nothing-style widgets |
 | [Nothing Display Toggle](https://github.com/fatihaydost/nothing-display-toggle) | fatihaydost | KDE Plasma 6 widget to toggle connected displays for Linux |
 | [Nothing KDE Widgets](https://github.com/jaxparrow07/nothing-kde-widgets) | jaxparrow07 | Nothing OS themed widgets for KDE Plasma |
 | [Nothing KWGT](https://github.com/AumGupta/KWGT-Widgets) | AumGupta | KWGT widgets |
 | [Nothing UX](https://github.com/harrymccudden-max/Nothing-UX) | harrymccudden-max | Nothing OS-inspired Rainmeter widgets and Windhawk taskbar style for Windows 11. |
+| [NotWidgets](https://github.com/GXX0T/NotWidgets) | GXX0T | Rainmeter widgets |
 | [Rainmeter Nothing Widgets](https://github.com/KrazyManJ/rainmeter-nothing-widgets) | KrazyManJ | Rainmeter widgets that replicate Nothing OS widgets on the Windows desktop |
 
 ### Desktop Rices
@@ -65,7 +65,6 @@ Full desktop environments and window manager rices inspired by Nothing OS.
 
 | Project | Developer | Description |
 |---------|-----------|-------------|
-| [Dotfiles Nothing OS](https://github.com/0xbbuddha/dotfiles_nothing_os) | 0xbbuddha | Hyprland + Quickshell rice for Linux inspired by Nothing OS design language. |
 | [Everything Dots](https://github.com/SambuddhaRoy/Everything-dots) | SambuddhaRoy | Quickshell and Hyprland desktop setup for Linux with a morphing pill and dot-matrix interface |
 | [Glyph Rice](https://github.com/Nebelung-cloud/glyph-rice) | Nebelung-cloud | Hyprland and Quickshell desktop rice for Linux with Nothing OS styling, screen-edge Glyph OSD, and earbud controls |
 | [Glyph SDDM](https://github.com/xCaptaiN09/glyph-sddm) | xCaptaiN09 | Minimalist SDDM theme inspired by Nothing's design language |
@@ -77,7 +76,8 @@ Full desktop environments and window manager rices inspired by Nothing OS.
 | [Nothing OS Fedora](https://github.com/DaemonHehe/nothingOS-Fedora) | DaemonHehe | Nothing OS visual theme for Fedora COSMIC with matching GTK styling, icons, and system cards |
 | [Nothing OS Manjaro](https://github.com/HyenaDesign/nothingos-gnome-manjaro) | HyenaDesign | Nothing OS-styled GNOME desktop rice for Manjaro Linux |
 | [Nothing OS Rice](https://github.com/roninscript30/nothing-os-rice) | roninscript30 | Hyprland desktop rice for Linux inspired by the Nothing OS theme and Glyph design |
-| [Nothing Void](https://github.com/rajan9884/nothingvoid) | rajan9884 | Hyprland and Quickshell desktop rice for Void Linux inspired by Nothing OS. |
+| [NothingVoid](https://github.com/rajan9884/nothingvoid) | rajan9884 | Hyprland and Quickshell desktop rice for Void Linux inspired by Nothing OS. |
+| [Nought](https://github.com/0xbbuddha/dotfiles_nothing_os) | 0xbbuddha | Hyprland + Quickshell rice for Linux inspired by Nothing OS design language. |
 | [Omarchy Nothing Theme](https://github.com/lookiyam-94/omarchy-nothing-theme) | lookiyam-94 | Monochrome Omarchy theme inspired by Nothing OS with dot-matrix backgrounds and red accent |
 | [Omarchy Nothing Theme](https://github.com/Ninnix/omarchy-nthing-theme) | Ninnix | Nothing OS-inspired theme for Omarchy with wallpapers, dot-matrix lettering, and red accents |
 | [Ryoku Nothing Interface](https://github.com/venchik111/ryoku-nothing-interface) | venchik111 | Nothing OS-inspired island bar, lock screen, and desktop widgets for Ryoku on Linux |
@@ -95,7 +95,7 @@ Themes for code editors, browsers, terminals, and chat clients following the Not
 | [Nothing Telegram Theme](https://github.com/Costeer/Nothing-Telegram-Theme) | Costeer | Monochrome theme for Telegram inspired by Nothing OS |
 | [Nothing VS Code Theme](https://github.com/shahriaravi/nothing-vscode-theme) | shahriaravi | Dark monochrome theme for Visual Studio Code inspired by Nothing OS |
 | [Nothing Zen Dot](https://github.com/kalaNaag/nothing-zen-dot) | kalaNaag | Dot-matrix visual theme and mod for Zen Browser inspired by Nothing design |
-| [Nth Cord](https://github.com/deathbyfrag/nthCord) | deathbyfrag | Nothing OS-inspired theme for Discord |
+| [nthCord](https://github.com/deathbyfrag/nthCord) | deathbyfrag | Nothing OS-inspired theme for Discord |
 | [Obsidian Nothing Theme](https://github.com/saulojoab/obsidian-nothing-theme) | saulojoab | Nothing OS-inspired monochrome theme for Obsidian |
 | [SlimTVOS](https://github.com/sauravpradhan/SlimTVOS) | sauravpradhan | Android TV launcher theme with a Nothing OS-inspired clock face and lock screen |
 | [Soot Theme](https://github.com/OsqY/soot-theme) | OsqY | Monochrome dot-matrix theme for the Zed editor influenced by Nothing design |
@@ -106,7 +106,7 @@ Custom fonts and styling tools to complement your Nothing-inspired setup.
 
 | Project | Developer | Description |
 |---------|-----------|-------------|
-| [Ntype JP](https://github.com/Nothing-Japanese-font-project/Ntype-JP/releases) | shibadogcap | Japanese font |
+| [NType-JP](https://github.com/Nothing-Japanese-font-project/Ntype-JP/releases) | shibadogcap | Japanese font |
 
 ### Wallpapers
 
@@ -125,12 +125,12 @@ Assets and tools for developers building Nothing-inspired projects.
 | Project | Developer | Description |
 |---------|-----------|-------------|
 | [Dot Frame](https://github.com/NyxLumen/DotFrame) | NyxLumen | Video to Ascii converter with a nothing accent |
-| [Dot Matrixify](https://github.com/szelszabi/dotmatrixify) | szelszabi | Transform pixel art to dot matrix |
 | [Dotify Client](https://github.com/PATEL96/dotify-client) | PATEL96 | Dot Matrix image generator |
+| [dotmatrixify](https://github.com/szelszabi/dotmatrixify) | szelszabi | Transform pixel art to dot matrix |
 | [F1 TUI](https://github.com/kashifulhaque/f1-tui) | kashifulhaque | Terminal UI application for Formula 1 schedule and live race updates inspired by Nothing OS |
-| [Glyph Ktx](https://github.com/RyuNen344/GlyphKtx) | RyuNen344 | Glyph SDK Kotlin Extensions |
 | [Glyph Matrix Simulator](https://github.com/literato1987/glyph-matrix-simulator) | literato1987 | CLI preview for Nothing Phone (3) Glyph Matrix using the official 621-LED allocation for Windows, Linux, and macOS |
-| [Local Neural](https://github.com/rkriad585/LocalNeural) | rkriad585 | A modern self-hosted AI interface with a clean Nothing OS aesthetic |
+| [GlyphKtx](https://github.com/RyuNen344/GlyphKtx) | RyuNen344 | Glyph SDK Kotlin Extensions |
+| [LocalNeural](https://github.com/rkriad585/LocalNeural) | rkriad585 | A modern self-hosted AI interface with a clean Nothing OS aesthetic |
 | [Nothing Design Skill](https://github.com/DanielOu1208/nothing-design-skill) | DanielOu1208 | Portable Nothing-inspired design system skill for AI agents and coding assistants |
 | [Nothing Design Skill](https://github.com/yuebinzhang77-hub/nothing-design-skill) | yuebinzhang77-hub | Nothing-inspired UI/UX design skill for Claude Code |
 | [Nothing Design Skill](https://github.com/dominikmartn/nothing-design-skill) | dominikmartn | A design system skill for Claude Code to generate user interfaces following the Nothing visual language |
@@ -146,35 +146,33 @@ Web-based applications inspired by Nothing OS.
 
 | Project | Developer | Description |
 |---------|-----------|-------------|
-| [Airi Forecasts](https://github.com/the3dmslobj/airi-forcasts) | the3dmslobj | A weather app built with Expo and React Native, wrapped in a Nothing-style monochrome dot-matrix interface |
+| [Airi](https://github.com/the3dmslobj/airi-forcasts) | the3dmslobj | A weather app built with Expo and React Native, wrapped in a Nothing-style monochrome dot-matrix interface |
 | [CMF Watch Pro 2 Emulator](https://cmf.arnv.dev/emulator/watch-pro-2/) | arnav-kr | Web-based emulator for CMF Watch Pro 2 that runs stock and custom Zephyr firmware with interactive crown, touch, and sensor controls |
 | [Currency](https://curency.pages.dev/) | Earendel | Currency converter web app with Nothing OS styling [Repo](https://github.com/Earendel-lab/Currency) |
 | [Dotted](https://dotted-tau.vercel.app/) | wwGuGuww | Dot-matrix logic puzzle web game inspired by Nothing OS with time attack and daily challenge modes [Repo](https://github.com/wwGuGuww/dotted) |
 | [Ear (Web)](https://earweb.bttl.xyz/) | RapidZapper | Control earbuds from web [Repo](https://github.com/radiance-project/ear-web) |
-| [Essential Space Web](https://prostmitwein.github.io/EssentialSpaceWeb/) | CorruptPriest | Minimalist notespace [Repo](https://github.com/CorruptPriest/EssentialSpaceWeb) |
 | [Essential Space Web Dashboard](https://essential-space.impct.digital/login) | R0STEFAN | Self-hosted, cloud-synchronized web companion for Nothing OS Essential Space with note editing, collections, and offline storage for the browser [Repo](https://github.com/R0STEFAN/Essential-Space-Web) |
+| [EssentialSpaceWeb](https://prostmitwein.github.io/EssentialSpaceWeb/) | CorruptPriest | Minimalist notespace [Repo](https://github.com/CorruptPriest/EssentialSpaceWeb) |
 | [Flow](https://flowpo.pages.dev/) | Earendel | Pomodoro timer web app |
 | [Glyph Arcade](https://glypharcade.com/) | pauwma | Web-based arcade of minigames inspired by Nothing, including the daily Nothingdle puzzle and product and Glyph quizzes |
-| [Glyph Portal](https://glyph.suns.red/) | aero-md | Web portal with real-scale browser previews of Nothing Phone Glyph Matrix toys [Repo](https://github.com/aero-md/GlyphPortal) |
+| [GlyphPortal](https://glyph.suns.red/) | aero-md | Web portal with real-scale browser previews of Nothing Phone Glyph Matrix toys [Repo](https://github.com/aero-md/GlyphPortal) |
 | [Home Page](https://github.com/CorruptPriest/HomePage) | CorruptPriest | Terminal-inspired homepage |
 | [Invo](https://dibyajyotikabi.github.io/Nothing-OS-Inspired-Invoice-App) | Dibyajyotikabi | Nothing OS Inspired Invoice Web App [Repo](https://github.com/Dibyajyotikabi/Nothing-OS-Inspired-Invoice-App) |
-| [It's Nothing](https://apps.rebble.io/en_US/application/68190b36404fff0009e209bb) | eduardochiaro | Pebble watchface inspired by Nothing OS with date, steps, and weather modules [Repo](https://github.com/eduardochiaro/its-nothing) |
-| [Lutai](https://vauth.github.io/lutai) | Vauth | Create lut filters (.cube) for Nothing phone [Repo](https://github.com/Vauth/lutai) |
+| [LUTai](https://vauth.github.io/lutai) | Vauth | Create lut filters (.cube) for Nothing phone [Repo](https://github.com/Vauth/lutai) |
 | [Ndot Logo Generator](https://lovinoes.github.io/ndot-logo-generator/) | Lovinoes | HTML logo generator using the Nothing fonts [Repo](https://github.com/Lovinoes/ndot-logo-generator) |
 | [Nothing Chess](https://github.com/ankur874/Chess-FE) | ankur874 | Real-time multiplayer chess game web app with Nothing-inspired UI |
 | [Nothing Clone](https://nothingclone-jivan.netlify.app/) | Jivan-Patel | Static UI clone inspired by Nothing product pages [Repo](https://github.com/Jivan-Patel/nothing-clone) |
 | [Nothing Glyph](https://kuldeepjambhulkar.github.io/Nothing-Glyph/) | kuldeepjambhulkar | Interactive animated pixel-glyph web simulation inspired by Nothing's Glyph interface [Repo](https://github.com/kuldeepjambhulkar/Nothing-Glyph) |
 | [Nothing History](https://ironstike.github.io/nothing-history/) | Ironstike | A website about the history of Nothing's phones [Repo](https://github.com/Ironstike/nothing-history) |
-| [Nothing OS Weather Web App](https://nothingos-weather-webapp.vercel.app/) | ROCK-CON | Nothing OS inspired weather web app [Repo](https://github.com/ROCK-CON/NothingOS-Weather-WebApp) |
 | [Nothing Profile](https://whoisfazenda.github.io/nothing-profile/) | whoisfazenda | GitHub profile README generator with custom colors and animated SVG widgets [Repo](https://github.com/whoisfazenda/nothing-profile) |
 | [Nothing Solitaire](https://github.com/S1r1u511/Solitaire) | S1r1u511 | Classic Solitaire card game web app built with Nothing OS design aesthetics |
 | [Nothing Store Landing](https://github.com/Vladislav-Korsun/nothing-store-landing) | Vladislav-Korsun | Product store landing page with Nothing OS styling |
-| [Nothing Weather Clone](https://github.com/Avadhkumar-geek/nothing_weather_clone) | Avadhkumar-geek | Flutter-based weather application replicating the Nothing OS weather design |
+| [Nothing Weather](https://nothingos-weather-webapp.vercel.app/) | ROCK-CON | Nothing OS inspired weather web app [Repo](https://github.com/ROCK-CON/NothingOS-Weather-WebApp) |
 | [OmniTill](https://andrasulthan-alt.github.io/OmniTill/) | andrasulthan-alt | Offline-first point of sale system with Nothing OS design for web and Android [Repo](https://github.com/andrasulthan-alt/OmniTill) |
 | [Pomodoro App](https://kroxerr.github.io/pomodoro-app/) | Kroxerr | Installable offline Pomodoro timer web app designed with a Nothing-style dot-matrix pill interface [Repo](https://github.com/Kroxerr/pomodoro-app) |
 | [Sound Studio (1) Pro](https://sound-studio-1-pro.pages.dev/) | sokkaUmB | Web-based parametric equalizer suite and preset generator that exports Nothing X QR codes for Nothing and CMF audio devices [Repo](https://github.com/sokkaUmB/sound-studio-1-pro) |
 | [Spin The Bottle](https://dotmatrix-beerbottle.vercel.app/) | MadGlacierRunner | Spin the bottle simulator |
-| [Study Logix](https://github.com/ashutoshpatraa/StudyLogix) | ashutoshpatraa | Nothing OS-inspired study tracking web application with focus tools and analytics |
+| [StudyLogix](https://github.com/ashutoshpatraa/StudyLogix) | ashutoshpatraa | Nothing OS-inspired study tracking web application with focus tools and analytics |
 
 ## Extensions
 
@@ -184,8 +182,8 @@ Browser extensions and desktop shell add-ons inspired by Nothing OS.
 |---------|-----------|-------------|
 | [Essential Tab](https://github.com/varshitnunna/Essential-tab) | varshitnunna | Nothing-themed browser New Tab extension |
 | [Nothing Ear Controller](https://github.com/LuanAdemi/nothing-ear-controller) | LuanAdemi | GNOME extension for ANC control on Nothing Ear |
-| [Nothing Home](https://github.com/nemy-new/NothingHome) | nemy-new | Browser New Tab extension |
 | [Nothing News Extension](https://chromewebstore.google.com/detail/nothing-news/ijacccpmmnbckkiobhonleppbcljpjpo) | lsh3 | Chrome extension |
+| [NothingHome](https://github.com/nemy-new/NothingHome) | nemy-new | Browser New Tab extension |
 
 ## Sound & Audio
 
@@ -225,6 +223,7 @@ Essential resources including wikis, firmware archives, audio control utilities,
 | [EarPhone X](https://github.com/noebachofner/EarPhonesX) | noebachofner | Linux application to control and configure Nothing and CMF earbuds |
 | [FMC](https://fmc.tools/) | freethinkel & fmctools | Web-based watch-face editor, community gallery, firmware hub, and app store with Web Bluetooth flashing for CMF Watch Pro 2 and Watch 3 Pro ([Repo](https://github.com/fmctools/fmc)) |
 | [Headphone Catalyst](https://github.com/ikramulkayes/HeadphoneCatalyst) | ikramulkayes | Menu bar and system tray app to control CMF and Nothing headphones for macOS and Windows. |
+| [It's Nothing](https://apps.rebble.io/en_US/application/68190b36404fff0009e209bb) | eduardochiaro | Pebble watchface inspired by Nothing OS with date, steps, and weather modules [Repo](https://github.com/eduardochiaro/its-nothing) |
 | [Kairo](https://github.com/nikitawebdeg-debug/-kairo) | nikitawebdeg-debug | ESP32-powered desktop system monitor with a Nothing OS-inspired dot-matrix display |
 | [MuggleBuds](https://github.com/Daaarlis/MuggleBuds) | Daaarlis | Tray app for Windows to control CMF Buds Pro 2 earbuds |
 | [Nadamas](https://github.com/ezvk/nadamas) | ezvk | Linux desktop utility and system tray app to control Nothing and CMF earbuds with LDAC codec and ANC controls |
@@ -269,23 +268,27 @@ Desktop software and utilities designed with the Nothing aesthetic.
 | Project | Developer | Description |
 |---------|-----------|-------------|
 | [Carl Pei AMA](https://spike0en.github.io/carl-pei-reddit-ama/) | kustomq & spike0en | Archive of Carl Pei's Reddit AMA hosted on r/NothingTech (4 Sept 2026) [Repo](https://github.com/spike0en/reddit-ama-archive) |
-| [Disable Essential Space](https://github.com/AntonDevia/Disable-Essential-Space) | AntonDevia | ADB script to completely disable Essential Space and block the Essential Key on Nothing OS |
-| [Fenrir](https://github.com/R0rt1z2/fenrir) | R0rt1z2 | Integrity check bypass PoC for Phone (2a) Series & CMF Phone (1) |
-| [Glyph Adapter](https://github.com/frogfile/GlyphAdapter) | frogfile | A root Android service that lets third-party apps using Nothing's Glyph SDK work on flashed phones |
 | [Macros](https://nothing.community/d/14869-useful-macros-for-nothing-phones) | RedSkullxHydra | Macrodroid macros |
 | [Nothing Archive](https://nothingarchive.tech) | spike0en | Curated hub for official Nothing & CMF firmware, community apps, projects, resources and aftermarket development. [Repo](https://github.com/spike0en/nothing_archive) |
 | [Nothing Brand Reference](https://nothing.wiki/nothing/brand_reference) | adbo | An unofficial Nothing brand guidelines reference for community developers and designers |
-| [Nothing Community App Store](https://nothingstore.base44.app/) | Ali Fakhruddin | PWA-style web app that indexes community apps, using a foundational database sourced from [Nothing Archive](https://github.com/spike0en/nothing_archive) |
-| [Nothing Flasher](https://github.com/spike0en/nothing-flasher) | spike0en & Hellboy017 | Fastboot flashing scripts to flash stock and custom firmware for Nothing and CMF devices on Windows, macOS, and Linux |
 | [Nothing Glyph Interface Research](https://github.com/ThatOneCheat/nothing-glyph-interface-research) | ThatOneCheat | Reverse-engineering notes on the Nothing Phone Glyph SDK and system service, verified against decompiled code |
 | [Nothing News Hub](https://nothing-news.com) | StickyPRP | News and resources hub |
-| [Nothing OS Flasher Flutter](https://github.com/Mashopy/nothingos_flasher_flutter) | Mashopy | Desktop GUI fastboot flashing tool for Nothing OS devices for Windows, Linux, and macOS |
-| [Nothing OS Logkit Softfix](https://github.com/kunaibox/NothingOS-Logkit-Softfix) | kunaibox | Tool to patch/disable Logkit via ADB |
 | [Nothing Shelf](https://nothing-shelf.vercel.app/) | therealcocoboy | A curated gallery of the Nothing community's favourite widgets |
 | [Nothing Space](https://nothingtools.github.io/) | ROHit | Community hub [Repo](https://github.com/nothingtools/nothingtools.github.io) |
+| [Nothing Store](https://nothingstore.base44.app/) | Ali Fakhruddin | PWA-style web app that indexes community apps, using a foundational database sourced from [Nothing Archive](https://github.com/spike0en/nothing_archive) |
+| [Nothing Wiki](https://nothing.wiki) | adbo | Community-maintained unofficial wiki for Nothing |
+
+### Flashing & System Tools
+
+| Project | Developer | Description |
+|---------|-----------|-------------|
+| [Disable Essential Space](https://github.com/AntonDevia/Disable-Essential-Space) | AntonDevia | ADB script to completely disable Essential Space and block the Essential Key on Nothing OS |
+| [Fenrir](https://github.com/R0rt1z2/fenrir) | R0rt1z2 | Integrity check bypass PoC for Phone (2a) Series & CMF Phone (1) |
+| [Nothing Flasher](https://github.com/spike0en/nothing-flasher) | spike0en & Hellboy017 | Fastboot flashing scripts to flash stock and custom firmware for Nothing and CMF devices on Windows, macOS, and Linux |
+| [Nothing OS Flasher Flutter](https://github.com/Mashopy/nothingos_flasher_flutter) | Mashopy | Desktop GUI fastboot flashing tool for Nothing OS devices for Windows, Linux, and macOS |
+| [Nothing OS Logkit Softfix](https://github.com/kunaibox/NothingOS-Logkit-Softfix) | kunaibox | Tool to patch/disable Logkit via ADB |
 | [Nothing Termux Voice Control](https://github.com/abdular721-lgtm/nothing-archives) | abdular721-lgtm | Termux voice-control scripts for the Nothing Phone (2a) Plus |
 | [Pacman Flash Tool](https://github.com/R0rt1z2/pacman-flash-tool) | R0rt1z2 | BROM and preloader flashing tool for Nothing Phone (2a) and Phone (2a) Plus for Windows and Linux |
-| [Nothing Wiki](https://nothing.wiki) | adbo | Community-maintained unofficial wiki for Nothing |
 
 ## Root Modules
 
@@ -300,23 +303,24 @@ These require root access (KernelSU or Magisk). Proceed with caution.
 | [Essential Tweaks](https://github.com/xWey10/Essential-Tweaks) | xWey10 | LSPosed module with power menu, lock screen, and Essential Key tweaks for Nothing OS |
 | [Glyph CLI](https://github.com/mahdi-salmanzade/glyph-cli) | mahdi-salmanzade | Control 137 LEDs directly from your terminal. No SDK. No app sandbox. Pure sysfs. |
 | [Glyph Keeper](https://github.com/vaccreate/GlyphKeeper) | vaccreate | Root module to control Nothing Phone (2a) Glyphs via sysfs and WebUI |
+| [GlyphAdapter](https://github.com/frogfile/GlyphAdapter) | frogfile | A root Android service that lets third-party apps using Nothing's Glyph SDK work on flashed phones |
 | [Ndot to Roboto](https://github.com/reindex-ot/Ndot-to-Roboto) | reindex-ot | Magisk module to replace the system Ndot font with Roboto |
 | [NetHunter Asteroids](https://github.com/Tbeard602/nothing-phone-3a-nethunter) | Tbeard602 | Kali NetHunter Kernel build with OrangeFox recovery (3a) & (3a) Pro|
 | [NetHunter Spacewar](https://github.com/ExTV/nethunter-spacewar) | ExTV | Kali NetHunter Magisk module for the Nothing Phone (1) |
+| [NOS Aura Killer](https://github.com/reindex-ot/NOS_AuraKiller/) | reindex-ot | Debloat Aura services on NOS 4.0 |
 | [Nothing AI Changer](https://github.com/Martmists-GH/Nothing-AI-Changer) | Martmists-GH | Replace ChatGPT integration with another app |
 | [Nothing Battery Fix](https://github.com/Farpathan/Nothing-Battery-Fix) | Farpathan | Restore classic battery percentage style |
-| [Nothing Blur Icons](https://github.com/Ak1o-T/NothingBlurIcons) | Ak1o-T | LSPosed module that adds frosted glass blur to app icons on Nothing OS 5.0 |
-| [Nothing Blur Shortcuts](https://github.com/Ak1o-T/NothingBlurShortcuts) | Ak1o-T | LSPosed module that adds frosted glass blur to lock screen shortcuts and notifications on Nothing OS 5.0 |
 | [Nothing Colorizer](https://github.com/saneclacibos19/NothingColorizer) | saneclacibos19 | LSPosed module that tints Nothing OS 4 system foregrounds with an Iconify accent. |
-| [Nothing eUICC](https://github.com/reindex-ot/nothing-euicc) | reindex-ot | Enable eSIM functionality on Nothing devices that do not support it |
 | [Nothing Essential Sync](https://github.com/m24ih/nothing-essential-sync) | m24ih | Event-driven root module syncing Nothing OS Essential Space captures, voice notes, and AI summaries into Obsidian |
+| [Nothing eUICC](https://github.com/reindex-ot/nothing-euicc) | reindex-ot | Enable eSIM functionality on Nothing devices that do not support it |
 | [Nothing Glass](https://github.com/ShinysLove/NothingGlass) | ShinysLove | LSPosed module that adds dark frosted glass to the notification shade, quick settings, cards, and volume panel on Nothing OS |
-| [Nothing Launcher Plus](https://github.com/Dr-Essence/Nothing-Launcher-Plus) | Dr-Essence | LSPosed module for custom app drawer folders, dot-matrix emoji covers, dot-matrix app icons, landscape home screen, and console-style interface sounds in Nothing Launcher |
-| [Nothing OS Aura Killer](https://github.com/reindex-ot/NOS_AuraKiller/) | reindex-ot | Debloat Aura services on NOS 4.0 |
 | [Nothing Phone Patch](https://github.com/reindex-ot/magisk-module-nothing) | reindex-ot | System tweaks and enhancements |
-| [Nothing Tweaks](https://github.com/RevealedSoulEven/NothingTweaks) | RevealedSoulEven | A multi-feature customization module for Nothing OS based on Xposed framework |
 | [Nothing Widevine](https://github.com/Ubuntuify/nothing-widevine) | Ubuntuify | Reprovision TEE and get Widevine L1 working on custom and stock ROMs |
-| [Nothing Xpert](https://github.com/Rares6567/NothingXpert/) | Rares6567 | LSPosed module with extra features |
+| [Nothing2Something](https://github.com/Dr-Essence/Nothing-Launcher-Plus) | Dr-Essence | LSPosed module for custom app drawer folders, dot-matrix emoji covers, dot-matrix app icons, landscape home screen, and console-style interface sounds in Nothing Launcher |
+| [NothingBlurIcons](https://github.com/Ak1o-T/NothingBlurIcons) | Ak1o-T | LSPosed module that adds frosted glass blur to app icons on Nothing OS 5.0 |
+| [NothingLayer](https://github.com/Ak1o-T/NothingBlurShortcuts) | Ak1o-T | LSPosed module that adds frosted glass blur to lock screen shortcuts and notifications on Nothing OS 5.0 |
+| [NothingTweaks](https://github.com/RevealedSoulEven/NothingTweaks) | RevealedSoulEven | A multi-feature customization module for Nothing OS based on Xposed framework |
+| [NothingXpert](https://github.com/Rares6567/NothingXpert/) | Rares6567 | LSPosed module with extra features |
 | [Phone 2a APU Unlock](https://github.com/Peterc3-dev/phone2a-apu-unlock) | Peterc3-dev | KernelSU sepolicy module + Rust ABI probe that opens /dev/apusys to userspace on Nothing Phone (2a) |
 | [Premium Vibrator Nothing 2a](https://github.com/polymath-void/premium-vibrator-nothing2a) | polymath-void | A minimal, boot-safe module that applies a persistent custom vibrator strength on the Nothing Phone (2a) by writing directly to the kernel sysfs node after boot |
 | [Soft Volume Curve For Nothing 2a](https://github.com/GNU-MGR/Soft-Volume-Curve-For-Nothing-2a) | GNU-MGR | A volume curve optimization module specifically for the Nothing Phone (2a) |

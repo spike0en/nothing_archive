@@ -12,12 +12,12 @@
     "glyph-barty",
     "better-nothing-music-visualizer-bnmv",
     "nothing-flasher",
-    "glyph-tones",
+    "glyphtones",
     "better-nothing-glyph-composer-bngc",
     "voidcaller",
     "404",
     "openqore",
-    "standby"
+    "nothing-standby"
   ],
   "platformOverrides": {
     "nothing-archive": ["web"]

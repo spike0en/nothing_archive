@@ -30,12 +30,10 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 
 | Project | Developer | Description |
 |---------|-----------|-------------|
-| [404+](https://play.google.com/store/apps/details?id=com.glyphfour.app) | h17 devs | Glyph Matrix control app for Nothing Phone (3) and (4a) Pro |
 | [Backlit](https://play.google.com/store/apps/details?id=app.backlit) | venusai | Glyph Matrix toy pack with clock faces, music bars, a charging sprout, virtual pets, a sand timer, badge messages, and a pixel drawing studio |
 | [Endless Life](https://github.com/the-ivan/endless-life) | the-ivan | An ambient, endless Game of Life for the Nothing Phone (3)'s Glyph Matrix |
 | [Glyph Bike](https://play.google.com/store/apps/details?id=com.ofishialdigital.glyphbike) | Ofishial Digital | Scrolling motorcycle game |
 | [Glyph Blocks](https://github.com/tsukubei/glyph-tetris) | tsukubei | Falling-block puzzle for the circular Glyph Matrix on Nothing Phone (3) and Phone (4a) Pro |
-| [Glyph Cade](https://github.com/bleelblep/GlyphCade/) | bleelblep | Arcade games on Glyph Matrix |
 | [Glyph Cars](https://github.com/AlyaNs1/GlyphCars) | AlyaNs1 | Car Game For Nothing Phone (3)'s Glyph Matrix |
 | [Glyph Catch](https://github.com/equalparts/glyph-catch) | equalparts | Pokémon collecting fan-game for Nothing Phone (3) |
 | [Glyph Catch](https://github.com/ErikPeTo1/glyph-catch) | ErikPeTo1 | Pokémon catching game for Nothing Phone (3) continued from [equalparts](https://github.com/equalparts/glyph-catch) with 649 Pokémon and team widgets |
@@ -44,19 +42,19 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Glyph Life](https://github.com/Yuma-Eimymk2/glyph-life) | Yuma-Eimymk2 | Conway's Game of Life toy for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph Pong](https://github.com/codester007/glyph-pong) | codester007 | Pong game for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph Shot](https://github.com/shaibu54/glyph-shot) | shaibu54 | Hold to charge artillery game for the Nothing Phone (3)'s Glyph Matrix |
-| [Glyph Slot](https://github.com/aero-md/glyphslot) | aero-md | Slot-machine Glyph Toy for the Nothing Phone (3) Glyph Matrix |
 | [Glyph Snake](https://github.com/AlyaNs1/GlyphSnake) | AlyaNs1 | Snake Game for Nothing Phone (3)'s Glyph Matrix |
 | [Glyph Squish](https://github.com/valebell/glyph-squish) | valebell | Interactive virtual creature toy for the Nothing Phone (3) Glyph Matrix with tilt movement, shake form changes, and unlockable moves |
 | [Glyph Stack](https://github.com/pauwma/GlyphStack) | pauwma | A stacker arcade game |
-| [Glyph Tide](https://github.com/erosika/glyph-tide) | erosika | Tide tracking toy for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph Toybox](https://play.google.com/store/apps/details?id=com.singularityux.glyphtoybox) | Singularity Design | Coin flip, ringer mode, battery flow |
-| [GlyphWorks](https://play.google.com/store/apps/details?id=space.linuxct.glyphworks) | linuxct | Play and create Glyph Toys on the Nothing Phone (4a) Pro and Phone (3) [Repo](https://github.com/linuxct/glyphworks) |
+| [Glyphcade](https://github.com/bleelblep/GlyphCade/) | bleelblep | Arcade games on Glyph Matrix |
 | [Glyphs](https://github.com/Rorenheim/glyphs) | Rorenheim | Heart Glyph Toy for Nothing Phone (3) that explodes into sprinkles and says "luv u" |
+| [GlyphSlot](https://github.com/aero-md/glyphslot) | aero-md | Slot-machine Glyph Toy for the Nothing Phone (3) Glyph Matrix |
+| [GlyphWorks](https://play.google.com/store/apps/details?id=space.linuxct.glyphworks) | linuxct | Play and create Glyph Toys on the Nothing Phone (4a) Pro and Phone (3) [Repo](https://github.com/linuxct/glyphworks) |
 | [Justadice](https://github.com/aero-md/justadice) | aero-md | 3D physics-based dice rolling toy with d6, d10, d12, and d20 solids for the Nothing Phone (3) Glyph Matrix |
 | [Lights Out](https://github.com/SamridhVikhasS/lights-out-glyph) | SamridhVikhasS | Start-lights reaction speed game for the Nothing Phone (4a) Pro Glyph Matrix with millisecond timing |
 | [Magic 8 Ball](https://play.google.com/store/apps/details?id=com.frank.magic8ball) | Fr4nKB | Classic Magic 8 Ball |
 | [Matrix Dice](https://github.com/Snakehater/matrixdice/) | Snakehater | Glyph matrix dice toy |
-| [Nono Gotchi (Beta)](https://www.jkn.me/pet) | Jkn | Tamagotchi-styled virtual pet |
+| [NonoGotchi (Beta)](https://www.jkn.me/pet) | Jkn | Tamagotchi-styled virtual pet |
 | [Nothing Dot](https://github.com/kavastore/nothing-dot#english) | kavastore | Glyph Matrix toy app with a pixel editor, AOD toys, and a mini Arkanoid-style game with support for the Essential Key |
 | [Pikachu Glyph](https://github.com/nadigchinnu/pikachu-glyph) | nadigchinnu | Pikachu Glyph Matrix toy for Nothing Phone (3) |
 | [Rem's Glyph Toys](https://github.com/RemiH06/RemsGlyphToys) | RemiH06 | Collection of Glyph Matrix toys for Nothing Phone (3) with fluid physics, custom glyph drawing, and audio visualizers |
@@ -67,15 +65,14 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 
 | Project | Developer | Description |
 |---------|-----------|-------------|
-| [Aero Glyph Weather](https://github.com/poorneshadhithya/Aeroglyph-Weather) | poorneshadhithya | Retro-futuristic weather station |
+| [Aeroglyph Weather](https://github.com/poorneshadhithya/Aeroglyph-Weather) | poorneshadhithya | Retro-futuristic weather station |
 | [Better Clock](https://github.com/Snakehater/betterclock) | Snakehater | Multifunctional display |
-| [Clip Matrix](https://github.com/Sukhendu2002/ClipMatrix) | Sukhendu2002 | Customize the Glyph Matrix on Nothing Phone (4a) Pro with different Glyph Toy |
+| [ClipMatrix](https://github.com/Sukhendu2002/ClipMatrix) | Sukhendu2002 | Customize the Glyph Matrix on Nothing Phone (4a) Pro with different Glyph Toy |
 | [Clock AOD Glyph](https://github.com/Aureliink/Clock-AOD-Glyph-Toy) | Aureliink | A vertical-style clock toy for Nothing Phone (3)'s Glyph Matrix |
 | [Dota Rank Glyph](https://github.com/tolik518/DotaRankGlyph) | tolik518 | Glyph Matrix toy displaying live Dota 2 rank medal, stars, and leaderboard position for Nothing Phone (3) |
 | [Figly](https://github.com/psygos/figly) | psygos | A glyph matrix herbarium for the Nothing Phone (4a) Pro |
 | [Glucose Glyph](https://github.com/0NLyM/CgmGlyph) | 0NLyM | Display continuous glucose monitor (CGM) readings on the Nothing Phone (3) Glyph Matrix via ControlX2 |
 | [Glyph Aquarium](https://github.com/chriskenhall-tech/Glyph-Aquarium) | chriskenhall-tech | A dynamic AOD aquarium simulation using the Nothing Glyph SDK for the Phone (3) rear light matrix |
-| [Glyph Cast](https://github.com/danijerez/glyph-cast) | danijerez | Glyph Toy for Nothing Phone (3) displaying time, weather conditions, moon phases, and battery levels on the Glyph Matrix |
 | [Glyph Eyes](https://github.com/yuk1-kondo/GlyphToys-Glypheyes) | yuk1-kondo | Playful tilting pupil toy |
 | [Glyph GIF Rotator](https://github.com/ChichoXD/glyph-gif-rotator) | ChichoXD | Turn the Glyph Matrix on Nothing Phone (3) into a rotating GIF gallery with clock, vinyl music player, and battery level animations |
 | [Glyph Hanabi](https://github.com/Yuma-Eimymk2/glyph-hanabi) | Yuma-Eimymk2 | A fireworks festival display for the Glyph Matrix that triggers when the phone screen is turned off |
@@ -83,16 +80,18 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Glyph Matrix Bridge](https://github.com/StanSNS/glyph-matrix-bridge/) | StanSNS | Play custom images and GIFs on the Nothing Phone's Glyph Matrix from a home screen widget |
 | [Glyph Museum](https://play.google.com/store/apps/details?id=com.pauwma.glyphmuseum) | pauwma | Create and share Glyph art |
 | [Glyph Pendulum](https://github.com/pauwma/GlyphPendulum) | pauwma | An interactive swinging pendulum |
-| [Glyph Sense](https://github.com/mohitsharma16/GlyphSense-Smart-Notification-Filter-for-Nothing-Phones) | mohitsharma16 | Turns pending notifications into a glanceable display on the Glyph Matrix |
 | [Glyph Stock Ticker](https://github.com/literato1987/glyph-stock-ticker) | literato1987 | Glyph Toy for Nothing Phone (3): live TSLA, BTC, NVDA prices on the Glyph Matrix |
-| [Glyph Synapse](https://github.com/Reyiannonn/GlyphSynapse) | Reyiannonn | Always-on, audio-reactive Glyph Matrix display controller |
+| [Glyph Tide](https://github.com/erosika/glyph-tide) | erosika | Tide tracking toy for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph Weather](https://github.com/byrbyrka/glyph-weather) | byrbyrka | Live weather on glyph interface Nothing Phone (4a) Pro |
 | [Glyph Weather](https://github.com/terraformist-dev/glyph-weather) | terraformist-dev | Displays animated weather conditions and temperature on the Nothing Phone (3) Glyph Matrix with Glyph Button controls |
-| [Glyphix](https://play.google.com/store/apps/details?id=com.stevetex.glyphix) | stevetex | Ambiental AOD for the Glyph Matrix |
+| [GlyphCast](https://github.com/danijerez/glyph-cast) | danijerez | Glyph Toy for Nothing Phone (3) displaying time, weather conditions, moon phases, and battery levels on the Glyph Matrix |
+| [Glyphix Lite](https://play.google.com/store/apps/details?id=com.stevetex.glyphix) | stevetex | Ambiental AOD for the Glyph Matrix |
+| [GlyphSense](https://github.com/mohitsharma16/GlyphSense-Smart-Notification-Filter-for-Nothing-Phones) | mohitsharma16 | Turns pending notifications into a glanceable display on the Glyph Matrix |
+| [GlyphSynapse](https://github.com/Reyiannonn/GlyphSynapse) | Reyiannonn | Always-on, audio-reactive Glyph Matrix display controller |
 | [Glyphtick](https://play.google.com/store/apps/details?id=com.stetson.glyphtick) | oddmod | Hand-pixeled clock faces for Nothing Phone (3) and Nothing Phone (4a) Pro |
 | [Hamon](https://github.com/yuk1-kondo/GlyphToys-hamon) | yuk1-kondo | Physical wave propagation |
 | [ISS Glyph Tracker](https://github.com/TheophileJacquot/ISS-Glyph-Tracker) | TheophileJacquot | Track the ISS in real time with the Glyph Matrix on Nothing Phone (4a) Pro |
-| [Live Bridge](https://github.com/appsfolder/livebridge) | appsfolder | Convert unsupported progress notifications into Live Notifications to make them compatible with Nothing's Glyph progress indicators |
+| [LiveBridge](https://github.com/appsfolder/livebridge) | appsfolder | Convert unsupported progress notifications into Live Notifications to make them compatible with Nothing's Glyph progress indicators |
 | [Orbit Dial](https://github.com/samkex/orbit-dial) | samkex | Minimalist Glyph Matrix clock toy with an orbiting minute mark for Nothing Phone (3) and (4a) Pro |
 | [Screenie](https://github.com/pauwma/Screenie) | pauwma | Face reflecting the daily screen on time |
 | [Timepiece](https://play.google.com/store/apps/details?id=com.arunk140.timepiece) | Arun Khanchandani | Always-On clock utility |
@@ -101,32 +100,26 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 
 | Project | Developer | Description |
 |---------|-----------|-------------|
+| [404+](https://play.google.com/store/apps/details?id=com.glyphfour.app) | h17 devs | Glyph Matrix control app for Nothing Phone (3) and (4a) Pro |
 | [Better Battery](https://github.com/PzmuV1517/BetterBatery) | pzmuV1517 | Advanced battery visualization |
 | [Better Nothing Music Visualizer (BNMV)](https://github.com/Aleks-Levet/better-nothing-music-visualizer) | Aleks Levet | Real-time audio visualizer for Nothing Phone Glyphs, Glyph Matrix, and haptics |
+| [Claude Glyph Limits](https://github.com/literato1987/glyph-claude-limits) | literato1987 | Claude.ai 5h usage limit on Nothing Phone (3) Glyph Matrix |
 | [Counter](https://nothing.community/d/36837-introducing-counter-a-glyph-toy) | Daniel | Counter ranging 0-9999 |
 | [Custom Glyph](https://github.com/thetejasagrawal/CustomGlyph-) | thetejasagrawal | Native image and GIF editor for creating custom animations on the Nothing Phone (3) and Phone (4a) Pro Glyph Matrix |
+| [Dot 137](https://play.google.com/store/apps/details?id=com.shashank.fyi.glyph_draw) | Shashank | Matrix drawing tool and pixel editor for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Dot Hub](https://play.google.com/store/apps/details?id=com.gesekus.dothub) | nostream | Visualizer, compass, dice, counter |
 | [Dotwave](https://github.com/AK-120/GlyphControllers) | AK-120 | Reactive Glyph Matrix controller for Nothing Phone (4a) Pro with volume, charging, and media visualizers |
+| [Glphy](https://github.com/manttii/Glphy-Nothing) | manttii | Create, preview, and trigger custom Glyph Matrix animations on Nothing phones |
 | [Glyf1](https://github.com/dfrost90/glyf1) | dfrost90 | F1 companion for Nothing phones with Glyph Matrix and home-screen race updates. |
-| [Glyph Anki](https://github.com/R0uli078/GlyphAnki) | R0uli078 | Anki flashcard integration |
 | [Glyph Barty](https://github.com/Link2011-Act2/GlyphBarty) | Link2011-Act2 | Glyph visualizer app incorporating both Nothing-inspired and Material 3 UI interfaces |
 | [Glyph Beat](https://play.google.com/store/apps/details?id=com.pauwma.glyphbeat) | pauwma | Media visualizer with themes |
-| [Glyph Claude Limit](https://github.com/literato1987/glyph-claude-limits) | literato1987 | Claude.ai 5h usage limit on Nothing Phone (3) Glyph Matrix |
-| [Glyph Countdown](https://m0n0t0ne0ne.github.io/glyph-countdown/) | m0n0t0ne0ne | Countdown timer for Nothing Phone (3) and Phone (4a) Pro that visualizes remaining time on the rear Glyph Matrix [Repo](https://github.com/m0n0t0ne0ne/glyph-countdown) |
 | [Glyph Counter](https://github.com/abolaith1415/GlyphCounter) | abolaith1415 | Tally counter Glyph Toy for Nothing Phone (3) that counts via volume keys and resets with the Glyph Button |
 | [Glyph Decibel Meter](https://github.com/iama2z/Glyph-Decibel-Meter) | iama2z | Displays decibel levels with a filling effect on the Nothing Phone (4a) Pro's Glyph Matrix |
-| [Glyph Draw](https://play.google.com/store/apps/details?id=com.shashank.fyi.glyph_draw) | Shashank | Matrix drawing tool and pixel editor for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph GeekBox](https://github.com/danissomo/GlyphMatrix-AODGeekBox) | danissomo | Some geek stuff on GlyphMatrix. Nothing Phone 4(a) pro targeted |
 | [Glyph HA Integration](https://github.com/Pytonballoon810/Glyph-HA-Integration) | Pytonballoon810 | Android app that displays Home Assistant sensor data on the Nothing Glyph Matrix |
-| [Glyph Lapse](https://github.com/aero-md/glyphlapse) | aero-md | Elapsed or remaining time counter for the Nothing Phone (3) Glyph Matrix with multi-lapse switching via the Glyph Button |
-| [Glyph Maps](https://github.com/capad-xyz/GlyphMaps) | capad-xyz | Mirror Google Maps turn by turn directions onto the Nothing Phone (4a) Pro Glyph Matrix |
-| [Glyph Matrix Lab](https://github.com/alex-1121/glyph-matrix-lab) | alex-1121 | Toolkit for creating and intelligently displaying custom Glyph Matrix visuals for Nothing Phone (4a) Pro |
-| [Glyph Matrix Tasker Plugin](https://github.com/Gennadiyev/GlyphMatrixTaskerPlugin) | Gennadiyev | Tasker plugin for controlling the Glyph Matrix on Nothing Phone (3). |
 | [Glyph Matrix Tools](https://github.com/toberfasanok/Glyph-Matrix-Tools) | toberfasanok | Draw and display custom glyph images and animations on the Nothing Phone (3) Glyph Matrix |
 | [Glyph Mini Apps](https://github.com/akilxasp/glyph-mini-apps) | akilxasp | Collection of mini apps and utilities for Nothing Phone (4a) Pro Glyph Matrix with games, notifications, and media status |
 | [Glyph Mo](https://github.com/anamite/GlyphMo) | anamite | Glyph Matrix control application designed exclusively for the Nothing Phone (4a) Pro. |
-| [Glyph Nexus](https://play.google.com/store/apps/details?id=com.voidtechstudios.smartglyph) | Experion Labs | Notifications, timers, visualizer |
-| [Glyph Nothing](https://github.com/manttii/Glphy-Nothing) | manttii | Create, preview, and trigger custom Glyph Matrix animations on Nothing phones |
 | [Glyph Pings](https://github.com/vsfarooqkhan/glyph-ping) | vsfarooqkhan | Display app logos and scrolling sender names on the Nothing Phone (3) Glyph Matrix for incoming messages |
 | [Glyph Pomodoro](https://github.com/itsmixu/glyph-pomo) | itsmixu | Pomodoro timer for the Nothing Phone (4a) Pro's Glyph Matrix |
 | [Glyph Receiver](https://github.com/cookiedcdev/Glyph-Receiver) | cookiedcdev | Mirror a computer screen on the Nothing Phone (3) Glyph Matrix and control media or hotkeys with the Glyph Button |
@@ -135,18 +128,25 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Glyph Temperature](https://github.com/Gabelloide/GlyphTemperatureToy) | Gabelloide | Displays CPU, battery, and GPU temperatures with a scrolling history plot on the Nothing Phone (3) Glyph Matrix |
 | [Glyph Torch Toy](https://github.com/dotstaraj/GlyphTorchToy) | dotstaraj | Minimal Glyph Toy for Nothing Phone (3) that flashes the entire matrix as a torch |
 | [Glyph Tuner](https://github.com/Swapnil-Kar/glyph-tuner) | Swapnil-Kar | Guitar and chromatic instrument tuner for Nothing Phone (3) Glyph Matrix |
-| [Glyph Type](https://github.com/deepudxd/GlyphType) | deepudxd | Converts text into scrolling dot-matrix animations for the Nothing Phone (4a) Pro's 13×13 Glyph Matrix |
+| [GlyphAnki](https://github.com/R0uli078/GlyphAnki) | R0uli078 | Anki flashcard integration |
 | [Glyphifier](https://github.com/AhmedYasser5/Glyphifier) | AhmedYasser5 | Play GIFs, media, and notification-triggered visuals on the Glyph Matrix |
 | [Glyphify](https://play.google.com/store/apps/details?id=com.frank.glyphify) | Fr4nKB | Advanced notifications, charging meter, battery alarms, ringtone composer, dimmable torch and glyph toys |
-| [HA Glyph](https://github.com/PzmuV1517/HA-glyph) | pzmuv1517 | Home Assistant entity toggle |
+| [GlyphLapse](https://github.com/aero-md/glyphlapse) | aero-md | Elapsed or remaining time counter for the Nothing Phone (3) Glyph Matrix with multi-lapse switching via the Glyph Button |
+| [GlyphMaps](https://github.com/capad-xyz/GlyphMaps) | capad-xyz | Mirror Google Maps turn by turn directions onto the Nothing Phone (4a) Pro Glyph Matrix |
+| [GlyphMatrix Tasker Plugin](https://github.com/Gennadiyev/GlyphMatrixTaskerPlugin) | Gennadiyev | Tasker plugin for controlling the Glyph Matrix on Nothing Phone (3). |
+| [GlyphNexus](https://play.google.com/store/apps/details?id=com.voidtechstudios.smartglyph) | Experion Labs | Notifications, timers, visualizer |
+| [GlyphType](https://github.com/deepudxd/GlyphType) | deepudxd | Converts text into scrolling dot-matrix animations for the Nothing Phone (4a) Pro's 13×13 Glyph Matrix |
+| [HA-Glyph](https://github.com/PzmuV1517/HA-glyph) | pzmuv1517 | Home Assistant entity toggle |
 | [Hi Glyph](https://github.com/alexmicuplusfour/hi-glyph) | alexmicuplusfour | Android app and relay server for the Nothing Phone (4a) Pro's Glyph Matrix display |
 | [Kubeats](https://github.com/Kuberwastaken/kubeats) | Kuberwastaken | Fork of [Glyph Beat](https://github.com/pauwma/GlyphBeat) with additional features |
-| [Leflac](https://github.com/mandrigin/leflac) | mandrigin | FLAC music player built around the Glyph Matrix |
+| [LE FLAC](https://github.com/mandrigin/leflac) | mandrigin | FLAC music player built around the Glyph Matrix |
 | [Leveller](https://play.google.com/store/apps/details?id=com.lisra.matrixleveler) | RapidZapper | Gyroscopic level tool |
+| [Matrix Lab](https://github.com/alex-1121/glyph-matrix-lab) | alex-1121 | Toolkit for creating and intelligently displaying custom Glyph Matrix visuals for Nothing Phone (4a) Pro |
 | [Michibiki Compass](https://github.com/Maslodium/michibiki-compass) | Maslodium | Waypoint compass and navigation toy for the Nothing Phone (3) Glyph Matrix |
-| [Morse Glyph](https://github.com/Reyiannonn/MorseGlyph) | Reyiannonn | Translates text into Morse code and transmits it through the Nothing Phone's Glyph Matrix |
+| [MorseGlyph](https://github.com/Reyiannonn/MorseGlyph) | Reyiannonn | Translates text into Morse code and transmits it through the Nothing Phone's Glyph Matrix |
 | [Notify Glyph](https://github.com/mwazqa/notify-glyph) | mwazqa | Animated Glyph Matrix notification icons for AI, messaging, and social apps on Nothing Phone (3) |
-| [Odyssey Glyph](https://github.com/rickastley12/OdysseyGlyph) | rickastley12 | Turn your videos and lyrics into custom animations for the Nothing Phone (3) Glyph Matrix |
+| [OdysseyGlyph](https://github.com/rickastley12/OdysseyGlyph) | rickastley12 | Turn your videos and lyrics into custom animations for the Nothing Phone (3) Glyph Matrix |
+| [Parallax](https://m0n0t0ne0ne.github.io/glyph-countdown/) | m0n0t0ne0ne | Countdown timer for Nothing Phone (3) and Phone (4a) Pro that visualizes remaining time on the rear Glyph Matrix [Repo](https://github.com/m0n0t0ne0ne/glyph-countdown) |
 | [Pomodoro Timer](https://github.com/PzmuV1517/GlyphPomodoroTimer) | pzmuV1517 | Pomodoro timer toy |
 | [Sorte](https://mattiagiordano27.github.io/sorte/) | mattiagiordano27 | Divination and creative writing oracle with Glyph Toys for the Nothing Phone (3), Android widgets, and a web app [Repo](https://github.com/mattiagiordano27/sorte) |
 | [Toyph](https://github.com/antonvidishchev/toyph) | antonvidishchev | A JSON-driven Glyph Toy for the Nothing Phone (4a) Pro |
@@ -160,32 +160,32 @@ Apps that integrate with the Glyph interface on Nothing phones.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [BeatFlare](https://github.com/stilkin/beatflare) | stilkin | Raw audio-based visualization for Nothing Phone (3a) Glyphs |
-| [Gliph Lights](https://github.com/AnirudhRao290/GliphLights) | AnirudhRao290 | Creative lighting controller and visualizer for Nothing Phone (3a) Pro |
 | [Glyph Bar Composer](https://github.com/BhuvaneshwarMarri/GlyphBarComposer-4a) | BhuvaneshwarMarri | Compose, synchronize, and visualize custom Glyph lighting patterns for Nothing Phone (4a) |
 | [Glyph Barty](https://github.com/Link2011-Act2/GlyphBarty) | Link2011-Act2 | Glyph visualizer app incorporating both Nothing-inspired and Material 3 UI interfaces |
-| [Glyph Glow](https://github.com/fgiering/GlyphGlow) | fgiering | Minimal app to control Glyph interface |
 | [Glyph Lights](https://github.com/Nonta72/glyph-lights.nonta) | Nonta72 | Simple UT app to turn ON/OFF glyphs lights on Nothing Phone (1) |
+| [Glyph Studio](https://github.com/AnirudhRao290/GliphLights) | AnirudhRao290 | Creative lighting controller and visualizer for Nothing Phone (3a) Pro |
 | [Glyph Studio](https://github.com/SyedAhkam/glyph-studio) | SyedAhkam | Playground for everything Glyphs |
 | [Glyph Studio](https://play.google.com/store/apps/details?id=tech.abra.glyphstudio) | AbraDev | Generate custom ringtones and real-time audio visualizations for both Glyph LEDs and the Glyph Matrix |
-| [Glyph Typing](https://github.com/JuanCarlosGP/glyphTyping) | JuanCarlosGP | Lights up the Glyph LEDs while typing with key flashes and typing speed meters for Nothing Phone (1) |
-| [One Glyph](https://github.com/Jackson4Rocks/OneGlyph) | Jackson4Rocks | Controls the single rear Glyph dot on Nothing Phone (3a) Lite with music beat sync, blink patterns, an eight-step composer, and camera countdowns |
+| [GlyphGlow](https://github.com/fgiering/GlyphGlow) | fgiering | Minimal app to control Glyph interface |
+| [glyphTyping](https://github.com/JuanCarlosGP/glyphTyping) | JuanCarlosGP | Lights up the Glyph LEDs while typing with key flashes and typing speed meters for Nothing Phone (1) |
+| [OneGlyph](https://github.com/Jackson4Rocks/OneGlyph) | Jackson4Rocks | Controls the single rear Glyph dot on Nothing Phone (3a) Lite with music beat sync, blink patterns, an eight-step composer, and camera countdowns |
 
 ### Notifications & Indicators
 
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [Delivery Glyph](https://github.com/Goktug-Dusunen/Glyph-Developer-Kit/tree/main/DeliveryGlyph) | Goktug-Dusunen | Delivery tracking app, specially optimized for Turkish services |
-| [Gemini Glyph](https://github.com/TbitL/GeminiGlyph) | TbitL | Brings Glyph interface light responses to Google Gemini assistant on Nothing Phone (3a) |
+| [GeminiGlyph](https://github.com/TbitL/GeminiGlyph) | TbitL | Brings Glyph interface light responses to Google Gemini assistant on Nothing Phone (3a) |
 | [Glyph Battery](https://github.com/0x91m0n/NothingGlyphBattery) | 0x91m0n | Battery level visualization through the Glyph Interface |
 | [Glyph Charge](https://github.com/garenyondem/nothing-battery-charge-widget) | garenyondem | Displays battery levels on the Glyph Interface through Live Updates when the phone charges face down |
 | [Glyph Charging Meter](https://github.com/swrneko/ngcm) | swrneko | Displays smooth battery level progress and plug-in animations on the Glyph LEDs of Nothing Phone (3a) while charging |
-| [Glyph Essentials](https://play.google.com/store/apps/details?id=com.tldc.essentials) | GlyphLab | Advanced customisation for Glyph notifications |
-| [Glyph Nexus](https://play.google.com/store/apps/details?id=com.voidtechstudios.smartglyph) | Experion Labs | Advanced notification control including Glyph Timer |
-| [Glyph Notify](https://github.com/NwhMartin/GlyphNotify) | NwhMartin | Plays Glyph light patterns per app, contact, or keyword on the Nothing Phone (4a). |
 | [Glyph Unlock Pulse](https://play.google.com/store/apps/details?id=com.singularityux.glyphunlockpulse) | Singularity Design | Customize device unlock with animated glyphs |
+| [GlyphNexus](https://play.google.com/store/apps/details?id=com.voidtechstudios.smartglyph) | Experion Labs | Advanced notification control including Glyph Timer |
+| [GlyphNotify](https://github.com/NwhMartin/GlyphNotify) | NwhMartin | Plays Glyph light patterns per app, contact, or keyword on the Nothing Phone (4a). |
 | [Nothing Charging Meter](https://github.com/BroCoder007/NothiNGChargingMeter) | BroCoder007 | Minimalist charging indicator for Nothing Phone (3a) |
+| [Nothing Glyph Essentials](https://play.google.com/store/apps/details?id=com.tldc.essentials) | GlyphLab | Advanced customisation for Glyph notifications |
 | [Nothing Phone Battery Notification](https://github.com/f3bruary/nothing-phone-battery-notification) | f3bruary | Red Glyph LED notifier with customizable low battery patterns for Phone (4a) |
-| [Tiny Glyph](https://github.com/SworderZ/tinyGlyph) | SworderZ | Android widgets and Glyph light indicators for Claude and Codex usage limits, weather precipitation, and screen-off idle timers |
+| [tinyGlyph](https://github.com/SworderZ/tinyGlyph) | SworderZ | Android widgets and Glyph light indicators for Claude and Codex usage limits, weather precipitation, and screen-off idle timers |
 
 ### Utilities & Tools
 
@@ -197,13 +197,13 @@ Apps that integrate with the Glyph interface on Nothing phones.
 | [Glyph Controller](https://github.com/Chengdong-Yu/Glyph-Controller) | Chengdong-Yu | Root-based controller for Nothing Phone (2) to adjust 33-zone LED brightness, notification pulses, and charging animations via sysfs |
 | [Glyph Initiator](https://github.com/lowqualitysoarin/Glyph-Initiator/releases) | lowqualitysoarin | Control glyph interface via intents |
 | [Glyph Manager](https://github.com/SthrNilshaaa/package_apps_nglyph) | SthrNilshaaa | Nothing Phone (1) Glyph Manager |
-| [Glyph Pom](https://github.com/ArushCodes/GlyphPom) | ArushCodes | Pomodoro timer for Phone (3a) & (3a) Pro |
-| [Glyph Port](https://github.com/SebiAi/GlyphPort) | SebiAi | Port Glyph composition made for one Nothing device to another |
 | [Glyph Saber](https://github.com/Norbinarius/glyphsaber) | Norbinarius | Glyph control for Nothing OS 4.0+ |
 | [Glyph Sharge](https://github.com/Leekawaii666/GlyphSharge) | bleelblep | Advanced glyph interface management |
 | [Glyph Zen](https://github.com/bleelblep/Glyph-Zen/releases/tag/v1.1) | bleelblep | Calming breathing app with Glyph |
-| [Morse Glyphs](https://github.com/roxe12345/MorseGlyphs) | roxe12345 | Morse code displayed in glyph lights |
-| [Nashi Pomodoro](https://github.com/Dreaminko/NashiPomodoro) | Dreaminko | Pomodoro timer that visualizes focus and break progress through the Glyph Interface |
+| [GlyphPom](https://github.com/ArushCodes/GlyphPom) | ArushCodes | Pomodoro timer for Phone (3a) & (3a) Pro |
+| [GlyphPort](https://github.com/SebiAi/GlyphPort) | SebiAi | Port Glyph composition made for one Nothing device to another |
+| [MorseGlyphs](https://github.com/roxe12345/MorseGlyphs) | roxe12345 | Morse code displayed in glyph lights |
+| [NashiPomodoro](https://github.com/Dreaminko/NashiPomodoro) | Dreaminko | Pomodoro timer that visualizes focus and break progress through the Glyph Interface |
 | [Nothing Glyph Gyroscope](https://github.com/gawdam/nothingGyro) | gawdam | Bubble level using accelerometer and gyroscope |
 | [Nothing Modes](https://nothing-modes.vercel.app) | Dvorinka | Automation and routines app with Glyph interface and Glyph Matrix support [Repo](https://github.com/Dvorinka/Nothing_Modes) |
 
@@ -223,14 +223,14 @@ Icon packs styled for the Nothing aesthetic.
 
 | App | Developer |
 |-----------|-----------|
-| [Alpha One Line](https://play.google.com/store/apps/details?id=com.alphaone.line.nothing.iconpack) | AlphaOne |
 | [Dots Adaptive](https://play.google.com/store/apps/details?id=com.jndapp.dots.adaptive.iconpack) | JustNewDesigns |
 | [Jimtendo (1)](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpack1) | Jimtendo |
-| [Jimtendo (3)](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpack3) | Jimtendo |
-| [Jimtendo Lite](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpacklite) | Jimtendo |
-| [Jimtendo Transparent](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpacktransparent) | Jimtendo |
 | [Lucent Pack](https://play.google.com/store/apps/details?id=com.techiboystudios.lucentpack) | TechiBoy Studios |
 | [N Thing Adaptive](https://play.google.com/store/apps/details?id=com.nothing.icon.free) | JustNewDesigns |
+| [Nothing Icon Pack: Line](https://play.google.com/store/apps/details?id=com.alphaone.line.nothing.iconpack) | AlphaOne |
+| [Nothing IconPack (3)](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpack3) | Jimtendo |
+| [Nothing IconPack (Lite)](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpacklite) | Jimtendo |
+| [Nothing IconPack (Transparent)](https://play.google.com/store/apps/details?id=com.jimtendo.nothingiconpacktransparent) | Jimtendo |
 | [Nothing Much](https://github.com/TeamNothingMuch/NothingMuch) | TeamNothingMuch |
 | [Nothing Translucent Icons](https://github.com/SyedSibtain9/NothingTranslucentIcons) | SyedSibtain9 |
 
@@ -242,9 +242,9 @@ Custom widgets for the home screen, from system monitors to minimalist tools.
 |-----|-----------|-------------|
 | [Dot Matrix Widget](https://github.com/Swapnil41/DotMatrixWidget) | Swapnil41 | Dot matrix clock widget with transparent background |
 | [Dot Widgets](https://play.google.com/store/apps/details?id=com.lended.widjets) | Creepsmile | Nothing-inspired dot-matrix everyday tools |
-| [Elements Widgets](https://play.google.com/store/apps/details?id=com.hearthborn.studios.elements) | Hearthborn | Minimal widgets |
+| [Elements](https://play.google.com/store/apps/details?id=com.hearthborn.studios.elements) | Hearthborn | Minimal widgets |
 | [Essential Widgets](https://github.com/Essential-Dots/Essential-Widgets) | Apheff | Personalized widgets made by the community |
-| [N Deck](https://play.google.com/store/apps/details?id=com.rszczotka.ndeck) | rszczotka | A Nothing-inspired music widget for Android that turns album art into a clean, personal player on your home screen |
+| [N-Deck](https://play.google.com/store/apps/details?id=com.rszczotka.ndeck) | rszczotka | A Nothing-inspired music widget for Android that turns album art into a clean, personal player on your home screen |
 | [n0w](https://github.com/codewec/n0w) | codewec | Calendar widget app |
 | [Nothing Lab](https://github.com/bijay085/NothingLab) | bijay085 | Nothing-style home-screen widgets, live wallpapers, and Phone (4a) Pro Glyph Matrix animations |
 | [Quick Contacts](https://play.google.com/store/apps/details?id=com.nihilapplications.quickcontactlist) | Martin Diermayr | Create and set contacts widgets on the homescreen |
@@ -265,7 +265,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Lentlay](https://lentlay.framer.website/) | Omkar Mangalekar | Lenticular effect for images |
 | [Nothing Atmosphere](https://github.com/Shashtwat/nothing-atmosphere-wallpaper) | Shashtwat | Live wallpaper replicating the Nothing OS Atmosphere unlock blur transition for Android |
 | [NWall](https://play.google.com/store/apps/details?id=com.ninecsdev.wallpaperchanger) | NineCSdev | Lock and home screen wallpaper rotator with folder sync, per-image zoom and pan, and an Atmosphere live wallpaper ([Repo](https://github.com/NineCSdev/nothing-wallpaper-changer)) |
-| [Snake Wall](https://play.google.com/store/apps/details?id=kalp.snake.wall) | Kalpu-24 | Interactive Snake game live wallpaper inspired by the Nothing Snake widget [Repo](https://github.com/Kalpu-24/SnakeWall) |
+| [SnakeWall](https://play.google.com/store/apps/details?id=kalp.snake.wall) | Kalpu-24 | Interactive Snake game live wallpaper inspired by the Nothing Snake widget [Repo](https://github.com/Kalpu-24/SnakeWall) |
 
 ## Notes & Productivity
 
@@ -273,21 +273,20 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
-| [Dot Notes](https://github.com/shubh72010/DotNotes) | shubh72010 | AI-powered notes app |
+| [Apex Notes](https://play.google.com/store/apps/details?id=com.ApexCreator.nothingnotes) | Apex Creator | Minimal notepad |
+| [JusNotes](https://github.com/shubh72010/DotNotes) | shubh72010 | AI-powered notes app |
 | [N Dot Notes](https://github.com/AzhamProdLive/Notes_App_Nothing) | AzhamProdLive | Notes app with NDot font theme |
-| [N Notes](https://play.google.com/store/apps/details?id=com.bhavukverma.nNotes) | Bhavuk Verma | Open source Nothing OS style notes |
+| [nNotes](https://play.google.com/store/apps/details?id=com.bhavukverma.nNotes) | Bhavuk Verma | Open source Nothing OS style notes |
 | [Noteing Pad](https://github.com/WYSTAF/Noteing-Pad) | WYSTAF | Minimal notes app with Glyph integration |
 | [Notes](https://play.google.com/store/apps/details?id=com.monospace.notes) | monospace | Notes app with built-in security |
 | [Notes](https://play.google.com/store/apps/details?id=com.whatifsoftworks.notes) | What If? Softworks | Notebook app with drawing tools, voice memos, photo imports, password-locked folders, reminders, and Nothing OS styling |
-| [NotesApp](https://play.google.com/store/apps/details?id=ru.znaetapps.notesapp) | ZnaetAPPS | Notes app with a Nothing OS inspired theme |
+| [NotesAPP](https://play.google.com/store/apps/details?id=ru.znaetapps.notesapp) | ZnaetAPPS | Notes app with a Nothing OS inspired theme |
 | [Nothing Notes](https://github.com/ThriveEngineer/nothing.notes) | ThriveEngineer | Nothing themed notes app |
-| [Nothing Notes](https://play.google.com/store/apps/details?id=com.ApexCreator.nothingnotes) | Apex Creator | Minimal notepad |
 | [Nothiq](https://play.google.com/store/apps/details?id=com.rontag.nothiq) | Rontag | Nothing-inspired notes and task management app |
 | [Noting](https://play.google.com/store/apps/details?id=com.hearthborn.studios.notingnotes) | Hearthborn | Notes and tasks with cloud backup |
 | [Nowt](https://play.google.com/store/apps/details?id=systems.voynich.nowt) | Voynich Systems | Block-based encrypted notes and task planner with Nothing OS styling |
 | [OmniNote](https://github.com/andrasulthan-alt/OmniNote) | andrasulthan-alt | Markdown notes app with encrypted vault, checklists, drawing canvas, home-screen widgets, and Syncthing sync |
 | [Seton](https://github.com/arijit4/Seton) | arijit4 | Pin and edit notes with widget |
-| [Spend Notes](https://play.google.com/store/apps/details?id=com.cmlabs.spendflow.spendflow) | Coder monk labs | Expense tracking |
 
 ### Task & Focus Management
 
@@ -295,7 +294,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 |-----|-----------|-------------|
 | [Dothing](https://play.google.com/store/apps/details?id=com.firstyogi.dothing) | FirstYogi | Minimalist tasks app with cloud backup |
 | [No Things To Do List](https://play.google.com/store/apps/details?id=com.todo.nothingwidgets) | Martin Diermayr | Task/to-do app with widgets |
-| [Nothing To Do](https://github.com/amriths04/NothingToDo) | amriths04 | Nothing to do android app |
+| [NothingToDo](https://github.com/amriths04/NothingToDo) | amriths04 | Nothing to do android app |
 
 ### Learning & Education
 
@@ -310,9 +309,9 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 |-----|-----------|-------------|
 | [Buttonoo](https://github.com/bractstudio/buttonoo) | bractstudio | Remap the hardware Essential Key on Nothing and CMF phones to launch apps, shortcuts, or system controls across custom press patterns |
 | [Essential Key Tools](https://github.com/KoukeNeko/EssentialKeyTools) | KoukeNeko | Remap the Nothing Phone Essential Key to custom actions without root |
-| [Essential Mapper](https://github.com/tracpants/essential-mapper) | tracpants | Remap the Essential Key to launch apps or toggle flashlight by tap count |
 | [Essential Remap](https://github.com/AbdulKus/essential_remap) | AbdulKus | Free utility for remapping the physical Essential Key on Nothing OS |
 | [Essential Remapper](https://play.google.com/store/apps/details?id=com.essential.remapper) | AllexB | Remap the hardware Essential Key on Nothing & CMF devices to custom actions, shortcuts, or media controls |
+| [EssentialMapper](https://github.com/tracpants/essential-mapper) | tracpants | Remap the Essential Key to launch apps or toggle flashlight by tap count |
 | [Joyous Remap](https://github.com/joyousyun/Joyous-Remap) | joyousyun | Remap the Essential Key on Nothing and CMF phones without root or ADB using press patterns, per-app profiles, a floating Quick Menu, and screen-off media controls |
 | [Kea](https://play.google.com/store/apps/details?id=com.techiboystudios.kea) | TechiBoy Studios | Remap hardware buttons with single, double, triple, or long press actions and adaptive detection |
 | [Nothing Button Remapper](https://github.com/THE-TECH-CHANGER/NothingButtonRemapper) | THE-TECH-CHANGER | Remap the Essential Key on Nothing Phone without root access |
@@ -332,29 +331,29 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [Crucial Space](https://github.com/LainsMain/CrucialSpace) | LainsMain | Vibe coded copy of Nothing's essential space app |
 | [Dot Island](https://github.com/Dragon56YT/Dot-Island) | Dragon56YT | Dynamic island overlay for Android that groups notifications, music, calls, timers, and quick actions in a Nothing OS-style capsule |
 | [Dotch](https://play.google.com/store/apps/details?id=com.dotch) | DotGrid | Dynamic island overlay for Android around the front camera with media controls, calls, notifications, and timers |
+| [Dotmatter](https://github.com/wwGuGuww/EssentialLite) | wwGuGuww | Nothing OS-style capture utility for Android with OCR screenshots, notes, voice memos, a dot-matrix toolbox, Glyph alarms, and an encrypted PC link |
 | [DotWatt](https://play.google.com/store/apps/details?id=com.dotwatt) | DotGrid | Battery health monitor for Android that tracks charging current, voltage, temperature, cycle counts, and cable ratings |
 | [Dynamic Droid](https://github.com/kavinagarwalagarwal-coder/dynamic-island-polish) | kavinagarwalagarwal-coder | Dynamic Island-style overlay that expands from the camera cutout to show music, calls, messages, and timers as live activities |
 | [Dynamic Island](https://github.com/VIJNESH200/Dynamic-Island) | VIJNESH200 | Dynamic Island overlay built with Jetpack Compose for CMF Phone 2 Pro |
-| [EarPhone X](https://github.com/noebachofner/EarPhonesX) | noebachofner | Linux application to control and configure Nothing and CMF earbuds |
 | [Essential Island](https://github.com/Jero009/essential-island) | Jero009 | Nothing OS-styled dynamic island overlay for Android |
-| [Essential Lite](https://github.com/wwGuGuww/EssentialLite) | wwGuGuww | Nothing OS-style capture utility for Android with OCR screenshots, notes, voice memos, a dot-matrix toolbox, Glyph alarms, and an encrypted PC link |
-| [Essential Space Lite](https://github.com/rKyzen/Essential_Space_Lite) | rKyzen | Essential Space port for all devices with screenshots, notes, and voice memos |
 | [Essential Voice](https://github.com/email2ishaanpatel-collab/essential-voice) | email2ishaanpatel-collab | On device Essential Voice for unsupported Nothing/CMF phones |
-| [Flip To Glyph Quick Tile](https://github.com/trup40/QuickTileForFlip2GlyphNP) | trup40 | A basic quick tile to toggle the Flip to Glyph setting on Nothing phones |
+| [Flip to Glyph Quick Tile](https://github.com/trup40/QuickTileForFlip2GlyphNP) | trup40 | A basic quick tile to toggle the Flip to Glyph setting on Nothing phones |
 | [Gadgetbridge](https://f-droid.org/packages/nodomain.freeyourgadget.gadgetbridge/) | [Freeyourgadget](https://codeberg.org/Freeyourgadget/Gadgetbridge#authors) | Use Bluetooth wearables without OEM apps, accounts, or cloud |
-| [Hey Battery](https://github.com/ghostyapps/HeyBattery) | Candan | Battery usage tracker |
-| [N Studio](https://github.com/ImSteazyyy/icon-formatter) | ImSteazyyy | Icon formatter for Android that restyles app icons into one Lucent plate style, then installs the pack in Nothing Launcher through Shizuku |
+| [HeyBattery](https://github.com/ghostyapps/HeyBattery) | Candan | Battery usage tracker |
+| [init /space](https://github.com/rKyzen/Essential_Space_Lite) | rKyzen | Essential Space port for all devices with screenshots, notes, and voice memos |
+| [N-Studio](https://github.com/ImSteazyyy/icon-formatter) | ImSteazyyy | Icon formatter for Android that restyles app icons into one Lucent plate style, then installs the pack in Nothing Launcher through Shizuku |
 | [Nothing Dashcam](https://github.com/amitskamboj/nothing-dashcam) | amitskamboj | Dashcam app for Nothing Phone (2) with support for loop recording, impact detection, call pause/resume, GPS overlay and MediaStore output |
 | [Nothing Firmware](https://play.google.com/store/apps/details?id=com.techiboy.nothingfirmware) | TechiBoy Studios | Track Nothing OS updates, firmware builds, and app changelogs |
 | [Nothing IconGen](https://github.com/linuxct/nothing-icongen) | linuxct | Generate and install translucent Nothing OS 5.0-style icon packs with automatic theme refresh |
-| [Nothing Land](https://github.com/TheGlitchh/NothingLand) | TheGlitchh | Dynamic Island-style notification and media overlay for Nothing OS |
-| [Nothing Quick Tools](https://github.com/DylanAkp/NothingQuickTools) | DylanAkp | Quick tiles for Phone (2) |
+| [NothingLand](https://github.com/TheGlitchh/NothingLand) | TheGlitchh | Dynamic Island-style notification and media overlay for Nothing OS |
+| [NothingQuickTools](https://github.com/DylanAkp/NothingQuickTools) | DylanAkp | Quick tiles for Phone (2) |
 | [Open Essential](https://github.com/X0D4N/Open-Essential) | X0D4N | Local-first alternative to Essential Space for Android to capture voice notes, screenshots, documents, and links with on-device AI search and summaries |
 | [Recording Light Control](https://github.com/Farpathan/Recording-Light-Control) | Farpathan | Recording light control for Phone (3) |
 | [Root My Nothing](https://github.com/ang3lo-azevedo/root-my-nothing) | ang3lo-azevedo | One-click root app for Nothing Phone (1) using CVE-2026-43499 (GhostLock) to install KernelSU without unlocking the bootloader |
 | [SaferDev](https://play.google.com/store/apps/details?id=com.abhixv.saferdev) | abhixv | Device insights tool |
 | [Sensu](https://play.google.com/store/apps/details?id=com.piyush.pie) | Piyush M. | One-handed edge pie menu for navigation gestures, system toggles, volume controls, and app shortcuts with Dot matrix styling |
 | [Side Dock](https://play.google.com/store/apps/details?id=com.sidedock.app) | Quivox Engineering | Sidebar overlay built for faster multitasking, quick tools, and smoother workflows |
+| [Smart Edge](https://github.com/f4646/Smart-Edge/releases) | f4646 | Floating windows for Sidebar and Nothing OS |
 | [Something Voice Boost](https://github.com/Rdeliman/something-voice-boost) | Rdeliman | Raises voice chat and call volume on the Nothing Phone (3) speaker without root |
 | [SOT Tracker](https://github.com/IbnAlHaythamLab/SOTTracker) | IbnAlHaythamLab | Screen-on-time and battery telemetry monitor for Android with local-only data |
 | [Tapbar](https://github.com/Earendel-lab/Tapbar) | Earendel | Custom screen tap zones to launch apps and system shortcuts with gestures |
@@ -363,7 +362,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
-| [Dot Files](https://play.google.com/store/apps/details?id=com.dotfiles.app) | Dotfield Studio | Clean, fast, local-first file manager |
+| [DotFiles](https://play.google.com/store/apps/details?id=com.dotfiles.app) | Dotfield Studio | Clean, fast, local-first file manager |
 | [Files N Folders](https://play.google.com/store/apps/details?id=com.filesnfolders.explorer) | Yamn1hc | Minimalist file manager for Android with Nothing-inspired styling, no ads, and no data collection |
 | [N Files](https://play.google.com/store/apps/details?id=com.hearthborn.studios.nfiles) | Hearthborn | File manager built for speed, simplicity, and local control |
 | [Noid](https://play.google.com/store/apps/details?id=com.techsip.noid) | TechSip Studios | File management |
@@ -374,19 +373,19 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [CMF Custom Volume Controller](https://github.com/alirezafarghadani999/CMF_CustomVolumeControl) | AlirezaFarghadani | Custom volume controller for CMF |
+| [Dot](https://github.com/dhananjay6561/dot) | dhananjay6561 | Offline music player with Glyph light reactions, beat-synced crossfade, 10-band EQ, synced lyrics, and dot-matrix visualizers |
 | [Dot Player](https://play.google.com/store/apps/details?id=com.creepsmile.dotplayer) | Creepsmile | Minimal local music player |
-| [Dot Player](https://github.com/dhananjay6561/dot) | dhananjay6561 | Offline music player with Glyph light reactions, beat-synced crossfade, 10-band EQ, synced lyrics, and dot-matrix visualizers |
-| [Missing Core Music](https://play.google.com/store/apps/details?id=com.cyanchill.missingcore.music) | MissingCore | Offline music player |
-| [N Music](https://github.com/alimohsenmaruf/N-Music) | alimohsenmaruf | Simple Yt music wrapper Nothing OS styled Music player |
-| [N Tape](https://play.google.com/store/apps/details?id=com.celestialcolosseum.ntape) | Celestial Colosseum | Lightweight and minimal music player |
-| [No Volume](https://play.google.com/store/apps/details?id=com.nostudio.novolume) | NoAppsStudio | Customisable volume slider |
+| [MissingCore Music](https://play.google.com/store/apps/details?id=com.cyanchill.missingcore.music) | MissingCore | Offline music player |
+| [Mixer (1)](https://github.com/farizanjum/mixer-1) | farizanjum | Per-app volume control app with Nothing OS styling |
+| [N-Music](https://github.com/alimohsenmaruf/N-Music) | alimohsenmaruf | Simple Yt music wrapper Nothing OS styled Music player |
 | [Nothing Audio Recorder](https://play.google.com/store/apps/details?id=com.service.rare.audio.recorder) | Cloud Nine Labs | Audio recorder |
-| [Nothing Mixer](https://github.com/farizanjum/mixer-1) | farizanjum | Per-app volume control app with Nothing OS styling |
 | [Nothingfy](https://github.com/Matteoguerra07/Nothingfy) | Matteoguerra07 | Nothing OS styled music player |
+| [NoVolume](https://play.google.com/store/apps/details?id=com.nostudio.novolume) | NoAppsStudio | Customisable volume slider |
+| [NTape](https://play.google.com/store/apps/details?id=com.celestialcolosseum.ntape) | Celestial Colosseum | Lightweight and minimal music player |
 | [Pixtone](https://github.com/JameSanderlanding/PIXTONE) | JameSanderlanding | Local-first music player for Android with dot-matrix typography, synced lyrics, and offline playlists |
 | [Pour Music](https://play.google.com/store/apps/details?id=com.indie6403.pour_music) | Anonymous Indie | Offline music player with Nothing OS styling |
 | [qMetronome](https://github.com/quaternionmedia/qmetronome) | quaternionmedia | Metronome and tempo visualizer built with Nothing OS aesthetics |
-| [Redrop Music](https://play.google.com/store/apps/details?id=re.tag.redrop) | Tagrelate | Offline music player combining Material 3 and Nothing aesthetics |
+| [Redrop](https://play.google.com/store/apps/details?id=re.tag.redrop) | Tagrelate | Offline music player combining Material 3 and Nothing aesthetics |
 | [Sound Stream Now](https://play.google.com/store/apps/details?id=go.ssn) | Moworks | Music player supporting the Glyph Matrix |
 | [Xaos Music Player](https://github.com/XaosWasHere/xaos-music-player) | XaosWasHere | Local music player for Android with a Windows companion for library management, USB sync, and Wi-Fi streaming |
 
@@ -394,8 +393,8 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
-| [MINIMAA Launcher](https://play.google.com/store/apps/details?id=com.minimaa.minimal.detox.launcher) | Pickerry Apps | Minimalist launcher built to reduce digital distractions with a text-based interface, dark themes, and focus utilities |
-| [Simple Launcher](https://play.google.com/store/apps/details?id=com.dino.simple) | DinoyRajk | Minimalist launcher |
+| [MINIMAA](https://play.google.com/store/apps/details?id=com.minimaa.minimal.detox.launcher) | Pickerry Apps | Minimalist launcher built to reduce digital distractions with a text-based interface, dark themes, and focus utilities |
+| [Simple Minimalist Launcher](https://play.google.com/store/apps/details?id=com.dino.simple) | DinoyRajk | Minimalist launcher |
 
 ### Keyboards & Input
 
@@ -403,9 +402,9 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 |-----|-----------|-------------|
 | [Dotboard](https://github.com/amal-infosec/dotboard) | amal-infosec | Android keyboard inspired by Nothing OS with NDOT typography and monochromatic theme |
 | [Dotype](https://play.google.com/store/apps/details?id=com.dotype) | DotGrid | Offline Android keyboard with glide typing, local spell correction, clipboard tools, and on-device translation |
-| [Keyboard By Voidwarelabs](https://play.google.com/store/apps/details?id=com.voidware.keyboard) | VoidwareLabs | Fast, privacy-first AI keyboard with smart suggestions and voice input. |
-| [N Board](https://github.com/MathieuDvv/Nboard) | MathieuDvv | Nothing-inspired keyboard with AI tools |
+| [Keyboard by Voidwarelabs](https://play.google.com/store/apps/details?id=com.voidware.keyboard) | VoidwareLabs | Fast, privacy-first AI keyboard with smart suggestions and voice input. |
 | [N Keyboard](https://github.com/arunk140/nth-kbd) | arunk14 | Themed keyboard |
+| [Nboard](https://github.com/MathieuDvv/Nboard) | MathieuDvv | Nothing-inspired keyboard with AI tools |
 | [Nothing Type](https://github.com/CVRSPOTTED/nothing-type) | cvrspotted | Open-source Android keyboard inspired by Nothing OS with offline autocorrect, voice input, and custom layouts |
 | [Nothiq Keys](https://play.google.com/store/apps/details?id=com.rontag.nothiqkeys) | Rontag | Nothing-inspired keyboard with customizable themes, accent colors, clipboard history, and cursor controls |
 | [Typebase](https://play.google.com/store/apps/details?id=com.typebase.app) | Quivox Engineering | Keyboard inspired by Nothing OS with Side Dock integration |
@@ -414,16 +413,16 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
-| [Calc Plus](https://github.com/pixelcraftin/CalcPlus) | pixelcraftin | Nothing OS inspired calculator app |
-| [Dot Calc](https://github.com/bedxnta/dotCalc) | bedxnta | Dot-matrix calculator with arithmetic operations, unit conversions, and number-base conversions |
+| [Calc+](https://github.com/pixelcraftin/CalcPlus) | pixelcraftin | Nothing OS inspired calculator app |
 | [Dot Calculator](https://play.google.com/store/apps/details?id=com.nebula.developer.dotcalculator) | Nebula Developer | Calculator app with dot matrix fonts |
+| [dotCalc](https://github.com/bedxnta/dotCalc) | bedxnta | Dot-matrix calculator with arithmetic operations, unit conversions, and number-base conversions |
 | [N Calc](https://play.google.com/store/apps/details?id=com.hearthborn.studios.ncalc) | Hearthborn | Calculator with Nothing style |
-| [Neo Calc](https://play.google.com/store/apps/details?id=com.lended.neocalc) | Creepsmile | Nothing OS inspired calculator |
-| [Nothing Calculator](https://github.com/git-jamesfrench/NothingCalculator) | git-jamesfrench | Community made Nothing calculator |
+| [Neocalc](https://play.google.com/store/apps/details?id=com.lended.neocalc) | Creepsmile | Nothing OS inspired calculator |
 | [Nothing Calculator](https://play.google.com/store/apps/details?id=com.anoobav.calculator) | Anubhav | Nothing's design-inspired minimal calculator with live calculations, scientific functions, and history |
-| [Nx Calculator](https://github.com/montybytes/nxcalculator) | montybytes | Simple calculator |
-| [Open Calc](https://github.com/drrnb/OpenCalc/releases/tag/v3.0.0-beta4-nothing) | drrnb | Themed calculator |
-| [Re Calc](https://github.com/Aouni19/ReCalc) | Aouni19 | Simple and clean calculator app built with Nothing OS styling |
+| [NothingCalculator](https://github.com/git-jamesfrench/NothingCalculator) | git-jamesfrench | Community made Nothing calculator |
+| [NxCalculator](https://github.com/montybytes/nxcalculator) | montybytes | Simple calculator |
+| [OpenCalc](https://github.com/drrnb/OpenCalc/releases/tag/v3.0.0-beta4-nothing) | drrnb | Themed calculator |
+| [ReCalc](https://github.com/Aouni19/ReCalc) | Aouni19 | Simple and clean calculator app built with Nothing OS styling |
 | [SmartCalc](https://play.google.com/store/apps/details?id=com.znaetapps.smartcalc) | ZnaetAPPS | Offline calculator and currency converter with dark mode |
 
 ### Calendars & Clocks
@@ -432,17 +431,17 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 |-----|-----------|-------------|
 | [Calendar](https://github.com/Kixelar/Calendar) | Kixelar | Android calendar with Google sync or offline use and dot-matrix styling. |
 | [Dot Alarm](https://play.google.com/store/apps/details?id=com.appdexon.alarmdot) | App Dexon | Offline, ad-free alarm clock app with a 96-dot 24-hour visual timeline for single-tap alarm setup |
-| [Dot Cal](https://play.google.com/store/apps/details?id=com.dotfield.dotcal) | Dotfield Studio | Minimalist calendar app inspired by Nothing OS |
+| [DotCal](https://play.google.com/store/apps/details?id=com.dotfield.dotcal) | Dotfield Studio | Minimalist calendar app inspired by Nothing OS |
 | [Dotpray](https://github.com/muev-d-between/dotpray) | muev-d-between | Offline prayer clock and home-screen widgets for Android with Nothing OS styling |
+| [Lumina](https://play.google.com/store/apps/details?id=com.ApexCreator.deskclock) | Apex Creators | Desk clock app |
 | [Moon in Pixels](https://play.google.com/store/apps/details?id=com.indie6403.mooninpixels) | Archit Verma | Moon phase calendar and lunar tracker |
-| [N Calender](https://github.com/Strgazr-07/NCalender) | Strgazr-07 | Calender app inspired by Nothing OS |
 | [N Clock](https://play.google.com/store/apps/details?id=de.nostream.nclock) | nostream | Minimalist clock app inspired by the Nothing design language |
-| [No Calendar](https://play.google.com/store/apps/details?id=com.calendar.nocalendar) | NoAppsStudio | Calendar with Google sync |
+| [NCalendar](https://github.com/Strgazr-07/NCalender) | Strgazr-07 | Calender app inspired by Nothing OS |
+| [NoCalendar](https://play.google.com/store/apps/details?id=com.calendar.nocalendar) | NoAppsStudio | Calendar with Google sync |
 | [Nothing Calendar](https://github.com/AyushKumar-Singh/Calendar-APK) | AyushKumar-Singh | Minimal calendar and task management app inspired by the Nothing/CMF OS design language |
 | [Nothing Clock](https://github.com/SushiiReboot/Nothing-Clock) | Sasha Chverenko | World clock, timer, stopwatch |
-| [Nothing Desk Clock](https://play.google.com/store/apps/details?id=com.ApexCreator.deskclock) | Apex Creators | Desk clock app |
-| [Omni Clock](https://github.com/andrasulthan-alt/OmniClock) | andrasulthan-alt | Nothing-style clock and dot-matrix home-screen widgets for Android with alarm, world clock, timer, and stopwatch |
-| [Standby](https://play.google.com/store/apps/details?id=com.cedarworks.standby) | Cedarworks | Ambient desk and nightstand clock dock with customizable clock faces and Nothing OS styling |
+| [Nothing Standby](https://play.google.com/store/apps/details?id=com.cedarworks.standby) | Cedarworks | Ambient desk and nightstand clock dock with customizable clock faces and Nothing OS styling |
+| [OmniClock](https://github.com/andrasulthan-alt/OmniClock) | andrasulthan-alt | Nothing-style clock and dot-matrix home-screen widgets for Android with alarm, world clock, timer, and stopwatch |
 
 ### Phone & Messaging
 
@@ -450,7 +449,7 @@ Phone dialers, contacts managers, and messaging utilities.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
-| [Chats By Voidwarelabs](https://play.google.com/store/apps/details?id=com.voidwarelabs.chats) | VoidwareLabs | Minimalist SMS messaging app styled with Nothing UI aesthetics |
+| [Chats by Voidwarelabs](https://play.google.com/store/apps/details?id=com.voidwarelabs.chats) | VoidwareLabs | Minimalist SMS messaging app styled with Nothing UI aesthetics |
 | [N Dial](https://play.google.com/store/apps/details?id=com.hearthborn.studios.ndial) | Hearthborn | Phone dialer and contact manager with Nothing OS design language |
 | [Nothing Dialer 1](https://play.google.com/store/apps/details?id=com.rkkvishva.nothing_dialer) | Knurdz | Nothing OS inspired dialer with synced Glyph effects [Repo](https://github.com/rkvishwa/Nothing-Dialer-1) |
 | [Nothiq Dialer](https://play.google.com/store/apps/details?id=com.rontag.nothiqdialer) | Rontag | Minimalist phone dialer with monochrome styling, dot-matrix typography, and red accents |
@@ -465,6 +464,7 @@ Personal finance, budget managers, and expense tracking tools.
 |-----|-----------|-------------|
 | [Essential Expense Tracker](https://github.com/Nithin0029/Essentialkeyexpense) | Nithin0029 | Offline-first expense tracker for Android with Google Sheets sync, budget categories, and biometric lock |
 | [Mate](https://github.com/shahriaravi/MateApp) | shahriaravi | Offline personal finance and expense tracking app inspired by Nothing OS |
+| [Spend Notes](https://play.google.com/store/apps/details?id=com.cmlabs.spendflow.spendflow) | Coder monk labs | Expense tracking |
 | [Stash](https://github.com/Alivavi0054/stash) | Alivavi0054 | Offline budgeting app for Android with payday spending tracking, a savings goal, optional on-device AI, and Glyph Matrix support |
 
 ### General Daily Utilities
@@ -472,29 +472,29 @@ Personal finance, budget managers, and expense tracking tools.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [Calories Are Nothing](https://play.google.com/store/apps/details?id=can.wearemobilefirst.com) | WeAreMobileFirst | Meal logging app |
-| [Conscious Smoking](https://github.com/puneetfsn/Conscious-Smoking) | puneetfsn | Offline habit tracker and cigarette counter with expense metrics and a Nothing OS styled home-screen widget |
 | [Compass](https://github.com/Earendel-lab/Compass) | Earendel | Simple compass |
+| [Conscious Smoking](https://github.com/puneetfsn/Conscious-Smoking) | puneetfsn | Offline habit tracker and cigarette counter with expense metrics and a Nothing OS styled home-screen widget |
 | [Cooking](https://github.com/aetnox-dot/cooking-android) | aetnox-dot | Recipe book and cooking assistant for Android with an AI sous-chef, dynamic serving scaling, step timers, JSON backups, and automatic Nothing OS styling |
+| [Cosmos Browser](https://play.google.com/store/apps/details?id=com.lended.browser) | Creepsmile | AI-powered browser |
 | [Desight](https://play.google.com/store/apps/details?id=com.repomedia.desight) | Repomedia | Nothing-inspired, free eye strain reduction app |
-| [Dot Weather](https://github.com/SMMahmudIqbal/DotWeather) | SMMahmudIqbal | Minimalist weather and environmental monitor app for Android inspired by Nothing OS 3.0 |
-| [Essential Browser](https://play.google.com/store/apps/details?id=com.lended.browser) | Creepsmile | AI-powered browser |
-| [Geo Torch](https://github.com/georgenelson576/GeoTorch/) | georgenelson576 | Flashlight app with widgets |
+| [DotWeather](https://github.com/SMMahmudIqbal/DotWeather) | SMMahmudIqbal | Minimalist weather and environmental monitor app for Android inspired by Nothing OS 3.0 |
+| [GeoTorch](https://github.com/georgenelson576/GeoTorch/) | georgenelson576 | Flashlight app with widgets |
 | [Glimpse](https://github.com/amitozalvo/nothing-phone-apps) | amitozalvo | Notification and OTP assistant for Nothing Phone (3) |
 | [Iris](https://github.com/hrideshmg/iris) | hrideshmg | Nothing Phone (3a) voice assistant companion app for Hermes AI agent |
+| [Kaeru's Kitchen](https://play.google.com/store/apps/details?id=com.a3chron.nrecipe) | a3chron | Offline recipebook |
 | [Koshi Camera](https://github.com/ghostyapps/Koshi-Camera) | ghostyapps | Zero-processing manual camera with RAW DNG capture, direct lens switching, manual focus controls, and Glyph Matrix countdown support |
-| [Minimal Browser](https://github.com/aaswani-v/Minimal-Browser) | aaswani-v | Browser with AI summarization |
-| [N Recipe](https://play.google.com/store/apps/details?id=com.a3chron.nrecipe) | a3chron | Offline recipebook |
+| [LED Banner](https://play.google.com/store/apps/details?id=com.ApexCreator.thebannerapp) | Apex Creators | LED banner creator |
+| [Nothing Browser](https://github.com/aaswani-v/Minimal-Browser) | aaswani-v | Browser with AI summarization |
 | [Nothing Cinema](https://github.com/Zwe-Paing-Htet/nothing_cinema) | Zwe-Paing-Htet | Movie catalog and streaming companion app designed with Nothing OS aesthetics |
 | [Nothing Community App](https://github.com/Shaurya2295/Nothing-Community-App/) | Shaurya2295 | Mobile app for nothing.community |
 | [Nothing Compass](https://github.com/ISO53/Nothing-Compass) | ISO53 | Compass and Inclinometer in Nothing aesthetics |
 | [Nothing Gallery](https://github.com/jerichoi224/Nothing-Gallery) | jerichoi224 | Gallery app |
-| [Nothing K](https://github.com/cuadratico/NothingK) | cuadratico | Password vault |
-| [Nothing LED Banner](https://play.google.com/store/apps/details?id=com.ApexCreator.thebannerapp) | Apex Creators | LED banner creator |
 | [Nothing News](https://play.google.com/store/apps/details?id=com.nothing.news) | Mirko_ddd | News aggregator and updates reader for the Nothing community |
 | [Nothing News](https://github.com/DemonCodes-tech/Newsthing) | DemonCodes-tech | Personal news reader with topic collections, offline article saving, and headline summaries in a Nothing OS interface |
-| [Nothing OS Smart Edge](https://github.com/f4646/Smart-Edge/releases) | f4646 | Floating windows for Sidebar and Nothing OS |
 | [Nothing Weather](https://play.google.com/store/apps/details?id=com.ApexCreator.nothing_weather) | Apex Creators | Minimalist weather application designed with Nothing OS aesthetics |
-| [Procam](https://github.com/pleum333333/procam-nothing-2a-plus) | pleum333333 | Manual camera app for Nothing Phone (2a) Plus with RAW capture, 32-second exposures, focus peaking, and live histogram |
+| [Nothing Weather Clone](https://github.com/Avadhkumar-geek/nothing_weather_clone) | Avadhkumar-geek | Flutter-based weather application replicating the Nothing OS weather design |
+| [NowiVault](https://github.com/cuadratico/NothingK) | cuadratico | Password vault |
+| [ProCam](https://github.com/pleum333333/procam-nothing-2a-plus) | pleum333333 | Manual camera app for Nothing Phone (2a) Plus with RAW capture, 32-second exposures, focus peaking, and live histogram |
 | [PULSE](https://github.com/Threalcocoboy/PULSE) | Threalcocoboy | Customizable, local-first Android health dashboard with modular dot-matrix widgets, Health Connect sync, and personal goals |
 | [Void](https://play.google.com/store/apps/details?id=com.thevoid.focus) | vmcreate | Minimal app blocker based on Nothing OS design language |
 | [WhispCal](https://play.google.com/store/apps/details?id=com.thomasmorice.whispcal) | Thomas Morice | Calorie tracking app for Android and [iOS](https://apps.apple.com/in/app/whispcal/id6757860582) |
