@@ -37,54 +37,65 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
   const displayCodename = match ? match[2] : device.codename;
 
   return (
-    <div className={styles.card}>
-      <Link to={resolvedLink} className={styles.cardLink}>
-        <div className={styles.modelContainer}>
-          {selectedColor ? (
-            <img
-              key={resolvedImageUrl}
-              src={resolvedImageUrl}
-              alt={`${device.name} - ${selectedColor.name}`}
-              className={styles.deviceImage}
-              width={800}
-              height={800}
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <div className={styles.fallbackContainer}>
-              <svg
-                className={styles.fallbackIcon}
-                viewBox="0 0 120 200"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <rect x="10" y="10" width="100" height="180" rx="16" stroke="currentColor" strokeWidth="1.5" />
-                <rect x="7" y="50" width="3" height="20" rx="1" fill="currentColor" />
-                <rect x="7" y="75" width="3" height="20" rx="1" fill="currentColor" />
-                <rect x="110" y="65" width="3" height="30" rx="1" fill="currentColor" />
-                <circle cx="45" cy="80" r="2" fill="currentColor" />
-                <circle cx="45" cy="95" r="2" fill="currentColor" />
-                <circle cx="45" cy="110" r="2" fill="currentColor" />
-                <circle cx="45" cy="125" r="2" fill="currentColor" />
-                <circle cx="55" cy="95" r="2" fill="currentColor" />
-                <circle cx="65" cy="110" r="2" fill="currentColor" />
-                <circle cx="75" cy="80" r="2" fill="currentColor" />
-                <circle cx="75" cy="95" r="2" fill="currentColor" />
-                <circle cx="75" cy="110" r="2" fill="currentColor" />
-                <circle cx="75" cy="125" r="2" fill="currentColor" />
-                <text x="60" y="160" textAnchor="middle" fill="currentColor" fontSize="8" fontFamily="var(--ifm-font-family-monospace)" letterSpacing="1">ARCHIVE</text>
-              </svg>
-              <span className={styles.fallbackText}>{device.codename.toUpperCase()}</span>
-            </div>
-          )}
-        </div>
-      </Link>
+    <article className={styles.card}>
+      <div className={styles.modelContainer}>
+        {selectedColor ? (
+          <img
+            key={resolvedImageUrl}
+            src={resolvedImageUrl}
+            alt={`${device.name} - ${selectedColor.name}`}
+            className={styles.deviceImage}
+            width={800}
+            height={800}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className={styles.fallbackContainer}>
+            <svg
+              className={styles.fallbackIcon}
+              viewBox="0 0 120 200"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect x="10" y="10" width="100" height="180" rx="16" stroke="currentColor" strokeWidth="1.5" />
+              <rect x="7" y="50" width="3" height="20" rx="1" fill="currentColor" />
+              <rect x="7" y="75" width="3" height="20" rx="1" fill="currentColor" />
+              <rect x="110" y="65" width="3" height="30" rx="1" fill="currentColor" />
+              <circle cx="45" cy="80" r="2" fill="currentColor" />
+              <circle cx="45" cy="95" r="2" fill="currentColor" />
+              <circle cx="45" cy="110" r="2" fill="currentColor" />
+              <circle cx="45" cy="125" r="2" fill="currentColor" />
+              <circle cx="55" cy="95" r="2" fill="currentColor" />
+              <circle cx="65" cy="110" r="2" fill="currentColor" />
+              <circle cx="75" cy="80" r="2" fill="currentColor" />
+              <circle cx="75" cy="95" r="2" fill="currentColor" />
+              <circle cx="75" cy="110" r="2" fill="currentColor" />
+              <circle cx="75" cy="125" r="2" fill="currentColor" />
+              <text x="60" y="160" textAnchor="middle" fill="currentColor" fontSize="8" fontFamily="var(--ifm-font-family-monospace)" letterSpacing="1">ARCHIVE</text>
+            </svg>
+            <span className={styles.fallbackText}>{device.codename.toUpperCase()}</span>
+          </div>
+        )}
+      </div>
       <div className={styles.infoContainer}>
-        <div className={styles.deviceBrand}>{displayCodename.toUpperCase()}</div>
-        <Link to={resolvedLink} className={styles.infoTextLink}>
-          <h3 className={styles.deviceName}>{displayName}</h3>
-        </Link>
+        <div className={styles.infoHeader}>
+          <div className={styles.titleStack}>
+            <span className={styles.deviceBrand}>{displayCodename.toUpperCase()}</span>
+            <h4 className={styles.deviceName}>
+              <Link to={resolvedLink} className={styles.cardOverlayLink}>
+                {displayName}
+              </Link>
+            </h4>
+          </div>
+          <span className={styles.cardArrow} aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </span>
+        </div>
         {device.variants.length > 1 && (
           <div className={styles.colorSelector} role="group" aria-label={`Color variants for ${device.name}`}>
             {device.variants.map((v) => (
@@ -93,8 +104,7 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
                 type="button"
                 className={clsx(styles.colorPill, selectedColor?.name === v.name && styles.colorPillActive)}
                 onClick={() => setSelectedColor(v)}
-                title={v.name}
-                aria-label={`Select ${v.name} color`}
+                title={`Preview ${displayName} in ${v.name}`}
                 aria-pressed={selectedColor?.name === v.name}
               >
                 {v.name}
@@ -103,7 +113,7 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
           </div>
         )}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -122,7 +132,7 @@ export default function DeviceGrid(): React.JSX.Element {
     <div>
       {sections.map(section => section.items.length > 0 && (
         <React.Fragment key={section.title}>
-          <h2 className={styles.sectionHeader}>{section.title}</h2>
+          <h3 className={styles.sectionHeader}>{section.title}</h3>
           <div className={styles.grid}>
             {section.items.map(device => (
               <ModelCard

@@ -1,13 +1,13 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-  margin: 2rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  margin: 1.25rem 0 2rem;
 }
 
 @media (max-width: 1150px) {
   .grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
   }
 }
@@ -20,57 +20,67 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  background-color: var(--ifm-card-background-color);
-  border: 1px solid var(--nothing-border-strong);
-  border-radius: var(--radius-block-internal, 16px);
-  overflow: hidden;
-  text-decoration: none !important;
-  color: inherit !important;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-  position: relative;
-  min-height: 290px;
   height: 100%;
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-xl, 16px);
+  overflow: hidden;
+  color: inherit;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  box-sizing: border-box;
+}
+
+[data-theme='dark'] .card {
+  background-color: #141414;
+  border-color: hsl(var(--border));
 }
 
 .card:hover {
-  border-color: var(--ifm-color-primary);
+  border-color: var(--ifm-color-emphasis-400);
+  background-color: #FFFFFF;
 }
 
 [data-theme='dark'] .card:hover {
-  background-color: #1B1B1E;
+  border-color: rgba(255, 255, 255, 0.25);
+  background-color: #181818;
+}
+
+.card:has(.cardOverlayLink:focus-visible) {
+  outline: 2px solid var(--nothing-red);
+  outline-offset: 2px;
 }
 
 .modelContainer {
-  height: 170px;
+  height: 176px;
   width: 100%;
   position: relative;
   background-color: rgba(0, 0, 0, 0.015);
-  border-bottom: 1px solid var(--nothing-border);
+  border-bottom: 1px solid hsl(var(--border));
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Subtle dot-grid texture matching stargazers panel */
 .modelContainer::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.025) 1px, transparent 0);
-  background-size: 12px 12px;
+  background-image: radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.035) 1px, transparent 0);
+  background-size: 16px 16px;
   pointer-events: none;
   z-index: 1;
 }
 
 [data-theme='dark'] .modelContainer::before {
-  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.015) 1px, transparent 0);
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.03) 1px, transparent 0);
 }
 
 [data-theme='dark'] .modelContainer {
-  background-color: rgba(255, 255, 255, 0.01);
+  background-color: rgba(255, 255, 255, 0.015);
 }
 
 .fallbackContainer {
@@ -80,14 +90,14 @@
   justify-content: center;
   height: 100%;
   width: 100%;
-  opacity: 0.35;
+  opacity: 0.4;
   transition: opacity 0.2s ease;
   position: relative;
   z-index: 2;
 }
 
 .card:hover .fallbackContainer {
-  opacity: 0.7;
+  opacity: 0.72;
 }
 
 .fallbackIcon {
@@ -105,161 +115,226 @@
 }
 
 .infoContainer {
-  padding: 0.5rem 0.75rem 0.6rem;
-  display: flex !important;
+  padding: 0.95rem 1.15rem 1.1rem;
+  display: flex;
   flex-direction: column;
+  gap: 0.65rem;
   flex: 1;
-  background-color: rgba(128, 128, 128, 0.02);
 }
 
-[data-theme='dark'] .infoContainer {
-  background-color: rgba(0, 0, 0, 0.2);
+.infoHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.titleStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.deviceBrand {
+  font-family: var(--f-lettera);
+  font-size: 0.68rem;
+  font-weight: 400;
+  color: var(--ifm-color-emphasis-600);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+[data-theme='dark'] .deviceBrand {
+  color: rgba(255, 255, 255, 0.52);
 }
 
 .deviceName {
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-family: var(--ifm-font-family-base);
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.015em;
   margin: 0 !important;
   padding: 0 !important;
-  color: var(--ifm-color-emphasis-900);
-  transition: color 0.2s ease;
+  color: var(--ifm-heading-color);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.card:hover .deviceName {
-  color: var(--ifm-color-primary);
+.cardOverlayLink {
+  color: inherit !important;
+  text-decoration: none !important;
 }
 
-.deviceBrand {
-  font-family: var(--f-lettera);
-  font-size: 0.62rem;
-  font-weight: 400;
-  color: var(--ifm-color-emphasis-700);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  line-height: 1.25;
-  margin: 0 !important;
+.cardOverlayLink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.cardOverlayLink:focus-visible {
+  outline: none;
+}
+
+.cardArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--ifm-color-emphasis-600);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+[data-theme='dark'] .cardArrow {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.card:hover .cardArrow {
+  transform: translate3d(3px, 0, 0);
+  color: var(--nothing-red);
+}
+
+[data-theme='dark'] .card:hover .cardArrow {
+  color: #FF4D52;
 }
 
 .sectionHeader {
   font-family: var(--ifm-font-family-base);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin: 2rem 0 1rem 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 2rem 0 1rem !important;
   padding-bottom: 0.5rem;
-  border-bottom: 1px dashed var(--nothing-border-strong);
+  border-bottom: 1px solid hsl(var(--border));
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.45rem;
+  color: var(--ifm-heading-color);
 }
 
 .sectionHeader::before {
   content: '›';
   font-family: var(--ifm-font-family-monospace);
-  color: var(--ifm-color-primary);
+  color: var(--nothing-red);
 }
 
-/* Color selector container.
- * Layout rationale: Uses flexbox wrapping with a 6px row-gap and 5px column-gap.
- * 6px vertical row-gap prevents stacked color pills from touching when wrapping on smaller scale breakpoints,
- * while 5px horizontal column-gap preserves dense pill layout within device cards.
- */
+[data-theme='dark'] .sectionHeader::before {
+  color: #FF4D52;
+}
+
 .colorSelector {
+  position: relative;
+  z-index: 2;
   display: flex;
-  gap: 6px 5px;
+  gap: 0.35rem;
   align-items: center;
   flex-wrap: wrap;
-  padding: 2px 0;
-  margin: 4px 0 0 0 !important;
-  overflow: visible !important;
+  margin-top: auto;
 }
 
 .colorPill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--ifm-font-family-base);
-  font-size: 0.625rem;
-  font-weight: 600;
-  padding: 0.2rem 0.5rem;
-  border-radius: 999px;
-  border: 1.5px solid var(--nothing-border-strong);
-  background-color: transparent;
-  color: var(--ifm-color-emphasis-700);
+  min-height: 24px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.7rem;
+  font-weight: 500;
+  line-height: 1.2;
+  background-color: var(--ifm-color-emphasis-100);
+  border: 1px solid var(--ifm-color-emphasis-200);
+  color: var(--ifm-color-emphasis-800);
   cursor: pointer;
-  line-height: 1;
   white-space: nowrap;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 [data-theme='dark'] .colorPill {
-  border-color: rgba(255, 255, 255, 0.15);
-  color: var(--ifm-color-emphasis-600);
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: hsl(var(--border));
+  color: #b5b5b5;
 }
 
 .colorPill:hover {
-  border-color: var(--ifm-color-primary);
-  color: var(--ifm-color-primary) !important;
-  background-color: rgba(215, 25, 32, 0.04);
+  background-color: var(--ifm-color-emphasis-200);
+  border-color: var(--ifm-color-emphasis-400);
+  color: var(--ifm-heading-color);
 }
 
 [data-theme='dark'] .colorPill:hover {
-  background-color: rgba(215, 25, 32, 0.08);
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
 .colorPillActive {
-  background-color: var(--ifm-color-primary) !important;
-  border-color: var(--ifm-color-primary) !important;
-  color: #ffffff !important;
+  background-color: rgba(0, 0, 0, 0.09);
+  border-color: rgba(0, 0, 0, 0.32);
+  color: #0A0A0A;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .colorPillActive {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
 }
 
 .colorPillActive:hover {
-  background-color: var(--ifm-color-primary-dark) !important;
-  border-color: var(--ifm-color-primary-dark) !important;
-  color: #ffffff !important;
+  background-color: rgba(0, 0, 0, 0.13);
+  border-color: rgba(0, 0, 0, 0.42);
+  color: #040404;
 }
 
-.cardLink {
-  text-decoration: none !important;
-  color: inherit !important;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 170px;
+[data-theme='dark'] .colorPillActive:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
 }
 
-.infoTextLink {
-  text-decoration: none !important;
-  color: inherit !important;
-  display: flex;
-  flex-direction: column;
-  flex: none !important;
-  flex-grow: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
+.colorPill:focus-visible {
+  outline: 2px solid var(--nothing-red);
+  outline-offset: 2px;
 }
 
 .deviceImage {
-  height: 85%;
-  max-width: 85%;
+  height: 84%;
+  max-width: 84%;
   object-fit: contain;
   display: block;
   margin: 0 auto;
   position: relative;
   z-index: 2;
   will-change: transform;
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.08));
 }
 
 .card:hover .deviceImage {
-  transform: translate3d(0, -3px, 0) scale(1.04);
+  transform: translate3d(0, -3px, 0) scale(1.03);
 }
 
 [data-theme='dark'] .deviceImage {
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .cardArrow,
+  .deviceImage,
+  .colorPill {
+    transition: none;
+  }
+
+  .card:hover .cardArrow,
+  .card:hover .deviceImage {
+    transform: none;
+  }
 }
