@@ -106,7 +106,7 @@
 .developerRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   column-gap: 0.35rem;
   row-gap: 0.15rem;
   font-family: var(--ifm-font-family-monospace);
@@ -116,16 +116,23 @@
   min-width: 0;
 }
 
+[data-theme='dark'] .developerRow {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.developerPrefix {
+  flex-shrink: 0;
+}
+
 .developerUnit {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25rem;
   max-width: 100%;
   min-width: 0;
 }
 
-.developerRow button,
-.developerRow span {
+.developerStatic {
   white-space: nowrap;
   max-width: 100%;
   overflow: hidden;
@@ -133,25 +140,89 @@
 }
 
 .developerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  min-height: 24px;
+  margin: -3px 0;
+  padding: 3px 0;
+  max-width: 100%;
+  min-width: 0;
   background: transparent;
   border: none;
-  padding: 0;
   font-family: inherit;
   font-size: inherit;
-  color: var(--ifm-color-emphasis-800);
+  line-height: inherit;
+  color: var(--ifm-heading-color);
   cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 [data-theme='dark'] .developerBtn {
-  color: #bbb;
+  color: #e5e5e5;
 }
 
-.developerBtn:hover {
+.developerName {
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(0, 0, 0, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+[data-theme='dark'] .developerName {
+  text-decoration-color: rgba(255, 255, 255, 0.38);
+}
+
+.developerCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  line-height: 1;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--ifm-color-emphasis-700);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+[data-theme='dark'] .developerCount {
+  background: rgba(255, 255, 255, 0.1);
+  color: #d4d4d4;
+}
+
+.developerBtn:hover .developerName,
+.developerBtnActive .developerName {
   color: var(--nothing-red);
+  text-decoration-style: solid;
   text-decoration-color: var(--nothing-red);
+}
+
+[data-theme='dark'] .developerBtn:hover .developerName,
+[data-theme='dark'] .developerBtnActive .developerName {
+  color: #FF4D52;
+  text-decoration-color: #FF4D52;
+}
+
+.developerBtn:hover .developerCount,
+.developerBtnActive .developerCount {
+  background: rgba(215, 25, 32, 0.12);
+  color: var(--nothing-red);
+}
+
+[data-theme='dark'] .developerBtn:hover .developerCount,
+[data-theme='dark'] .developerBtnActive .developerCount {
+  background: rgba(255, 77, 82, 0.18);
+  color: #FF4D52;
 }
 
 .devSeparator {
@@ -306,9 +377,13 @@
 }
 
 .tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.7rem;
-  padding: 0.15rem 0.45rem;
+  line-height: 1.2;
+  padding: 0.2rem 0.5rem;
   border-radius: 4px;
   background: var(--ifm-color-emphasis-100);
   color: var(--ifm-color-emphasis-800);
@@ -318,7 +393,51 @@
 [data-theme='dark'] .tag {
   background: rgba(255, 255, 255, 0.04);
   border-color: hsl(var(--border));
-  color: #aaa;
+  color: #b5b5b5;
+}
+
+.tagBtn {
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.tagBtn:hover {
+  background: var(--ifm-color-emphasis-200);
+  border-color: var(--ifm-color-emphasis-400);
+  color: var(--ifm-heading-color);
+}
+
+[data-theme='dark'] .tagBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.tagActive {
+  background: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.18);
+  color: #171717;
+  font-weight: 500;
+}
+
+[data-theme='dark'] .tagActive {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e5e5e5;
+  font-weight: 500;
+}
+
+.tagActive:hover {
+  background: rgba(0, 0, 0, 0.1);
+  border-color: rgba(0, 0, 0, 0.3);
+  color: #040404;
+}
+
+[data-theme='dark'] .tagActive:hover {
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
 }
 
 .actions {

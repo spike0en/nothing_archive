@@ -18,13 +18,22 @@ import {
   FaCode,
 } from 'react-icons/fa6';
 import clsx from 'clsx';
-import { parseDevelopers, type ShowcaseItem } from '../data/showcase-data';
+import {
+  getDeveloperCreationCount,
+  parseDevelopers,
+  type ShowcaseItem,
+} from '../data/showcase-data';
 import styles from './ShowcaseCard.module.css';
 
 interface ShowcaseCardProps {
   item: ShowcaseItem;
   className?: string;
+  selectedCategory?: string;
+  selectedSubCategory?: string;
+  selectedDeveloper?: string | null;
   onSelectDeveloper?: (devName: string) => void;
+  onSelectCategory?: (categoryKey: string) => void;
+  onSelectSubCategory?: (categoryKey: string, subCategoryKey: string) => void;
 }
 
 interface PlatformDisplayInfo {
@@ -57,13 +66,20 @@ function getPlatformInfo(item: ShowcaseItem): PlatformDisplayInfo {
 export default function ShowcaseCard({
   item,
   className,
+  selectedCategory,
+  selectedSubCategory,
+  selectedDeveloper,
   onSelectDeveloper,
+  onSelectCategory,
+  onSelectSubCategory,
 }: ShowcaseCardProps): React.JSX.Element {
   const [imgError, setImgError] = useState(false);
   const platformInfo = getPlatformInfo(item);
 
   const developers = parseDevelopers(item.developer);
-  const hasMultipleCreations = (item.developerProjectsCount || 1) > 1;
+  const isCategoryActive = selectedCategory === item.categoryKey;
+  const isSubCategoryActive =
+    isCategoryActive && Boolean(item.subCategoryKey) && selectedSubCategory === item.subCategoryKey;
 
   return (
     <article className={clsx(styles.card, item.featured && styles.featuredCard, className)}>
@@ -88,35 +104,50 @@ export default function ShowcaseCard({
           )}
 
           <div className={styles.titleGroup}>
-            <h3 className={styles.title}>{item.title}</h3>
+            <h2 className={styles.title}>{item.title}</h2>
             <div className={styles.developerRow}>
-              <span>by</span>
+              <span className={styles.developerPrefix}>by</span>
               {developers.length > 0 ? (
                 developers.map((dev, idx) => {
-                  const isClickable = hasMultipleCreations && Boolean(onSelectDeveloper);
+                  const devCount = getDeveloperCreationCount(dev);
+                  const isClickable = devCount > 1 && Boolean(onSelectDeveloper);
+                  const isDevActive = Boolean(
+                    selectedDeveloper &&
+                      selectedDeveloper.toLowerCase().trim() === dev.toLowerCase().trim()
+                  );
                   return (
                     <span key={dev} className={styles.developerUnit}>
                       {idx > 0 && <span className={styles.devSeparator}>&amp;</span>}
                       {isClickable ? (
                         <button
                           type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            onSelectDeveloper?.(dev);
-                          }}
-                          className={styles.developerBtn}
-                          title={`Filter all creations by ${dev}`}
+                          onClick={() => onSelectDeveloper?.(dev)}
+                          className={clsx(
+                            styles.developerBtn,
+                            isDevActive && styles.developerBtnActive
+                          )}
+                          aria-pressed={isDevActive}
+                          title={
+                            isDevActive
+                              ? `Clear ${dev} filter`
+                              : `Filter all ${devCount} creations by ${dev}`
+                          }
                         >
-                          {dev}
+                          <span className={styles.developerName}>{dev}</span>
+                          {!isDevActive && (
+                            <span className={styles.developerCount} aria-hidden="true">
+                              {devCount}
+                            </span>
+                          )}
                         </button>
                       ) : (
-                        <span>{dev}</span>
+                        <span className={styles.developerStatic}>{dev}</span>
                       )}
                     </span>
                   );
                 })
               ) : (
-                <span>{item.developer}</span>
+                <span className={styles.developerStatic}>{item.developer}</span>
               )}
             </div>
           </div>
@@ -149,14 +180,55 @@ export default function ShowcaseCard({
 
       <div className={styles.tagContainer}>
         {item.category && (
-          <span className={styles.tag}>
-            {item.category}
-          </span>
+          onSelectCategory ? (
+            <button
+              type="button"
+              onClick={() => onSelectCategory(item.categoryKey)}
+              className={clsx(
+                styles.tag,
+                styles.tagBtn,
+                isCategoryActive && styles.tagActive
+              )}
+              aria-pressed={isCategoryActive}
+              title={
+                isCategoryActive && (!selectedSubCategory || selectedSubCategory === 'all')
+                  ? `Remove ${item.category} filter`
+                  : `Filter by ${item.category}`
+              }
+            >
+              {item.category}
+            </button>
+          ) : (
+            <span className={styles.tag}>
+              {item.category}
+            </span>
+          )
         )}
         {item.hasDistinctSubCategory && item.subCategory !== item.category && (
-          <span className={clsx(styles.tag, styles.subTag)}>
-            {item.subCategory}
-          </span>
+          onSelectSubCategory ? (
+            <button
+              type="button"
+              onClick={() => onSelectSubCategory(item.categoryKey, item.subCategoryKey)}
+              className={clsx(
+                styles.tag,
+                styles.subTag,
+                styles.tagBtn,
+                isSubCategoryActive && styles.tagActive
+              )}
+              aria-pressed={isSubCategoryActive}
+              title={
+                isSubCategoryActive
+                  ? `Remove ${item.subCategory} filter`
+                  : `Filter by ${item.subCategory}`
+              }
+            >
+              {item.subCategory}
+            </button>
+          ) : (
+            <span className={clsx(styles.tag, styles.subTag)}>
+              {item.subCategory}
+            </span>
+          )
         )}
       </div>
 

@@ -94,12 +94,75 @@ export const ALL_SHOWCASE_ITEMS: ShowcaseItem[] = rawItems;
 /** Precomputed count of items marked with featured: true in the static payload. */
 export const FEATURED_COUNT = ALL_SHOWCASE_ITEMS.filter((i) => i.featured).length;
 
-/** Precomputed lowercase search corpus keyed by item ID to avoid per-keystroke string allocations. */
-export const SHOWCASE_SEARCH_INDEX: Map<string, string> = new Map(
-  ALL_SHOWCASE_ITEMS.map((item) => [
-    item.id,
-    `${item.title} ${item.developer} ${item.description} ${item.category || ''} ${item.subCategory || ''}`.toLowerCase(),
-  ])
+export interface ShowcaseSearchEntry {
+  fullText: string;
+  words: string[];
+  title: string;
+  developer: string;
+  categoryText: string;
+}
+
+/** Normalizes text for accent-insensitive, punctuation-tolerant showcase search. */
+export function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\u00d7/g, 'x')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u2013\u2014]/g, '-')
+    .toLowerCase();
+}
+
+function extractRepoSlug(url?: string): string {
+  if (!url) return '';
+  const match = url.match(/(?:github\.com|gitlab\.com|codeberg\.org)\/[^/]+\/([^/?#]+)/i);
+  const slug = match?.[1];
+  if (!slug) return '';
+  return `${slug} ${slug.replace(/[-_]+/g, ' ')}`;
+}
+
+/** Precomputed search records keyed by item ID to avoid per-keystroke allocations. */
+export const SHOWCASE_SEARCH_INDEX: Map<string, ShowcaseSearchEntry> = new Map(
+  ALL_SHOWCASE_ITEMS.map((item) => {
+    const title = normalizeSearchText(item.title);
+    const developer = normalizeSearchText(item.developer);
+    const categoryText = normalizeSearchText(
+      [
+        item.category || '',
+        item.subCategory || '',
+        ...(item.categoryKeys || []).map((k) => k.replace(/-/g, ' ')),
+        ...(item.subCategoryKeys || []).map((k) => k.replace(/--?/g, ' ')),
+      ].join(' ')
+    );
+    const metadataParts = [
+      ...(item.platformOS || []),
+      item.source === 'apps' ? 'app apps' : 'project projects',
+      item.links.playStore ? 'play store playstore google play' : '',
+      item.links.appStore ? 'app store appstore' : '',
+      item.links.github ? 'github' : '',
+      isOpenSourceItem(item) ? 'open source opensource foss' : '',
+      item.isPaid ? 'paid premium' : 'free',
+      item.featured ? "editor's choice editors choice featured" : '',
+      extractRepoSlug(item.links.github),
+      extractRepoSlug(item.links.website),
+    ].filter(Boolean);
+
+    const fullText = normalizeSearchText(
+      [item.title, item.developer, item.description, categoryText, ...metadataParts].join(' ')
+    );
+    const words = fullText.split(/[^a-z0-9]+/).filter(Boolean);
+
+    return [
+      item.id,
+      {
+        fullText,
+        words,
+        title,
+        developer,
+        categoryText,
+      },
+    ];
+  })
 );
 
 // SAFETY: categories mapping is generated and validated at prebuild by scripts/parse-showcase.js.
@@ -129,4 +192,21 @@ export function parseDevelopers(devString?: string): string[] {
     .split(/\s*&\s*|\s*,\s*|\s+and\s+|\s*\/\s*/i)
     .map((d) => d.trim())
     .filter(Boolean);
+}
+
+/** Precomputed creation counts keyed by lowercase developer name across all showcase items. */
+export const DEVELOPER_CREATION_COUNTS: Map<string, number> = (() => {
+  const counts = new Map<string, number>();
+  for (const item of ALL_SHOWCASE_ITEMS) {
+    for (const dev of parseDevelopers(item.developer)) {
+      const key = dev.toLowerCase().trim();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+  }
+  return counts;
+})();
+
+/** Returns the number of showcase creations attributed to an individual developer. */
+export function getDeveloperCreationCount(devName: string): number {
+  return DEVELOPER_CREATION_COUNTS.get(devName.toLowerCase().trim()) ?? 1;
 }

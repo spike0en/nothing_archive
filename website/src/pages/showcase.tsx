@@ -30,12 +30,14 @@ import {
   shuffleItems,
   parseDevelopers,
   isOpenSourceItem,
+  normalizeSearchText,
   type SourceFilter,
   type PlatformFilter,
   type DistributionFilter,
   type PricingFilter,
   type SortMode,
   type ShowcaseItem,
+  type ShowcaseSearchEntry,
   type SubCategoryOption,
 } from '../data/showcase-data';
 import { useClickOutside } from '../utils/useClickOutside';
@@ -154,8 +156,7 @@ function buildUrlSearch(state: ShowcaseUrlState): string {
  * Checks whether an alphanumeric token matches concatenated adjacent words starting at word boundaries.
  * Prevents false substring matches across internal word boundaries (such as 'glyph eyes' matching 'hey').
  */
-function matchesCompoundWord(text: string, token: string): boolean {
-  const words = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+function matchesCompoundWord(words: string[], token: string): boolean {
   for (let i = 0; i < words.length; i++) {
     let combined = '';
     for (let j = i; j < words.length; j++) {
@@ -165,6 +166,60 @@ function matchesCompoundWord(text: string, token: string): boolean {
     }
   }
   return false;
+}
+
+/** Matches a precomputed search entry against normalized query tokens with word-boundary handling for 1-char tokens. */
+function matchesSearchEntry(
+  entry: ShowcaseSearchEntry,
+  normalizedQuery: string,
+  searchTokens: string[]
+): boolean {
+  const matchesAllTokens = searchTokens.every((token) => {
+    const cleanToken = token.replace(/[^a-z0-9]/g, '');
+    if (cleanToken.length === 1) {
+      return entry.words.some((w) => w.startsWith(cleanToken));
+    }
+    if (cleanToken.length === 0) {
+      return entry.fullText.includes(token);
+    }
+    return (
+      entry.fullText.includes(token) ||
+      entry.fullText.includes(cleanToken) ||
+      matchesCompoundWord(entry.words, cleanToken)
+    );
+  });
+
+  if (matchesAllTokens) return true;
+
+  const cleanQuery = normalizedQuery.replace(/[^a-z0-9]/g, '');
+  return (
+    cleanQuery.length >= 2 &&
+    (entry.fullText.includes(cleanQuery) || matchesCompoundWord(entry.words, cleanQuery))
+  );
+}
+
+/** Scores search relevance so exact and title matches surface ahead of description or metadata matches. */
+function getSearchRelevanceScore(
+  entry: ShowcaseSearchEntry,
+  normalizedQuery: string,
+  searchTokens: string[]
+): number {
+  if (entry.title === normalizedQuery) return 100;
+  if (entry.title.startsWith(normalizedQuery)) return 80;
+  if (entry.title.includes(normalizedQuery)) return 65;
+
+  const titleWords = entry.title.split(/[^a-z0-9]+/).filter(Boolean);
+  const allInTitle = searchTokens.every((token) => {
+    const clean = token.replace(/[^a-z0-9]/g, '');
+    if (clean.length === 1) return titleWords.some((w) => w.startsWith(clean));
+    if (clean.length === 0) return entry.title.includes(token);
+    return entry.title.includes(token) || entry.title.includes(clean) || matchesCompoundWord(titleWords, clean);
+  });
+  if (allInTitle) return 50;
+
+  if (entry.developer === normalizedQuery || entry.developer.includes(normalizedQuery)) return 40;
+  if (entry.categoryText.includes(normalizedQuery)) return 25;
+  return 10;
 }
 
 function CustomSortDropdown({
@@ -564,20 +619,31 @@ export default function ShowcasePage(): React.JSX.Element {
     return filters;
   }, [source]);
 
-  const handleSelectDeveloper = (devName: string) => {
-    applyState(() => ({
-      onlyFeatured: false,
-      source: 'all',
-      pricing: 'all',
-      category: 'all',
-      subCategory: 'all',
-      platform: 'all',
-      distribution: 'all',
-      developer: devName,
-      search: '',
-      sort: 'az',
-    }));
-  };
+  const handleSelectDeveloper = useCallback((devName: string) => {
+    applyState((prev) => {
+      const isAlreadySelected =
+        prev.developer !== null &&
+        prev.developer.toLowerCase().trim() === devName.toLowerCase().trim();
+      if (isAlreadySelected) {
+        return {
+          ...prev,
+          developer: null,
+        };
+      }
+      return {
+        onlyFeatured: false,
+        source: 'all',
+        pricing: 'all',
+        category: 'all',
+        subCategory: 'all',
+        platform: 'all',
+        distribution: 'all',
+        developer: devName,
+        search: '',
+        sort: 'az',
+      };
+    });
+  }, [applyState]);
 
   const handleClearDeveloper = () => {
     applyState((prev) => ({
@@ -639,6 +705,28 @@ export default function ShowcasePage(): React.JSX.Element {
     }));
   };
 
+  const handleSelectTagCategory = useCallback((categoryId: string) => {
+    applyState((prev) => {
+      const isAlreadySelected = prev.category === categoryId && prev.subCategory === 'all';
+      return {
+        ...prev,
+        category: isAlreadySelected ? 'all' : categoryId,
+        subCategory: 'all',
+      };
+    });
+  }, [applyState]);
+
+  const handleSelectTagSubCategory = useCallback((categoryId: string, subCatId: string) => {
+    applyState((prev) => {
+      const isAlreadySelected = prev.category === categoryId && prev.subCategory === subCatId;
+      return {
+        ...prev,
+        category: categoryId,
+        subCategory: isAlreadySelected ? 'all' : subCatId,
+      };
+    });
+  }, [applyState]);
+
   // Compute live Free vs Paid counts strictly for the Apps catalog
   const pricingCounts = useMemo(() => {
     const apps = ALL_SHOWCASE_ITEMS.filter((item) => item.source === 'apps');
@@ -682,8 +770,11 @@ export default function ShowcasePage(): React.JSX.Element {
     }));
   };
 
-  // Multi-dimensional filtering logic with Editor's Choice naturally boosted to top
+  // Multi-dimensional filtering logic with relevance ranking for search and Editor's Choice boost
   const filteredItems = useMemo(() => {
+    const normalizedQuery = normalizeSearchText(searchQuery.trim());
+    const searchTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+
     const matched = sortedBaseItems.filter((item) => {
       if (onlyFeatured && !item.featured) return false;
       if (source !== 'all' && item.source !== source) return false;
@@ -706,23 +797,10 @@ export default function ShowcasePage(): React.JSX.Element {
         if (!rawMatch && !devMatch) return false;
       }
 
-      if (searchQuery.trim()) {
-        const query = searchQuery.toLowerCase().trim();
-        const searchTokens = query.split(/\s+/).filter(Boolean);
-        const searchableText = SHOWCASE_SEARCH_INDEX.get(item.id) ?? '';
-
-        const matchesAllTokens = searchTokens.every((token) => {
-          if (searchableText.includes(token)) return true;
-          const cleanToken = token.replace(/[^a-z0-9]/g, '');
-          return Boolean(cleanToken) && matchesCompoundWord(searchableText, cleanToken);
-        });
-
-        if (!matchesAllTokens) {
-          // Check full query as a compound term when individual tokens do not match
-          const cleanQuery = query.replace(/[^a-z0-9]/g, '');
-          if (!cleanQuery || !matchesCompoundWord(searchableText, cleanQuery)) {
-            return false;
-          }
+      if (normalizedQuery) {
+        const searchEntry = SHOWCASE_SEARCH_INDEX.get(item.id);
+        if (!searchEntry || !matchesSearchEntry(searchEntry, normalizedQuery, searchTokens)) {
+          return false;
         }
       }
 
@@ -737,9 +815,23 @@ export default function ShowcasePage(): React.JSX.Element {
       selectedPlatform !== 'all' ||
       selectedDistribution !== 'all' ||
       Boolean(selectedDeveloper) ||
-      searchQuery.trim().length > 0;
+      normalizedQuery.length > 0;
 
-    // Boost Editor's Choice items to the top when filters or search are active
+    // Rank by search relevance (with Editor's Choice tie-breaking) unless explicit alphabetical/category sort is active
+    if (normalizedQuery && sortMode !== 'az' && sortMode !== 'za' && sortMode !== 'category') {
+      return [...matched].sort((a, b) => {
+        const entryA = SHOWCASE_SEARCH_INDEX.get(a.id);
+        const entryB = SHOWCASE_SEARCH_INDEX.get(b.id);
+        const scoreA = entryA ? getSearchRelevanceScore(entryA, normalizedQuery, searchTokens) : 0;
+        const scoreB = entryB ? getSearchRelevanceScore(entryB, normalizedQuery, searchTokens) : 0;
+        if (scoreA !== scoreB) return scoreB - scoreA;
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return 0;
+      });
+    }
+
+    // Boost Editor's Choice items to the top when filters are active
     if (isFilterOrSearchActive && sortMode !== 'category') {
       return [...matched].sort((a, b) => {
         if (a.featured && !b.featured) return -1;
@@ -1138,7 +1230,12 @@ export default function ShowcasePage(): React.JSX.Element {
                       <ShowcaseCard
                         key={item.id}
                         item={item}
+                        selectedCategory={selectedCategory}
+                        selectedSubCategory={selectedSubCategory}
+                        selectedDeveloper={selectedDeveloper}
                         onSelectDeveloper={handleSelectDeveloper}
+                        onSelectCategory={handleSelectTagCategory}
+                        onSelectSubCategory={handleSelectTagSubCategory}
                       />
                     ))}
                   </div>
