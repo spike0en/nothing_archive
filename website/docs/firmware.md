@@ -460,6 +460,7 @@ Get-FileHash -Path <filename> -Algorithm SHA256
 ## Partition Scheme & Update Flow
 
 Inspect Android 11+ partition hierarchies, userspace dynamic partitions inside `super.img`, AVB 2.0 verification, and dual-slot A/B update flows.
+Download device templates from [super_empty.img downloads](#super-empty).
 
 :::note[Platform and Chipset Variations]
 Partition layouts change as Qualcomm and MediaTek introduce new SoC platforms.

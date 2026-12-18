@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import clsx from 'clsx';
 import styles from './PartitionExplorer.module.css';
 import { type PartitionKey } from './partitionData';
@@ -21,6 +21,20 @@ export default function PartitionExplorer(): React.JSX.Element {
   const [selectedEmptyDeviceCodename, setSelectedEmptyDeviceCodename] = useState<string>('spacewar');
   const [startingSlot, setStartingSlot] = useState<'A' | 'B'>('A');
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (globalThis.window === undefined) return;
+    const ensureSuperEmptyVisible = () => {
+      // Switch off A/B Update Engine because SuperEmptyRecoveryHub mounts on stack and dynamic tabs.
+      setActiveTab((prev) => (prev === 'ab_flow' ? 'stack' : prev));
+    };
+    const currentHash = window.location.hash.toLowerCase();
+    if (currentHash === '#super-empty' || currentHash === '#super_empty') {
+      ensureSuperEmptyVisible();
+    }
+    window.addEventListener('open-super-empty', ensureSuperEmptyVisible);
+    return () => window.removeEventListener('open-super-empty', ensureSuperEmptyVisible);
+  }, []);
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const currentIndex = EXPLORER_TABS.findIndex((t) => t.id === activeTab);

@@ -51,7 +51,7 @@ The live site at [nothingarchive.tech](https://nothingarchive.tech/) indexes fir
 | [Community Apps &amp; Projects Store](https://nothingarchive.tech/showcase) | Searchable directory of community-made apps and projects for the Nothing and CMF ecosystem | [`apps.md`](website/docs/apps.md), [`projects.md`](website/docs/projects.md) |
 | [Official resources](https://nothingarchive.tech/docs/official) | Official Nothing apps, wallpapers, kernel sources, 3D models, user manuals, and EU product labels | [`official.md`](website/docs/official.md) |
 | [Audio and app trackers](https://nothingarchive.tech/) | Live feeds that track audio and watch firmware binaries plus official app updates | [`accessories_updates.json`](website/src/data/accessories_updates.json), [`app_updates.json`](website/src/data/app_updates.json) |
-| [Photography](https://nothingarchive.tech/docs/photography) | GCam ports, sensor XML configs, and stock camera presets | [`photography.md`](website/docs/photography.md) |
+| [Photography](https://nothingarchive.tech/docs/photography) | GCam ports, sensor XML configs, and stock camera presets | [`photography.md`](website/docs/photography.md), [`gcam/`](gcam/) |
 
 **Firmware authenticity**
 
@@ -67,6 +67,7 @@ The live site at [nothingarchive.tech](https://nothingarchive.tech/) indexes fir
 | [`scripts/`](scripts/) | Automated OTA extraction pipeline (`dump.sh`), device partition manifest (`devices.json`), and local archive helpers |
 | [`tools/ota_extractor/`](tools/ota_extractor/) | Rust OTA payload extractor, pure-Rust dm-verity/FEC generator, and streaming `.tar.zst` archiver |
 | [`.github/workflows/`](.github/workflows/) | GitHub Actions workflows for firmware dumps (`dump.yml`), site deployment (`deploy.yml`), and monthly link checks (`link-checker.yml`) |
+| [`gcam/`](gcam/) | Community GCam `.xml` and `.agc` configuration files organized by device codename |
 | [`assets/`](assets/) | Reference screenshots for OTA sideloading |
 
 ## Local development and extraction
@@ -96,6 +97,7 @@ It explains table formatting, alphabetical sorting, and platform keyword rules.
 | :--- | :--- | :--- |
 | Device catalog and guides | Open | [`devices.md`](website/docs/devices.md), [`guides.md`](website/docs/guides.md), [`official.md`](website/docs/official.md), [`photography.md`](website/docs/photography.md) |
 | Community apps and projects | Open | [`apps.md`](website/docs/apps.md), [`projects.md`](website/docs/projects.md) |
+| GCam configs | Open | [`gcam/`](gcam/) |
 | Website source and scripts | Open | [`website/src/`](website/src/), [`scripts/`](scripts/) |
 | Firmware index and changelogs | Restricted (project maintainers) | [`firmware.md`](website/docs/firmware.md), [`changelogs/`](website/docs/changelogs/) |
 | Featured directory overrides | Restricted (project maintainers) | [`showcase-config.json`](website/src/data/showcase-config.json) |

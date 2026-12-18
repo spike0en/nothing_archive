@@ -9,6 +9,7 @@ We welcome community participation in two primary areas:
 ### 1. Documentation Maintenance & Growth
 This involves the continuous upkeep and expansion of the main English documentation. Contributions include:
 - Adding new entries to `apps.md`, `projects.md`, and `official.md`.
+- Adding GCam configuration files (`.xml` or `.agc`) under `gcam/<codename>/`.
 - Updating information in `devices.md`, `photography.md`, and `guides.md`.
 - Fixing typos, updating broken links, and improving readability.
 
@@ -64,11 +65,50 @@ All entries must use the standard 3-column markdown table structure:
 * Sort every table **alphabetically by display name** (the text inside `[...]`).
 * Use case-insensitive sorting where shorter strings come before longer strings (e.g., `Glyph` comes before `GlyphWorks`, and `Nothing Audio` comes before `Nothing Notes`).
 
+## GCam config guidelines
+
+Submit GCam `.xml` and `.agc` files to `gcam/<codename>/` through GitHub pull requests.
+
+### 1. Device folders
+
+Place each file in `gcam/<codename>/`, using the lowercase codename from the [Device Catalog](https://nothingarchive.tech/docs/devices#phones).
+
+Folder exceptions:
+- `gcam/pacman/` holds Phone (2a) and Phone (2a) Plus.
+- `gcam/asteroids/` holds Phone (3a) and Phone (3a) Pro.
+- `gcam/froggerpro/` is separate from `gcam/frogger/` because Phone (4a) Pro uses different sensors from Phone (4a).
+
+If no folder exists for a device codename yet, create `gcam/<codename>/` in your pull request.
+Then add its link under `Download Configs` in `website/docs/photography.md`.
+
+### 2. File naming format
+
+Name each file with underscore-delimited fields:
+
+```text
+YYMMDD_<ConfigName>[_<ConfigVersion>]_<Port>_<PortVersion>_<Creator>.<xml|agc>
+```
+
+- Start new filenames with `YYMMDD_` (two-digit year, month, and day) so folders sort by date.
+  Example: `261113` stands for 13 November 2026.
+  Some legacy configs do not have a `YYMMDD_` prefix because their original date could not be determined.
+- Use single underscores (`_`) only between top-level fields.
+- Use hyphens (`-`) instead of spaces or underscores inside names, sub-versions, and joint credits (such as `Dark-Night-Cloud`, `9.2.14-v14`, or `PulkitG-x-Jason`).
+- Use ASCII characters only. Remove trailing spaces before the extension, and replace `×` with `x`.
+- Prefix numeric `ConfigVersion` values with lowercase `v`, such as `v1.0` or `v3.4.4`. Omit this field if the config has no version.
+- Use one uppercase `Port` tag: `AGC` (BigKaka), `LMC` (hasli), `MGC` (BSG), or `SGC` (Shamim).
+- Put the original creator name or handle in `Creator`. Use `Unknown` if no creator is listed.
+- Submit `.xml` and `.agc` files. Do not commit `.apk` files. Only use a `.zip` archive when a config requires noise models bundled with the `.xml` file.
+
+Examples:
+- `251207_LM-CCD_v1.5.2_AGC_9.2.14-v14_PulkitG.agc`
+- `260406_NP3aPro-MTK-07_v3_AGC_9.4-v14_Talha.agc`
+
 ## How to Contribute
 
 1. Fork the repository on GitHub.
-2. Make your changes in `website/docs/` (English content).
-3. Test your changes locally to ensure prebuild parsers run cleanly:
+2. Make your changes in `website/docs/` (English content) or `gcam/<codename>/` (GCam configs).
+3. If you edit files in `website/`, run a local build to verify the prebuild parsers:
    ```bash
    cd website
    npm run build

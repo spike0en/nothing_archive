@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useLocation } from '@docusaurus/router';
+import { useHistory, useLocation } from '@docusaurus/router';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import CopyButtonSetup from '../components/CopyButton';
 import { PwaProvider } from '../components/PwaContext';
 import SupportModal from '../components/SupportModal';
@@ -14,12 +15,30 @@ import PwaReloadPopup from './PwaReloadPopup';
 
 const FIRMWARE_HASH_ALIASES = getDeviceHashAliases(devicesData);
 
+/** Scrolls smoothly to a target element below the fixed navbar and sticky breadcrumbs. */
+function scrollToElementWithOffset(element: Element): void {
+  const navbar = document.querySelector('.navbar');
+  const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 60;
+  const breadcrumbs = document.querySelector('.theme-doc-breadcrumbs');
+  const breadcrumbsHeight = breadcrumbs ? breadcrumbs.getBoundingClientRect().height : 0;
+  const targetTop = element.getBoundingClientRect().top + window.scrollY;
+  // Offset by navbar + sticky breadcrumbs height + 20px padding so the heading stays unobstructed.
+  const offsetPosition = Math.max(0, targetTop - navbarHeight - breadcrumbsHeight - 20);
+
+  window.scrollTo({
+    top: offsetPosition,
+    behavior: 'smooth',
+  });
+}
+
 interface RootProps {
   children: React.ReactNode;
 }
 
 export default function Root({ children }: RootProps): React.JSX.Element {
+  const routerHistory = useHistory();
   const location = useLocation();
+  const firmwarePath = useBaseUrl('/docs/firmware');
 
   // Migrate existing users to "System" theme by default on client-side after mount
   useEffect(() => {
@@ -47,10 +66,13 @@ export default function Root({ children }: RootProps): React.JSX.Element {
   // Support modal, PWA reload triggers, and hash-based details accordion expansion
   useEffect(() => {
     if (globalThis.window === undefined) return;
+    let superEmptyTimer: ReturnType<typeof setTimeout> | null = null;
+    let detailsTimer: ReturnType<typeof setTimeout> | null = null;
 
     const checkHash = () => {
       const currentHash = location.hash || window.location.hash;
-      if (currentHash === '#support' || currentHash === '#donate') {
+      const normalizedHash = currentHash.toLowerCase();
+      if (normalizedHash === '#support' || normalizedHash === '#donate') {
         setShowSupport(true);
         // Clear hash to allow re-triggering later without polluting navigation history
         try {
@@ -58,17 +80,34 @@ export default function Root({ children }: RootProps): React.JSX.Element {
         } catch (e) {
           console.warn('Failed to clear hash:', e);
         }
-      } else if (currentHash === '#shortcuts' || currentHash === '#keyboard-shortcuts') {
+      } else if (normalizedHash === '#shortcuts' || normalizedHash === '#keyboard-shortcuts') {
         setShowShortcuts(true);
         try {
           history.replaceState(null, '', window.location.pathname + window.location.search);
         } catch (e) {
           console.warn('Failed to clear hash:', e);
         }
+      } else if (normalizedHash === '#super-empty' || normalizedHash === '#super_empty') {
+        const currentPath = location.pathname.replace(/\/+$/, '') || '/';
+        const targetPath = firmwarePath.replace(/\/+$/, '') || '/';
+        if (currentPath !== targetPath) {
+          routerHistory.replace(`${firmwarePath}#super-empty`);
+          return;
+        }
+        window.dispatchEvent(new CustomEvent('open-super-empty'));
+        const scrollSuperEmpty = () => {
+          const superEmptyEl = document.getElementById('super-empty');
+          if (superEmptyEl) {
+            scrollToElementWithOffset(superEmptyEl);
+          }
+        };
+        scrollSuperEmpty();
+        if (superEmptyTimer) clearTimeout(superEmptyTimer);
+        superEmptyTimer = setTimeout(scrollSuperEmpty, 100);
       } else if (
-        currentHash === '#pwa-reload' ||
-        currentHash === '#pwa-test' ||
-        currentHash === '#stack-test' ||
+        normalizedHash === '#pwa-reload' ||
+        normalizedHash === '#pwa-test' ||
+        normalizedHash === '#stack-test' ||
         window.location.search.includes('pwa-test=true')
       ) {
         setShowPwaTest(true);
@@ -101,25 +140,9 @@ export default function Root({ children }: RootProps): React.JSX.Element {
               details.setAttribute('data-collapsed', 'false');
               details.open = true;
 
-              // Smoothly scroll to the target with navbar offset
-              const scrollToElement = () => {
-                const navbar = document.querySelector('.navbar');
-                const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 60;
-                const breadcrumbs = document.querySelector('.theme-doc-breadcrumbs');
-                const breadcrumbsHeight = breadcrumbs ? breadcrumbs.getBoundingClientRect().height : 0;
-                const rect = details.getBoundingClientRect();
-                const targetTop = rect.top + window.scrollY;
-                // Offset by navbar + sticky breadcrumbs height + 20px padding so the summary header is completely visible with breathing room
-                const offsetPosition = Math.max(0, targetTop - navbarHeight - breadcrumbsHeight - 20);
-
-                window.scrollTo({
-                  top: offsetPosition,
-                  behavior: 'smooth',
-                });
-              };
-
               // Schedule scroll after accordion layout shifts
-              setTimeout(scrollToElement, 100);
+              if (detailsTimer) clearTimeout(detailsTimer);
+              detailsTimer = setTimeout(() => scrollToElementWithOffset(details), 100);
             }
           }
         } catch {
@@ -157,12 +180,14 @@ export default function Root({ children }: RootProps): React.JSX.Element {
     return () => {
       clearTimeout(timer1);
       clearTimeout(timer2);
+      if (superEmptyTimer) clearTimeout(superEmptyTimer);
+      if (detailsTimer) clearTimeout(detailsTimer);
       window.removeEventListener('hashchange', checkHash);
       window.removeEventListener('open-support-modal', handleOpenSupport);
       window.removeEventListener('open-shortcuts-modal', handleOpenShortcuts);
       document.removeEventListener('click', handleDocumentClick);
     };
-  }, [location.pathname, location.hash]);
+  }, [routerHistory, firmwarePath, location.pathname, location.hash]);
 
   // Keyboard shortcut map event listener
   useEffect(() => {

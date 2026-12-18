@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 import clsx from 'clsx';
 import styles from './PartitionExplorer.module.css';
 import { SUPER_EMPTY_DEVICES } from './partitionData';
@@ -120,15 +121,26 @@ export function SuperEmptyRecoveryHub({
   selectedCodename: string;
   onSelectCodename: (codename: string) => void;
 }): React.JSX.Element {
+  useBrokenLinks().collectAnchor('super-empty');
   const selectedDevice =
     SUPER_EMPTY_DEVICES.find((d) => d.codename === selectedCodename) || SUPER_EMPTY_DEVICES[0];
 
   return (
-    <div className={styles.superEmptyRecoveryHub}>
+    <div id="super-empty" className={styles.superEmptyRecoveryHub}>
       <div className={styles.superEmptyHeader}>
         <div className={styles.superEmptyTitleRow}>
           <div className={styles.superEmptyTitleGroup}>
-            <span className={styles.superEmptyTitle}>super_empty.img Dynamic Partition Recovery</span>
+            <div className={styles.superEmptyTitleLine}>
+              <span className={styles.superEmptyTitle}>super_empty.img Dynamic Partition Recovery</span>
+              <a
+                href="#super-empty"
+                className={styles.superEmptyAnchor}
+                aria-label="Direct link to super_empty.img"
+                title="Direct link to super_empty.img"
+              >
+                <span aria-hidden="true">#</span>
+              </a>
+            </div>
             <span className={styles.superEmptySubtitle}>AOSP Dynamic Partition Layout Rebuilder</span>
           </div>
           <span className={styles.superEmptyBadge}>AOSP LpMetadata</span>

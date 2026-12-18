@@ -57,6 +57,7 @@ function getBentoList(): BentoItem[] {
         { label: 'Delta Updates', to: '/docs/firmware#categorization' },
         { label: 'Full OTA', to: '/docs/firmware#categorization' },
         { label: 'Partition Info', to: '/docs/firmware#partition-scheme--update-flow' },
+        { label: 'super_empty.img', to: '/docs/firmware#super-empty' },
       ],
       spanCol: 6,
     },
