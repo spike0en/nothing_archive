@@ -23,6 +23,8 @@ GCAM ports, configs, and camera presets for Nothing devices.
 - Camera quality varies with each configuration. Test available profiles to find what fits your shooting conditions.
 - For Snapdragon and MediaTek devices, use the **Snap** and **Aweme** package variants respectively.
 - Tuning XML configs for specific sensor hardware delivers better image processing than running default port settings.
+- Configs may show performance regressions across major firmware updates. For example, a config made for Nothing OS 4.1 may not perform the same on Nothing OS 5.0. Try an updated config version if one is available.
+- This repository stores config files in [`gcam/`](https://github.com/spike0en/nothing_archive/tree/main/gcam). Submit new `.xml` or `.agc` configs through GitHub pull requests. Read the [GCam Config Guidelines](/docs/contributing#gcam-config-guidelines) first.
 :::
 
 #### Importing the Config
@@ -44,16 +46,16 @@ GCAM ports, configs, and camera presets for Nothing devices.
 
 #### Download Configs
 
-The config files (`xml` or `.agc`) have been archived below by device name along with creator attribution:
+Download `.xml` or `.agc` config files from each device folder in the repository:
 
 #### Nothing
 
 <div className="card-list">
 
-- [Phone (1)](https://archive.org/download/nothing-archive/spike0en/photography/phone-1/)
-- [Phone (2)](https://archive.org/download/nothing-archive/spike0en/photography/phone-2/)
-- [Phone (2a) Series](https://archive.org/download/nothing-archive/spike0en/photography/phone-2a-series/)
-- [Phone (3a) & (3a) Pro](https://archive.org/download/nothing-archive/spike0en/photography/phone-3a-series/)
+- [Phone (1)](https://github.com/spike0en/nothing_archive/tree/main/gcam/spacewar)
+- [Phone (2)](https://github.com/spike0en/nothing_archive/tree/main/gcam/pong)
+- [Phone (2a) Series](https://github.com/spike0en/nothing_archive/tree/main/gcam/pacman)
+- [Phone (3a) & (3a) Pro](https://github.com/spike0en/nothing_archive/tree/main/gcam/asteroids)
 
 </div>
 
@@ -61,8 +63,8 @@ The config files (`xml` or `.agc`) have been archived below by device name along
 
 <div className="card-list">
 
-- [Phone (1)](https://archive.org/download/nothing-archive/spike0en/photography/cmf-1/)
-- [Phone (2) Pro](https://archive.org/download/nothing-archive/spike0en/photography/cmf-2pro/)
+- [Phone (1)](https://github.com/spike0en/nothing_archive/tree/main/gcam/tetris)
+- [Phone (2) Pro](https://github.com/spike0en/nothing_archive/tree/main/gcam/galaga)
 
 </div>
 

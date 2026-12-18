@@ -530,7 +530,7 @@ Ensure your bootloader is unlocked before proceeding. Refer to the [Unlocking Bo
 :::note[Key Considerations]
 - **Sideload Progress & PC Status:** When running `adb sideload`, the progress indicator on your PC will often pause at around **47%** and may report `Total xfer: 1.00x` or error messages such as `adb: failed to read command: Success`, `No error`, or `Undefined error: 0`. This is normal behavior and indicates a successful transfer. Always refer to your phone's screen to verify that the installation completed (look for `exit status 0`). Reaching 47% on the PC and seeing `/metadata/ota` errors on the device screen after formatting are expected.
 - **Flashing via Custom Recoveries:** Directly flashing recovery-based custom ROM builds using custom recoveries like TWRP or OrangeFox is generally possible. However, check developer notes to ensure functionality is not broken. Note that doing so may disable automatic OTA updates, as OTAs typically rely on the stock recovery image shipped with the ROM.
-- **Error 7 (kInstallDeviceOpenError):** If you are switching from the stock ROM or another custom ROM and encounter `Error Applying update: 7 (ErrorCode: kInstallDeviceOpenError)` (or if flashing fails via recovery), you must flash the `super_empty.img` partition image. You can obtain this file from the Telegram discussion group for your specific device model.
+- **Error 7 (kInstallDeviceOpenError):** If you are switching from the stock ROM or another custom ROM and encounter `Error Applying update: 7 (ErrorCode: kInstallDeviceOpenError)` (or if flashing fails via recovery), you must flash the `super_empty.img` partition image. Download the template for your model from [super_empty.img downloads](/docs/firmware#super-empty).
 - **Troubleshooting Sideload Failures:** If sideloading continues to fail, flash a Fastboot-based version of any available ROM first to set up the device. After that, flash the recovery image corresponding to your desired AOSP/CLO ROM, and sideload the ROM zip through it. It should complete successfully.
 :::
 
@@ -543,7 +543,7 @@ A. **Prerequisites**
   - `boot.img`
   - `vendor_boot.img`
   - `recovery.img`
-  - `super_empty.img` *(only required when flashing from stock ROM; skip if migrating from another custom ROM)*
+  - `super_empty.img` *(required only when flashing from stock ROM, not when migrating from another custom ROM. Get it from [super_empty.img downloads](/docs/firmware#super-empty))*
   - `rom.zip`
   - `GApps package` *(optional, only for ROM builds labeled "Vanilla")*
 
