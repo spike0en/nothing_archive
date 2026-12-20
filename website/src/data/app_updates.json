@@ -111,13 +111,13 @@
   },
   "com.nothing.hearthstone": {
     "name": "Nothing Widgets",
-    "versionName": "3.5.3",
-    "publishedAt": "2026-08-27T02:09:00+00:00",
-    "discoveredAt": "2026-08-31T03:05:42+00:00",
-    "iconUrl": "https://play-lh.googleusercontent.com/4CDbT2RZnFhNjcV2EJxsin1T9Iw4xJHqAdm6NMZqbqieI_jpNqC_JxEB66Wy-s9E5KHODj26FUeX3e90XwKWgQ",
+    "versionName": "5.0.15",
+    "publishedAt": "2026-12-03T04:16:33+00:00",
+    "discoveredAt": "2026-12-20T13:31:46.690037+00:00",
+    "iconUrl": "https://play-lh.googleusercontent.com/reiJ7RIAWM1lUEVFIe_gJtKT-FGKFOZ8g50eMFCeARsReokJrsujihe9RWk3xTGTtPApMxgiDyel--WUKO4N",
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.nothing.hearthstone&hl=en&gl=us",
     "apkMirrorUrl": "https://www.apkmirror.com/apk/nothing-technology-limited/nothing-widgets/",
-    "changelog": "🛠️ General bug fixes and user experience improvements."
+    "changelog": "📱 Added Away Time and Collector widgets. \n🎧 Added device illustrations for more CMF and Nothing earphones in the Battery widget. \n🛠️ Various bug fixes and improvements to stability, compatibility and security."
   },
   "com.nothing.essentialapps": {
     "name": "Essential Apps",
