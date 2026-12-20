@@ -190,8 +190,8 @@ else
             exit 1
             ;;
     esac
-    
-    FLASH_SCRIPT_URL="https://raw.githubusercontent.com/spike0en/nothing_fastboot_flasher/${BRANCH}/Linux/flash_all.sh"
+
+    FLASH_SCRIPT_URL="https://raw.githubusercontent.com/spike0en/nothing_flasher/${BRANCH}/bash/flash_all.sh"
     
     echo ""
     echo "[DOWNLOAD] Downloading flash script..."
