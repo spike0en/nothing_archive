@@ -71,10 +71,10 @@
   },
   "com.nothing.launcher": {
     "name": "Nothing Launcher",
-    "versionName": "4.0.18",
+    "versionName": "4.0.20",
     "publishedAt": "2026-07-28T06:35:58+00:00",
-    "discoveredAt": "2026-07-29T10:14:27+00:00",
-    "iconUrl": "https://play-lh.googleusercontent.com/jsCiYyFojG6Y8AE3z5mz_JpRoblb31tgUmCL-PvMB9NlMgVBoZ-Ydu5Yo1u5TjH2so33qFsPD7q_F81lDF2a-A",
+    "discoveredAt": "2026-12-21T09:31:31.343151+00:00",
+    "iconUrl": "https://play-lh.googleusercontent.com/xn3iQkFUC_RfCqtiHHkNwlpUYarXWW9-Fpfc1MugcP1hFVvR1r01FyoK3KlA4ZkmaujDXwG5CzU82HDJPR58ng",
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.nothing.launcher&hl=en&gl=us",
     "apkMirrorUrl": "https://www.apkmirror.com/apk/nothing-technology-limited/nothing-launcher/",
     "changelog": "🔧 Fixed general bugs and improved the user experience."
