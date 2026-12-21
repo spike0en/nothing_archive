@@ -237,7 +237,7 @@ if not defined BRANCH (
     exit /b 1
 )
 
-set "FLASH_SCRIPT_URL=https://raw.githubusercontent.com/spike0en/nothing_fastboot_flasher/%BRANCH%/Windows/flash_all.bat"
+set "FLASH_SCRIPT_URL=https://raw.githubusercontent.com/spike0en/nothing_flasher/%BRANCH%/Windows/flash_all.bat"
 
 echo.
 echo [DOWNLOAD] Downloading flash script...
