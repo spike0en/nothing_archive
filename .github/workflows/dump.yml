@@ -32,6 +32,11 @@ on:
         required: true
         type: boolean
         default: false
+      skip_logical:
+        description: 'Skip logical partition extraction and upload (boot + firmware only)'
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   dump:
@@ -103,6 +108,7 @@ jobs:
           FALLBACK_MODEL: ${{ inputs.fallback_model }}
           INPUT_NAME: ${{ inputs.name }}
           INPUT_URLS: ${{ inputs.urls }}
+          SKIP_LOGICAL: ${{ inputs.skip_logical }}
         run: |
           CLEAN_URLS=$(printf '%s' "$INPUT_URLS" | tr ',\r\n' '   ')
           read -r -a URL_LIST <<< "$CLEAN_URLS"
@@ -139,6 +145,13 @@ jobs:
               -H "Authorization: Bearer $GH_TOKEN" \
               -H "Accept: application/vnd.github+json" \
               -H "X-GitHub-Api-Version: 2022-11-28")
+            EXISTING_RELEASE_ID=$(printf '%s' "$BODY_JSON" | jq -r '.id')
+            PATCH_PAYLOAD=$(jq -n --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" '{name: $name, body: $body}')
+            BODY_JSON=$(curl -fsSL -X PATCH "${API}/${EXISTING_RELEASE_ID}" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              -d "$PATCH_PAYLOAD")
           elif [ "$CODE" -lt 200 ] || [ "$CODE" -ge 300 ]; then
             echo "Failed to create release (HTTP $CODE): $BODY_JSON" >&2
             exit 1
@@ -175,7 +188,7 @@ jobs:
                 -H "Authorization: Bearer $GH_TOKEN" \
                 -H "Accept: application/vnd.github+json" \
                 -H "Content-Type: application/octet-stream" \
-                --data-binary "@${file}" >/dev/null; then
+                --upload-file "${file}" >/dev/null; then
                 echo "[upload] Done: $name"
                 return 0
               fi

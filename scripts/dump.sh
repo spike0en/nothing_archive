@@ -145,6 +145,7 @@ if [ ! -x "$OTA_EXTRACTOR" ]; then
 fi
 
 URLS=("$@")
+SKIP_LOGICAL="${SKIP_LOGICAL:-false}"
 WORK_ROOT="$PWD"
 DL_PID=""
 HASH_TMP="$WORK_ROOT/.hashes.tmp"
@@ -170,9 +171,34 @@ if [ "$MODEL" == "UnknownModel" ]; then
     exit 1
 fi
 
+echo "Fetching partition lists for model: $MODEL"
+
+BOOT_PARTITIONS=$(jq -r --arg model "$MODEL" '.devices[$model].boot_partitions | join(" ")' "$DEVICES_JSON")
+LOGICAL_PARTITIONS=$(jq -r --arg model "$MODEL" '.devices[$model].logical_partitions | join(" ")' "$DEVICES_JSON")
+
+if [ -z "$BOOT_PARTITIONS" ] || [ "$BOOT_PARTITIONS" == "null" ] || [ -z "$LOGICAL_PARTITIONS" ] || [ "$LOGICAL_PARTITIONS" == "null" ]; then
+    echo "Error: Could not find partition info for model '$MODEL' in $DEVICES_JSON or jq failed." >&2
+    exit 1
+fi
+
+echo "Using dynamically fetched partitions for model: $MODEL"
+echo "Boot Partitions: $BOOT_PARTITIONS"
+echo "Logical Partitions: $LOGICAL_PARTITIONS"
+
+EXTRACTOR_FILTER_ARGS=()
+if [ "$SKIP_LOGICAL" = "true" ]; then
+    LOGICAL_CSV=$(jq -r --arg model "$MODEL" '.devices[$model].logical_partitions | join(",")' "$DEVICES_JSON")
+    EXTRACTOR_FILTER_ARGS=(-exclude_partitions "$LOGICAL_CSV")
+    echo "SKIP_LOGICAL is enabled: skipping logical partition extraction and archiving ($LOGICAL_CSV)."
+fi
+
 BODY="[$TAG](${URLS[0]}) (full)"
 
-mkdir -p ota out dyn boot
+if [ "$SKIP_LOGICAL" = "true" ]; then
+    mkdir -p ota out boot
+else
+    mkdir -p ota out dyn boot
+fi
 
 if [ ${#URLS[@]} -gt 1 ]; then
     download_file "${URLS[1]}" "ota_next.zip" &
@@ -184,7 +210,7 @@ INIT_HASH_ARGS=()
 if [ ${#URLS[@]} -eq 1 ]; then
     INIT_HASH_ARGS=(-hash_out "$HASH_TMP")
 fi
-"$OTA_EXTRACTOR" -output_dir ota -payload ota.zip -threads "$CORES" "${INIT_HASH_ARGS[@]}" || { echo "Error: Failed to extract initial payload"; exit 1; }
+"$OTA_EXTRACTOR" -output_dir ota -payload ota.zip -threads "$CORES" "${EXTRACTOR_FILTER_ARGS[@]}" "${INIT_HASH_ARGS[@]}" || { echo "Error: Failed to extract initial payload"; exit 1; }
 echo "Initial payload extracted."
 rm -f ota.zip
 
@@ -219,6 +245,7 @@ for (( idx=1; idx<${#URLS[@]}; idx++ )); do
         -prune_input \
         -skip_source_hash \
         -carry_unlisted \
+        "${EXTRACTOR_FILTER_ARGS[@]}" \
         "${STEP_HASH_ARGS[@]}" || { echo "Error: Failed to extract incremental payload for $url"; exit 1; }
     rm -f ota.zip
     rm -rf ota
@@ -227,24 +254,14 @@ done
 
 BODY=$(printf "%s\n\n**Fingerprint:**\n%s" "$BODY" "${FINGERPRINT//|/$'\n'}")
 
+if [ "$SKIP_LOGICAL" = "true" ]; then
+    BODY=$(printf "%s\n\n> **Note:** Boot and firmware partitions only. Logical partitions are omitted; extract them from the Full OTA package." "$BODY")
+fi
+
 if [ -n "${GITHUB_RUN_ID:-}" ]; then
     RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
     BODY=$(printf "%s\n\n**Workflow Run**: [Here](%s)" "$BODY" "$RUN_URL")
 fi
-
-echo "Fetching partition lists for model: $MODEL"
-
-BOOT_PARTITIONS=$(jq -r --arg model "$MODEL" '.devices[$model].boot_partitions | join(" ")' "$DEVICES_JSON")
-LOGICAL_PARTITIONS=$(jq -r --arg model "$MODEL" '.devices[$model].logical_partitions | join(" ")' "$DEVICES_JSON")
-
-if [ -z "$BOOT_PARTITIONS" ] || [ "$BOOT_PARTITIONS" == "null" ] || [ -z "$LOGICAL_PARTITIONS" ] || [ "$LOGICAL_PARTITIONS" == "null" ]; then
-    echo "Error: Could not find partition info for model '$MODEL' in $DEVICES_JSON or jq failed." >&2
-    exit 1
-fi
-
-echo "Using dynamically fetched partitions for model: $MODEL"
-echo "Boot Partitions: $BOOT_PARTITIONS"
-echo "Logical Partitions: $LOGICAL_PARTITIONS"
 
 cd ota
 
@@ -264,14 +281,18 @@ for f in $BOOT_PARTITIONS; do
     [ -f "${f}.img" ] && mv "${f}.img" ../boot
 done
 
-for f in $LOGICAL_PARTITIONS; do
-    [ -f "${f}.img" ] && mv "${f}.img" ../dyn
-done
+if [ "$SKIP_LOGICAL" != "true" ]; then
+    for f in $LOGICAL_PARTITIONS; do
+        [ -f "${f}.img" ] && mv "${f}.img" ../dyn
+    done
+fi
 
 generate_metadata_notice > spike0en_nothing_archive.txt
 
 [ -d "../boot" ] && cp spike0en_nothing_archive.txt ../boot/
-[ -d "../dyn" ] && cp spike0en_nothing_archive.txt ../dyn/
+if [ "$SKIP_LOGICAL" != "true" ]; then
+    [ -d "../dyn" ] && cp spike0en_nothing_archive.txt ../dyn/
+fi
 
 echo "Archiving images using Rust streaming .tar.zst..."
 
@@ -284,7 +305,7 @@ if [ -d "../ota" ] && [ -n "$(ls -A ../ota 2>/dev/null)" ]; then
 fi
 
 # 1950 MiB chunks stay under the 2 GiB GitHub Release asset limit
-if [ -d "../dyn" ] && [ -n "$(ls -A ../dyn 2>/dev/null)" ]; then
+if [ "$SKIP_LOGICAL" != "true" ] && [ -d "../dyn" ] && [ -n "$(ls -A ../dyn 2>/dev/null)" ]; then
     LOGICAL_ZSTD_LEVEL=3
     if [ "$COMPRESSION_THREADS" -gt 8 ]; then
         LOGICAL_ZSTD_LEVEL=5

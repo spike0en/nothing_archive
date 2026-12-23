@@ -44,6 +44,7 @@ struct Config {
     input_dir: Option<PathBuf>,
     threads: usize,
     partitions: Option<HashSet<String>>,
+    exclude_partitions: Option<HashSet<String>>,
     prune_input: bool,
     skip_source_hash: bool,
     verify_ops: bool,
@@ -68,6 +69,7 @@ where
     let mut input_dir: Option<PathBuf> = None;
     let mut threads: Option<usize> = None;
     let mut partitions: Option<HashSet<String>> = None;
+    let mut exclude_partitions: Option<HashSet<String>> = None;
     let mut prune_input = false;
     let mut skip_source_hash = false;
     let mut verify_ops = false;
@@ -113,6 +115,20 @@ where
                     partitions = Some(set);
                 }
             }
+            "-exclude_partitions" | "--exclude_partitions" => {
+                let val = iter
+                    .next()
+                    .context("Missing value for -exclude_partitions")?;
+                let set: HashSet<String> = val
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_owned)
+                    .collect();
+                if !set.is_empty() {
+                    exclude_partitions = Some(set);
+                }
+            }
             "-prune_input" | "--prune_input" => prune_input = true,
             "-skip_source_hash" | "--skip_source_hash" => skip_source_hash = true,
             "-verify_ops" | "--verify_ops" => verify_ops = true,
@@ -128,7 +144,7 @@ where
             }
             "-h" | "--help" => {
                 println!(
-                    "Usage: ota_extractor -output_dir <DIR> -payload <FILE> [-input_dir <DIR>] [-threads <N>] [-partitions <LIST>] [-prune_input] [-skip_source_hash] [-verify_ops] [-sync] [-carry_unlisted] [-hash_out <FILE>] [-fallback_bin <BIN>]"
+                    "Usage: ota_extractor -output_dir <DIR> -payload <FILE> [-input_dir <DIR>] [-threads <N>] [-partitions <LIST>] [-exclude_partitions <LIST>] [-prune_input] [-skip_source_hash] [-verify_ops] [-sync] [-carry_unlisted] [-hash_out <FILE>] [-fallback_bin <BIN>]"
                 );
                 std::process::exit(0);
             }
@@ -146,6 +162,7 @@ where
         input_dir,
         threads: threads.unwrap_or(default_threads),
         partitions,
+        exclude_partitions,
         prune_input,
         skip_source_hash,
         verify_ops,
@@ -306,8 +323,8 @@ fn run_aosp_fallback(
     if let Some(in_dir) = &cfg.input_dir {
         cmd.arg("-input_dir").arg(in_dir);
     }
-    if let Some(parts) = &cfg.partitions {
-        let mut names: Vec<&str> = parts.iter().map(String::as_str).collect();
+    if cfg.partitions.is_some() || cfg.exclude_partitions.is_some() {
+        let mut names: Vec<&str> = selected.iter().map(|p| p.partition_name.as_str()).collect();
         names.sort_unstable();
         cmd.arg("-partitions").arg(names.join(","));
     }
@@ -761,9 +778,15 @@ fn run(cfg: Config) -> Result<()> {
         .partitions
         .into_iter()
         .filter(|p| {
-            cfg.partitions
+            let included = cfg
+                .partitions
                 .as_ref()
-                .is_none_or(|set| set.contains(&p.partition_name))
+                .is_none_or(|set| set.contains(&p.partition_name));
+            let excluded = cfg
+                .exclude_partitions
+                .as_ref()
+                .is_some_and(|set| set.contains(&p.partition_name));
+            included && !excluded
         })
         .collect();
 
@@ -1016,6 +1039,13 @@ fn run(cfg: Config) -> Result<()> {
             if selected_names.contains(stem) {
                 continue;
             }
+            if cfg
+                .exclude_partitions
+                .as_ref()
+                .is_some_and(|set| set.contains(stem))
+            {
+                continue;
+            }
             let dst = cfg.output_dir.join(file_name);
             if cfg.prune_input {
                 if fs::rename(&path, &dst).is_err() {
@@ -1187,6 +1217,27 @@ mod tests {
             cfg.partitions,
             Some(HashSet::from(["boot".to_string(), "init_boot".to_string()]))
         );
+        assert_eq!(cfg.exclude_partitions, None);
+    }
+
+    #[test]
+    fn parses_exclude_partitions_flag() {
+        let cfg = parse_args([
+            "ota_extractor".into(),
+            "-output_dir".into(),
+            "out".into(),
+            "-payload".into(),
+            "ota.zip".into(),
+            "-exclude_partitions".into(),
+            "system, vendor".into(),
+        ])
+        .unwrap();
+
+        assert_eq!(cfg.partitions, None);
+        assert_eq!(
+            cfg.exclude_partitions,
+            Some(HashSet::from(["system".to_string(), "vendor".to_string()]))
+        );
     }
 
     #[test]
@@ -1342,6 +1393,7 @@ mod tests {
             input_dir: None,
             threads: 4,
             partitions: None,
+            exclude_partitions: None,
             prune_input: false,
             skip_source_hash: false,
             verify_ops: true,
@@ -1444,6 +1496,7 @@ mod tests {
             input_dir: Some(in_dir.clone()),
             threads: 4,
             partitions: None,
+            exclude_partitions: None,
             prune_input: true,
             skip_source_hash: false,
             verify_ops: false,
@@ -1491,6 +1544,7 @@ mod tests {
             input_dir: None,
             threads: 2,
             partitions: None,
+            exclude_partitions: None,
             prune_input: false,
             skip_source_hash: false,
             verify_ops: false,
@@ -1531,6 +1585,7 @@ mod tests {
             input_dir: None,
             threads: 2,
             partitions: None,
+            exclude_partitions: None,
             prune_input: false,
             skip_source_hash: false,
             verify_ops: false,
@@ -1636,6 +1691,7 @@ mod tests {
             input_dir: Some(in_dir.clone()),
             threads: 4,
             partitions: None,
+            exclude_partitions: None,
             prune_input: true,
             skip_source_hash: true,
             verify_ops: false,
@@ -1648,6 +1704,101 @@ mod tests {
 
         assert_eq!(fs::read(out_dir.join("system.img")).unwrap(), new_img);
         assert!(!in_dir.join("system.img").exists());
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn excludes_partitions_from_extract_hash_and_carry_unlisted() {
+        let bs = 4096usize;
+        let boot_img = vec![0x33u8; bs];
+        let boot_hash = sha256_vec(&boot_img);
+        let system_img = vec![0x55u8; bs];
+        let system_hash = sha256_vec(&system_img);
+
+        let mut blob = Vec::new();
+        blob.extend_from_slice(&boot_img);
+        let sys_off = blob.len() as u64;
+        blob.extend_from_slice(&system_img);
+
+        let manifest = DeltaArchiveManifest {
+            block_size: Some(bs as u32),
+            minor_version: Some(0),
+            partitions: vec![
+                PartitionUpdate {
+                    partition_name: "boot".into(),
+                    new_partition_info: Some(PartitionInfo {
+                        size: Some(boot_img.len() as u64),
+                        hash: Some(boot_hash.clone()),
+                    }),
+                    operations: vec![InstallOperation {
+                        r#type: install_operation::Type::Replace as i32,
+                        data_offset: Some(0),
+                        data_length: Some(boot_img.len() as u64),
+                        dst_extents: vec![Extent { start_block: Some(0), num_blocks: Some(1) }],
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                },
+                PartitionUpdate {
+                    partition_name: "system".into(),
+                    new_partition_info: Some(PartitionInfo {
+                        size: Some(system_img.len() as u64),
+                        hash: Some(system_hash),
+                    }),
+                    operations: vec![InstallOperation {
+                        r#type: install_operation::Type::Replace as i32,
+                        data_offset: Some(sys_off),
+                        data_length: Some(system_img.len() as u64),
+                        dst_extents: vec![Extent { start_block: Some(0), num_blocks: Some(1) }],
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+
+        let base = std::env::temp_dir().join(format!("ota_exclude_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        let in_dir = base.join("in");
+        let out_dir = base.join("out");
+        let hash_path = base.join("hashes.sha256");
+        fs::create_dir_all(&in_dir).unwrap();
+        fs::write(in_dir.join("vendor.img"), vec![0x77u8; bs]).unwrap();
+        fs::write(in_dir.join("modem.img"), vec![0x88u8; bs]).unwrap();
+        let payload_path = base.join("payload.bin");
+        fs::write(&payload_path, build_synthetic_payload(&manifest, &blob)).unwrap();
+
+        run(Config {
+            payload: payload_path,
+            output_dir: out_dir.clone(),
+            input_dir: Some(in_dir),
+            threads: 2,
+            partitions: None,
+            exclude_partitions: Some(HashSet::from([
+                "system".to_string(),
+                "vendor".to_string(),
+            ])),
+            prune_input: false,
+            skip_source_hash: false,
+            verify_ops: false,
+            sync_data: false,
+            carry_unlisted: true,
+            hash_out: Some(hash_path.clone()),
+            fallback_bin: None,
+        })
+        .unwrap();
+
+        assert_eq!(fs::read(out_dir.join("boot.img")).unwrap(), boot_img);
+        assert!(out_dir.join("modem.img").exists());
+        assert!(!out_dir.join("system.img").exists());
+        assert!(!out_dir.join("vendor.img").exists());
+
+        let hash_text = fs::read_to_string(&hash_path).unwrap();
+        assert!(hash_text.contains(&format!("{} *./boot.img", hex_encode(&boot_hash))));
+        assert!(hash_text.contains(" *./modem.img"));
+        assert!(!hash_text.contains("system.img"));
+        assert!(!hash_text.contains("vendor.img"));
         let _ = fs::remove_dir_all(&base);
     }
 }
