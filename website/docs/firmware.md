@@ -46,6 +46,14 @@ The unmodified stock OTA image files are categorized into three groups: Boot, Fi
 Releases use `.tar.zst` archives (with `logical` split into `.tar.zst.001-00x` parts under 2 GiB when needed), while older legacy releases use `.7z` and split `.7z.001-00x` archives.
 Both [extract.bat](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.bat) and [extract.sh](https://github.com/spike0en/nothing_archive/blob/main/scripts/extract.sh) auto-detect and extract either format.
 
+:::note[Logical partition availability]
+
+To stay within GitHub storage limits, split logical archives (`-image-logical.*`) are omitted or removed from GitHub Releases once an official **Full OTA** package is available in the table below.
+Boot, firmware, and SHA-256 checksum assets remain on every release.
+When logical archives are not attached to a release, download the official Full OTA zip and extract the partition images locally with any working [payload dumper utility](https://github.com/search?q=payload+dumper&type=repositories).
+
+:::
+
 <details>
   <summary>Nothing Devices</summary>
 

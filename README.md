@@ -57,6 +57,7 @@ The live site at [nothingarchive.tech](https://nothingarchive.tech/) indexes fir
 
 - **Official sources**: Firmware links point to OEM-signed packages on Google or Nothing CDNs, with `archive.org` mirrors when official links expire.
 - **Unmodified extraction**: [`.github/workflows/dump.yml`](.github/workflows/dump.yml) runs [`scripts/dump.sh`](scripts/dump.sh) with [`tools/ota_extractor`](tools/ota_extractor/) to unpack raw `.img` files, regenerate AOSP dm-verity/FEC data, verify SHA-256 hashes, and pack `.tar.zst` archives (older legacy releases use `.7z` / `.7z.001`).
+- **Storage hygiene**: To stay within GitHub storage limits, split logical partition archives (`-image-logical.*`) are omitted or pruned from GitHub Releases when an official Full OTA package is available. Boot, firmware, and SHA-256 checksum assets stay on every release, and you can extract logical partitions locally from the official Full OTA with any working [payload dumper utility](https://github.com/search?q=payload+dumper&type=repositories).
 - **Release verification**: Every [GitHub Release](https://github.com/spike0en/nothing_archive/releases) includes the source OTA URLs, the workflow run log (valid for 90 days), and a `<TAG>-hash.sha256` checksum manifest.
 
 ## Repository layout

@@ -731,7 +731,7 @@ A. **Preparation of Flashing Folder:**
   - Download the release archives for your device model and firmware build into a dedicated folder:
     - `-image-boot.tar.zst` (or legacy `-image-boot.7z`)
     - `-image-firmware.tar.zst` (or legacy `-image-firmware.7z`)
-    - `-image-logical.tar.zst` / `-image-logical.tar.zst.001-00x` (or legacy `-image-logical.7z.001-00x`)
+    - `-image-logical.tar.zst` / `-image-logical.tar.zst.001-00x` (or legacy `-image-logical.7z.001-00x`) - Omitted or pruned on releases that have an official **Full OTA** link in the [firmware index](/docs/firmware) to respect GitHub storage limits. When absent, extract all `.img` files from the official Full OTA zip locally using any working [payload dumper utility](https://github.com/search?q=payload+dumper&type=repositories).
     - `-hash.sha256` - Recommended for verifying file integrity and detecting missing parts.
 
   - Optional (**recommended**): Use the extraction scripts, which auto-detect both `.tar.zst` and legacy `.7z` / `.7z.001` split archives:
@@ -752,7 +752,7 @@ B. **Proceeding with Flashing:**
   - Ensure that `Android Bootloader Interface` is visible in **Device Manager** when the device is in **bootloader mode**.
   - If the extraction script was used earlier, execute it directly. Otherwise:
     - Download the model-specific [Nothing Flasher Script](https://github.com/spike0en/nothing_flasher) suited for your OS (Windows `.bat` / Bash `.sh` / Termux `.sh`).
-    - Move all extracted partition image files (or images dumped from a full stock OTA via `payload_dumper_go`) into the same folder as the script.
+    - Move all extracted partition image files (or images dumped from a full stock OTA via any working [payload dumper utility](https://github.com/search?q=payload+dumper&type=repositories)) into the same folder as the script.
     - Place the `-hash.sha256` file in the same directory.
     - Always download the latest script to ensure hotfixes are included.
 
