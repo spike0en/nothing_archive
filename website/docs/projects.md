@@ -80,6 +80,7 @@ Full desktop environments and window manager rices inspired by Nothing OS.
 | [Nothing OS Rice](https://github.com/roninscript30/nothing-os-rice) | roninscript30 | Hyprland desktop rice for Linux inspired by the Nothing OS theme and Glyph design |
 | [NothingVoid](https://github.com/rajan9884/nothingvoid) | rajan9884 | Hyprland and Quickshell desktop rice for Void Linux inspired by Nothing OS. |
 | [Nought](https://github.com/0xbbuddha/dotfiles_nothing_os) | 0xbbuddha | Hyprland + Quickshell rice for Linux inspired by Nothing OS design language. |
+| [Null](https://github.com/mlive1992/omarchy-null-theme) | mlive1992 | Nothing OS-inspired Omarchy theme for Linux in black, white, and one signal red. |
 | [Omarchy Nothing Theme](https://github.com/lookiyam-94/omarchy-nothing-theme) | lookiyam-94 | Monochrome Omarchy theme inspired by Nothing OS with dot-matrix backgrounds and red accent |
 | [Omarchy Nothing Theme](https://github.com/Ninnix/omarchy-nthing-theme) | Ninnix | Nothing OS-inspired theme for Omarchy with wallpapers, dot-matrix lettering, and red accents |
 | [Ryoku Nothing Interface](https://github.com/venchik111/ryoku-nothing-interface) | venchik111 | Nothing OS-inspired island bar, lock screen, and desktop widgets for Ryoku on Linux |
@@ -170,6 +171,7 @@ Web-based applications inspired by Nothing OS.
 | [Nothing Solitaire](https://github.com/S1r1u511/Solitaire) | S1r1u511 | Classic Solitaire card game web app built with Nothing OS design aesthetics |
 | [Nothing Store Landing](https://github.com/Vladislav-Korsun/nothing-store-landing) | Vladislav-Korsun | Product store landing page with Nothing OS styling |
 | [Nothing Weather](https://nothingos-weather-webapp.vercel.app/) | ROCK-CON | Nothing OS inspired weather web app [Repo](https://github.com/ROCK-CON/NothingOS-Weather-WebApp) |
+| [Nothing X Web](https://nothing-x.com/) | H1B0B0 | Web-based PWA to control Nothing and CMF earbuds and headphones with ANC, EQ, gestures, and battery status. ([Repo](https://github.com/H1B0B0/nothing-x-web)) |
 | [OmniTill](https://andrasulthan-alt.github.io/OmniTill/) | andrasulthan-alt | Offline-first point of sale system with Nothing OS design for web and Android [Repo](https://github.com/andrasulthan-alt/OmniTill) |
 | [Pomodoro App](https://kroxerr.github.io/pomodoro-app/) | Kroxerr | Installable offline Pomodoro timer web app designed with a Nothing-style dot-matrix pill interface [Repo](https://github.com/Kroxerr/pomodoro-app) |
 | [Sound Studio (1) Pro](https://sound-studio-1-pro.pages.dev/) | sokkaUmB | Web-based parametric equalizer suite and preset generator that exports Nothing X QR codes for Nothing and CMF audio devices [Repo](https://github.com/sokkaUmB/sound-studio-1-pro) |
@@ -203,6 +205,7 @@ Essential resources including wikis, firmware archives, audio control utilities,
 |---------|-----------|-------------|
 | [Attune](https://github.com/RocketSpot/attune) | RocketSpot | Desktop control and smart auto-EQ for CMF Buds Pro 2 and Nothing earbuds for Windows |
 | [Battery Bar](https://github.com/kp00004/battery-bar) | kp00004 | Displays Bluetooth battery levels in the Windows taskbar with separate earbud and case status for Nothing and CMF devices for Windows |
+| [CMF Buds Control](https://github.com/FizzyGS/cmf-buds-control) | FizzyGS | Tray app for Windows to control CMF Buds Pro 2 battery, noise control, sound presets, and touch controls. |
 | [CMF Buds Linux](https://github.com/YTArmen/cmf-buds-linux) | YTArmen | GTK4 application to control noise cancellation, EQ presets, Ultra Bass, gestures, and battery levels for CMF Buds for Linux |
 | [CMF Companion](https://github.com/vinayak-mv/CMF-Companion) | vinayak-mv | Companion app for CMF Headphone Pro with an 8-band parametric equalizer editor, profile library, ANC modes, and spatial audio for Windows and Android |
 | [CMF Headphone Pro Tray](https://github.com/faamobot/cmf-headphone-pro-tray) | faamobot | System tray controller for CMF Headphone Pro with noise control, game mode, Ultra Bass, and battery monitoring for Windows |
@@ -266,6 +269,7 @@ Desktop software and utilities designed with the Nothing aesthetic.
 | [Notes (Windows)](https://github.com/rohankishore/Notes-1) | rohankishore | Lightweight text editor and notepad for Windows with Nothing OS styling |
 | [Nothing Clock](https://github.com/AlexSUNNDER-PRY0R/nothing-clock-SS) | AlexSUNNDER-PRY0R | Clock screensaver inspired by Nothing OS with burn-in protection for Windows and macOS |
 | [Nothing Island](https://github.com/RathnamS089/NOTHING) | RathnamS089 | AirPods-style dynamic island for Nothing and CMF earbuds on macOS and Windows that shows battery and noise control when the buds connect |
+| [NotWin](https://github.com/imsky1812/NotWin) | imsky1812 | Nothing OS-style shell for Windows 11 with a floating dock, launcher, notch, quick settings, and desktop widgets. |
 | [SelfControl Mastered](https://github.com/advegaf/selfcontrol-mastered) | advegaf | Distraction and website blocker for macOS with a Nothing-inspired interface |
 
 ### Documentation & Resources
@@ -323,7 +327,7 @@ These require root access (KernelSU or Magisk). Proceed with caution.
 | [Nothing Widevine](https://github.com/Ubuntuify/nothing-widevine) | Ubuntuify | Reprovision TEE and get Widevine L1 working on custom and stock ROMs |
 | [Nothing2Something](https://github.com/Dr-Essence/Nothing-Launcher-Plus) | Dr-Essence | LSPosed module for custom app drawer folders, dot-matrix emoji covers, dot-matrix app icons, landscape home screen, and console-style interface sounds in Nothing Launcher |
 | [NothingBlurIcons](https://github.com/Ak1o-T/NothingBlurIcons) | Ak1o-T | LSPosed module that adds frosted glass blur to app icons on Nothing OS 5.0 |
-| [NothingLayer](https://github.com/Ak1o-T/NothingBlurShortcuts) | Ak1o-T | LSPosed module that adds frosted glass blur to lock screen shortcuts and notifications on Nothing OS 5.0 |
+| [NothingLayer](https://github.com/Ak1o-T/NothingLayer) | Ak1o-T | LSPosed module that adds frosted glass blur to SystemUI and launcher components on Nothing OS 5.0. |
 | [NothingTweaks](https://github.com/RevealedSoulEven/NothingTweaks) | RevealedSoulEven | A multi-feature customization module for Nothing OS based on Xposed framework |
 | [NothingXpert](https://github.com/Rares6567/NothingXpert/) | Rares6567 | LSPosed module with extra features |
 | [Phone 2a APU Unlock](https://github.com/Peterc3-dev/phone2a-apu-unlock) | Peterc3-dev | KernelSU sepolicy module + Rust ABI probe that opens /dev/apusys to userspace on Nothing Phone (2a) |
