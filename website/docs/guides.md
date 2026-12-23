@@ -392,7 +392,7 @@ D. **Patch the Image**
 - Known pre-patched custom kernel options available include: 
   [arter97 kernel](https://xdaforums.com/t/r44-arter97-kernel-for-nothing-phone-2.4631313/) - KSU prepatched. Does not support NOS 4.0+ yet | 
   [Meteoric Kernel (EOL)](https://github.com/HELLBOY017/kernel_nothing_sm8475) - KSUN + SUSFS prepatched. Does not support NOS 4.0+. |
-  [Wild Kernel fork](https://github.com/MiguVT/Meteoric_KernelSU_SUSFS) - KSU + SUSFS prepatched. | 
+  [NP2_Kernel](https://github.com/MiguVT/NP2_Kernel) - BakaSU + SUSFS + Droidspaces, one workflow, (any?) kernel. | 
   [Wild Kernel](https://github.com/WildKernels/GKI_KernelSU_SUSFS) - KSUN + SUSFS prepatched. Supports 5.10-android12. 
 - Nothing models with Android 13+ vendors out of box i.e, ones launched after Phone (2) will support KSUN patching method.
 
