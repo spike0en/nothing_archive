@@ -32,6 +32,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 |---------|-----------|-------------|
 | [Backlit](https://play.google.com/store/apps/details?id=app.backlit) | venusai | Glyph Matrix toy pack with clock faces, music bars, a charging sprout, virtual pets, a sand timer, badge messages, and a pixel drawing studio |
 | [Charging Hamster](https://github.com/k0fNet/HamsterWheelGlyph4aPro) | k0fNet | Animated hamster Glyph Matrix toy and home-screen widget for Nothing Phone (4a) Pro that reacts to charging and music playback |
+| [Dot Arcade](https://github.com/Daros134/dot-arcade) | Daros134 | Tilt-controlled games and motion toys for the Glyph Matrix on the Nothing Phone (4a) Pro. |
 | [Endless Life](https://github.com/the-ivan/endless-life) | the-ivan | An ambient, endless Game of Life for the Nothing Phone (3)'s Glyph Matrix |
 | [Glyph Bike](https://play.google.com/store/apps/details?id=com.ofishialdigital.glyphbike) | Ofishial Digital | Scrolling motorcycle game |
 | [Glyph Blocks](https://github.com/tsukubei/glyph-tetris) | tsukubei | Falling-block puzzle for the circular Glyph Matrix on Nothing Phone (3) and Phone (4a) Pro |
@@ -101,6 +102,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Screenie](https://github.com/pauwma/Screenie) | pauwma | Face reflecting the daily screen on time |
 | [Svetyashke](https://github.com/Fiudeus/Svetyashke) | Fiudeus | Collection of 12 procedural light animations for the Nothing Phone (3) Glyph Matrix with live preview and brightness controls |
 | [Timepiece](https://play.google.com/store/apps/details?id=com.arunk140.timepiece) | Arun Khanchandani | Always-On clock utility |
+| [Weather Glyph](https://github.com/namvunhatle/weather-glyphtoy) | namvunhatle | Glyph Toy that shows the current weather, temperature, and forecast on the Nothing Phone (3) and Phone (4a) Pro Glyph Matrix. |
 
 ### Utilities & Tools
 
@@ -136,6 +138,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [Glyph Tuner](https://github.com/Swapnil-Kar/glyph-tuner) | Swapnil-Kar | Guitar and chromatic instrument tuner for Nothing Phone (3) Glyph Matrix |
 | [GlyphAnki](https://github.com/R0uli078/GlyphAnki) | R0uli078 | Anki flashcard integration |
 | [GlyphCast (mmjcap)](https://github.com/mmjcap/glyphcast) | mmjcap | Casts images, GIFs, videos, and LED drawings to the Glyph Matrix on Nothing Phone (3) and Phone (4a) Pro with live preview and Glyph Toy slots |
+| [Glypher](https://github.com/Kono-o/glypher) | Kono-o | Custom glyphs, events, transitions, toys, and a studio for the Glyph Matrix on the Nothing Phone (4a) Pro. |
 | [Glyphifier](https://github.com/AhmedYasser5/Glyphifier) | AhmedYasser5 | Play GIFs, media, and notification-triggered visuals on the Glyph Matrix |
 | [Glyphify](https://play.google.com/store/apps/details?id=com.frank.glyphify) | Fr4nKB | Advanced notifications, charging meter, battery alarms, ringtone composer, dimmable torch and glyph toys |
 | [GlyphLapse](https://github.com/aero-md/glyphlapse) | aero-md | Elapsed or remaining time counter for the Nothing Phone (3) Glyph Matrix with multi-lapse switching via the Glyph Button |
@@ -153,6 +156,7 @@ See [Nothing Playground Glyph Toys](https://playground.nothing.tech/toys) for of
 | [MorseGlyph](https://github.com/Reyiannonn/MorseGlyph) | Reyiannonn | Translates text into Morse code and transmits it through the Nothing Phone's Glyph Matrix |
 | [Notify Glyph](https://github.com/mwazqa/notify-glyph) | mwazqa | Animated Glyph Matrix notification icons for AI, messaging, and social apps on Nothing Phone (3) |
 | [OdysseyGlyph](https://github.com/rickastley12/OdysseyGlyph) | rickastley12 | Turn your videos and lyrics into custom animations for the Nothing Phone (3) Glyph Matrix |
+| [Open Glyph](https://github.com/Jero009/open-glyph) | Jero009 | Open source Glyph Matrix toys, status glyphs, tools, and games for the Nothing Phone (4a) Pro. |
 | [OWogGlyph](https://github.com/Gorkem-Taha/OWogGlyph) | Gorkem-Taha | Rootless Glyph Matrix pixel editor, GIF importer, and rule engine for Nothing Phone (3) and Phone (4a) Pro |
 | [Parallax](https://m0n0t0ne0ne.github.io/glyph-countdown/) | m0n0t0ne0ne | Countdown timer for Nothing Phone (3) and Phone (4a) Pro that visualizes remaining time on the rear Glyph Matrix [Repo](https://github.com/m0n0t0ne0ne/glyph-countdown) |
 | [Pomodoro Timer](https://github.com/PzmuV1517/GlyphPomodoroTimer) | pzmuV1517 | Pomodoro timer toy |
@@ -187,6 +191,7 @@ Apps that integrate with the Glyph interface on Nothing phones.
 | [Glyph Battery](https://github.com/0x91m0n/NothingGlyphBattery) | 0x91m0n | Battery level visualization through the Glyph Interface |
 | [Glyph Charge](https://github.com/garenyondem/nothing-battery-charge-widget) | garenyondem | Displays battery levels on the Glyph Interface through Live Updates when the phone charges face down |
 | [Glyph Charging Meter](https://github.com/swrneko/ngcm) | swrneko | Displays smooth battery level progress and plug-in animations on the Glyph LEDs of Nothing Phone (3a) while charging |
+| [Glyph Flare](https://github.com/micahfk/glyph-flare) | micahfk | Gives each contact their own Glyph light pattern on the Nothing Phone (2) across messaging apps. |
 | [Glyph Unlock Pulse](https://play.google.com/store/apps/details?id=com.singularityux.glyphunlockpulse) | Singularity Design | Customize device unlock with animated glyphs |
 | [GlyphNexus](https://play.google.com/store/apps/details?id=com.voidtechstudios.smartglyph) | Experion Labs | Advanced notification control including Glyph Timer |
 | [GlyphNotify](https://github.com/NwhMartin/GlyphNotify) | NwhMartin | Plays Glyph light patterns per app, contact, or keyword on the Nothing Phone (4a). |
@@ -317,6 +322,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | App | Developer | Description |
 |-----|-----------|-------------|
 | [Buttonoo](https://github.com/bractstudio/buttonoo) | bractstudio | Remap the hardware Essential Key on Nothing and CMF phones to launch apps, shortcuts, or system controls across custom press patterns |
+| [Essencia](https://github.com/jinxojin/essencia) | jinxojin | Local-first capture app with on-device AI, Essential Key remapping, and encrypted peer-to-peer sync. |
 | [Essential Key Tools](https://github.com/KoukeNeko/EssentialKeyTools) | KoukeNeko | Remap the Nothing Phone Essential Key to custom actions without root |
 | [Essential Remap](https://github.com/AbdulKus/essential_remap) | AbdulKus | Free utility for remapping the physical Essential Key on Nothing OS |
 | [Essential Remapper](https://play.google.com/store/apps/details?id=com.essential.remapper) | AllexB | Remap the hardware Essential Key on Nothing & CMF devices to custom actions, shortcuts, or media controls |
@@ -340,6 +346,7 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [CMF Watch Client](https://github.com/ArunaK-netizen/cmf_watch_client) | ArunaK-netizen | Independent Android companion app for CMF by Nothing smartwatches with Bluetooth LE health sync, settings, and watch-face support |
 | [Crucial Space](https://github.com/LainsMain/CrucialSpace) | LainsMain | Vibe coded copy of Nothing's essential space app |
 | [Dot Island](https://github.com/Dragon56YT/Dot-Island) | Dragon56YT | Dynamic island overlay for Android that groups notifications, music, calls, timers, and quick actions in a Nothing OS-style capsule |
+| [Dot Island (isumitjatav)](https://github.com/isumitjatav/dot-island) | isumitjatav | Overlay pill on the camera cutout for calls, media, charging, and Bluetooth status on Android. |
 | [Dotch](https://play.google.com/store/apps/details?id=com.dotch) | DotGrid | Dynamic island overlay for Android around the front camera with media controls, calls, notifications, and timers |
 | [Dotmatter](https://github.com/wwGuGuww/EssentialLite) | wwGuGuww | Nothing OS-style capture utility for Android with OCR screenshots, notes, voice memos, a dot-matrix toolbox, Glyph alarms, and an encrypted PC link |
 | [DotWatt](https://play.google.com/store/apps/details?id=com.dotwatt) | DotGrid | Battery health monitor for Android that tracks charging current, voltage, temperature, cycle counts, and cable ratings |
