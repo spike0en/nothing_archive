@@ -274,9 +274,9 @@
     "name": "Ear (note)",
     "brand": "Nothing",
     "codename": "Kingdra",
-    "version": "1.0.2.83",
-    "changelog": "1. Improved the recording experience.\n2. Bug fixes.",
-    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/179673341720825253_OTA_V1.0.2.83_202612051343_Release.zip",
-    "updatedAt": "2026-12-08T12:36:57.208000+00:00"
+    "version": "1.0.2.85",
+    "changelog": "1.Improved the recording experience.\n2.Bug fixes.",
+    "downloadUrl": "https://d1zc89dd4u2mk2.cloudfront.net/ota/179810824313225253_OTA_V1.0.2.85_202612161258_Release(1).zip",
+    "updatedAt": "2026-12-24T10:30:43.132000+00:00"
   }
 }
