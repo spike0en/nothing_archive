@@ -89,8 +89,6 @@ const BRAND_GROUPS = new Map<string, string[]>([
   ],
 ]);
 
-const HEADER_LABELS = ['OS', 'Build', 'Delta OTA', 'Full OTA', 'OTA Images'];
-
 function isBetaBuild(osVersion: string): boolean {
   return /\b(obt|beta|dev|preview)\b/i.test(osVersion);
 }
@@ -219,28 +217,10 @@ export default function FirmwareFilterBar(): React.JSX.Element {
       const table = el.querySelector('table');
       if (table) {
         table.setAttribute('data-fw-table', 'true');
-        table.closest('.table-shell')?.setAttribute('data-fw-shell', 'true');
-        const headerCells = Array.from(table.querySelectorAll('thead th'));
-        const labels = headerCells.map((th, i) => {
-          const txt = (th.textContent || '').replace(/\s+/g, ' ').trim();
-          if (i === 0) return 'OS';
-          if (i === 1) return 'Build';
-          if (i === 2) return 'Delta OTA';
-          if (i === 3) return 'Full OTA';
-          if (i === 4) return 'OTA Images';
-          return txt || HEADER_LABELS[i] || '';
-        });
-
         const rows = Array.from(table.querySelectorAll('tbody tr'));
         const allowedRows = deviceMatchMap.get(folder);
 
         rows.forEach((tr, rowIndex) => {
-          const cells = Array.from(tr.querySelectorAll('td'));
-          cells.forEach((td, colIndex) => {
-            if (!td.hasAttribute('data-label') && labels[colIndex]) {
-              td.setAttribute('data-label', labels[colIndex]);
-            }
-          });
           if (!hasFilters || allowedRows?.has(rowIndex)) {
             tr.removeAttribute('data-fw-hidden');
           } else {
