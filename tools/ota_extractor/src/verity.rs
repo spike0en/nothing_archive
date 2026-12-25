@@ -151,6 +151,51 @@ struct RsTables {
     mul: Vec<[u8; 256]>,
     lo_nib: Vec<[u8; 16]>,
     hi_nib: Vec<[u8; 16]>,
+    r2_kernel: Rs2Kernel,
+}
+
+#[derive(Clone, Copy)]
+enum Rs2Kernel {
+    Scalar,
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    Ssse3,
+    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+    Avx2,
+    #[cfg(target_arch = "aarch64")]
+    Neon,
+}
+
+fn detect_r2_kernel(roots: usize) -> Rs2Kernel {
+    if roots != 2 {
+        return Rs2Kernel::Scalar;
+    }
+
+    detect_r2_kernel_for_cpu()
+}
+
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+fn detect_r2_kernel_for_cpu() -> Rs2Kernel {
+    if is_x86_feature_detected!("avx2") {
+        return Rs2Kernel::Avx2;
+    }
+    if is_x86_feature_detected!("ssse3") {
+        return Rs2Kernel::Ssse3;
+    }
+    Rs2Kernel::Scalar
+}
+
+#[cfg(target_arch = "aarch64")]
+fn detect_r2_kernel_for_cpu() -> Rs2Kernel {
+    Rs2Kernel::Neon
+}
+
+#[cfg(not(any(
+    target_arch = "x86",
+    target_arch = "x86_64",
+    target_arch = "aarch64"
+)))]
+fn detect_r2_kernel_for_cpu() -> Rs2Kernel {
+    Rs2Kernel::Scalar
 }
 
 impl RsTables {
@@ -177,6 +222,7 @@ impl RsTables {
             mul,
             lo_nib,
             hi_nib,
+            r2_kernel: detect_r2_kernel(roots),
         })
     }
 
@@ -191,9 +237,9 @@ impl RsTables {
         debug_assert_eq!(p0.len(), syms.len());
         debug_assert_eq!(p1.len(), syms.len());
 
-        #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-        {
-            if is_x86_feature_detected!("avx2") {
+        match self.r2_kernel {
+            #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+            Rs2Kernel::Avx2 => {
                 // SAFETY: AVX2 support verified via CPUID above.
                 unsafe {
                     update_planar_r2_avx2(
@@ -208,9 +254,9 @@ impl RsTables {
                         &self.mul[1],
                     );
                 }
-                return;
             }
-            if is_x86_feature_detected!("ssse3") {
+            #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
+            Rs2Kernel::Ssse3 => {
                 // SAFETY: SSSE3 support verified via CPUID above.
                 unsafe {
                     update_planar_r2_ssse3(
@@ -225,30 +271,28 @@ impl RsTables {
                         &self.mul[1],
                     );
                 }
-                return;
+            }
+            #[cfg(target_arch = "aarch64")]
+            Rs2Kernel::Neon => {
+                // SAFETY: NEON (ASIMD) is mandatory on all AArch64 targets.
+                unsafe {
+                    update_planar_r2_neon(
+                        p0,
+                        p1,
+                        syms,
+                        &self.lo_nib[0],
+                        &self.hi_nib[0],
+                        &self.lo_nib[1],
+                        &self.hi_nib[1],
+                        &self.mul[0],
+                        &self.mul[1],
+                    );
+                }
+            }
+            Rs2Kernel::Scalar => {
+                update_planar_r2_scalar(p0, p1, syms, &self.mul[0], &self.mul[1]);
             }
         }
-
-        #[cfg(target_arch = "aarch64")]
-        {
-            // SAFETY: NEON (ASIMD) is mandatory on all AArch64 targets.
-            unsafe {
-                update_planar_r2_neon(
-                    p0,
-                    p1,
-                    syms,
-                    &self.lo_nib[0],
-                    &self.hi_nib[0],
-                    &self.lo_nib[1],
-                    &self.hi_nib[1],
-                    &self.mul[0],
-                    &self.mul[1],
-                );
-            }
-        }
-
-        #[cfg(not(target_arch = "aarch64"))]
-        update_planar_r2_scalar(p0, p1, syms, &self.mul[0], &self.mul[1]);
     }
 
     fn update_planar_generic(&self, planes: &mut [Vec<u8>], offset: usize, syms: &[u8]) {
