@@ -12,36 +12,17 @@ import { getTimeLag } from '../utils/time';
 import { useScrollLight } from '../utils/useScrollLight';
 import { useGitHubReleases } from '../utils/github-cache';
 import type { Release } from '../utils/github-cache';
+import { usePinnedDevice } from '../utils/usePinnedDevice';
 import devicesData from '../data/devices-metadata.json';
 
 interface ChangelogsPluginData {
-  changelogLinks: Record<string, string>;
+  latestLinks: Record<string, string>;
 }
-
-const DEVICE_NAMES = {
-  metroid: { name: 'Phone (3)', brand: 'Nothing' },
-  pong: { name: 'Phone (2)', brand: 'Nothing' },
-  spacewar: { name: 'Phone (1)', brand: 'Nothing' },
-  froggerpro: { name: 'Phone (4a) Pro', brand: 'Nothing' },
-  frogger: { name: 'Phone (4a)', brand: 'Nothing' },
-  asteroids: { name: 'Phone (3a)', brand: 'Nothing' },
-  asteroidspro: { name: 'Phone (3a) Pro', brand: 'Nothing' },
-  pacmanpro: { name: 'Phone (2a) Plus', brand: 'Nothing' },
-  pacman: { name: 'Phone (2a)', brand: 'Nothing' },
-  supercontra: { name: 'Phone (4b)', brand: 'Nothing' },
-  galaxian: { name: 'Phone (3a) Lite', brand: 'Nothing' },
-  tetris: { name: 'CMF Phone 1', brand: 'CMF' },
-  galaga: { name: 'CMF Phone 2 Pro', brand: 'CMF' },
-} as const satisfies Record<string, { name: string; brand: 'Nothing' | 'CMF' }>;
 
 const KNOWN_CODENAMES = new Set(devicesData.map((d) => d.codename.toLowerCase()));
 
 function getDeviceNameInfo(codename: string): { name: string; brand: 'Nothing' | 'CMF' } | undefined {
   const key = codename.toLowerCase();
-  if (Object.prototype.hasOwnProperty.call(DEVICE_NAMES, key)) {
-    // SAFETY: Key presence confirmed by hasOwnProperty guard.
-    return DEVICE_NAMES[key as keyof typeof DEVICE_NAMES];
-  }
   const meta = devicesData.find((d) => d.codename.toLowerCase() === key);
   if (meta) {
     const cleanName = meta.name.replace(/\s*\([^)]+\)\s*$/, '').trim();
@@ -64,8 +45,9 @@ export default function ReleaseFeed(): React.JSX.Element {
   const { withBaseUrl } = useBaseUrlUtils();
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const { releases, totalCount: totalReleasesCount, error: errorState, loading } = useGitHubReleases();
+  const { pinnedFolder, setPinnedDevice } = usePinnedDevice();
   // SAFETY: Validated by Docusaurus plugin contract
-  const { changelogLinks } = usePluginData('changelogs-plugin') as ChangelogsPluginData;
+  const { latestLinks } = usePluginData('changelogs-plugin') as ChangelogsPluginData;
 
   const latestReleasesPerModel = React.useMemo(() => {
     const modelMap = new Map<string, Release>();
@@ -94,6 +76,9 @@ export default function ReleaseFeed(): React.JSX.Element {
     }
 
     return Array.from(modelMap.values()).sort((a, b) => {
+      const aPinned = pinnedFolder === a.codename.toLowerCase();
+      const bPinned = pinnedFolder === b.codename.toLowerCase();
+      if (aPinned !== bPinned) return aPinned ? -1 : 1;
       const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
       const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
       if (timeA !== timeB) {
@@ -103,7 +88,7 @@ export default function ReleaseFeed(): React.JSX.Element {
       const stampB = getBuildStamp(b.tagName);
       return stampB.localeCompare(stampA);
     });
-  }, [releases]);
+  }, [releases, pinnedFolder]);
 
   const totalDownloads = React.useMemo(() => {
     return releases.reduce((sum: number, r: Release) => sum + (r.downloads || 0), 0);
@@ -199,15 +184,18 @@ export default function ReleaseFeed(): React.JSX.Element {
             latestReleasesPerModel.map((release, idx) => {
               const codenameLower = release.codename.toLowerCase();
               const changelogKey = `${release.codename}-${release.version}`.toLowerCase();
-              const changelogUrl = changelogLinks[changelogKey];
-              const hasChangelog = Boolean(changelogUrl);
-              const targetUrl = hasChangelog ? changelogUrl : release.htmlUrl;
+              const latestPath = latestLinks[codenameLower];
+              const hasChangelog = Boolean(
+                latestPath && latestPath.toLowerCase().endsWith(`/${changelogKey}`),
+              );
+              const targetUrl = hasChangelog ? latestPath : release.htmlUrl;
               const devInfo = getDeviceNameInfo(release.codename);
               const isCmf = devInfo?.brand === 'CMF';
               const hasThumb = KNOWN_CODENAMES.has(codenameLower) && !imgErrors[codenameLower];
+              const isPinned = pinnedFolder === codenameLower;
 
               return (
-                <div key={release.id} className={styles.consoleLine}>
+                <div key={release.id} className={clsx(styles.consoleLine, isPinned && styles.consoleLinePinned)}>
                   <span className={clsx(styles.timeLag, idx === 0 && styles.timeLagActive)} suppressHydrationWarning>
                     {getTimeLag(release.publishedAt)}
                   </span>
@@ -241,12 +229,34 @@ export default function ReleaseFeed(): React.JSX.Element {
                         {devInfo.name}
                       </span>
                     )}
-                    <span className={clsx(styles.messageText, idx === 0 && styles.messageTextLatest)}>
-                      <span className={idx === 0 ? styles.buildTextLatest : styles.buildText}>
-                        {release.name}
+                    <span className={styles.releaseBody}>
+                      <span className={clsx(styles.messageText, idx === 0 && styles.messageTextLatest)}>
+                        <span className={idx === 0 ? styles.buildTextLatest : styles.buildText}>
+                          {release.name}
+                        </span>
                       </span>
                     </span>
                   </Link>
+                  <button
+                    type="button"
+                    className={clsx(styles.pinBtn, isPinned && styles.pinBtnActive)}
+                    onClick={() => {
+                      if (isPinned) {
+                        setPinnedDevice(null);
+                      } else {
+                        setPinnedDevice(codenameLower);
+                        consoleBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                      }
+                    }}
+                    aria-pressed={isPinned}
+                    aria-label={isPinned ? `Unpin ${devInfo?.name || release.codename}` : `Pin ${devInfo?.name || release.codename} as my device`}
+                    title={isPinned ? 'Unpin device' : 'Pin as My Device'}
+                  >
+                    <svg viewBox="0 0 24 24" width={isPinned ? 13 : 12} height={isPinned ? 13 : 12} fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 17v5" />
+                      <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                    </svg>
+                  </button>
                   <a
                     href={release.htmlUrl}
                     target="_blank"

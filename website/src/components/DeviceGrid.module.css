@@ -1,22 +1,8 @@
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 1.15rem;
   margin: 1.25rem 0 2rem;
-}
-
-@media (max-width: 1150px) {
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-@media (max-width: 600px) {
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
 }
 
 .card {
@@ -203,6 +189,66 @@
   color: #FF4D52;
 }
 
+.cardPinned {
+  border-color: var(--text-accent-danger, #D71920);
+}
+
+.pinBtn {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card) / 0.85);
+  color: var(--ifm-color-content-muted);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.64rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.pinBtn:not(.pinBtnActive):hover {
+  color: var(--ifm-color-content);
+  border-color: hsl(var(--foreground) / 0.3);
+}
+
+.pinBtn:focus-visible {
+  outline: 2px solid var(--text-accent-danger, #D71920);
+  outline-offset: 2px;
+}
+
+.pinBtn.pinBtnActive {
+  color: var(--text-accent-danger, #D71920);
+  border-color: rgba(215, 25, 32, 0.45);
+  background-color: #fef2f2;
+}
+
+.pinBtn.pinBtnActive:hover {
+  color: var(--text-accent-danger, #D71920);
+  border-color: rgba(215, 25, 32, 0.7);
+  background-color: #fee2e2;
+}
+
+[data-theme='dark'] .pinBtn.pinBtnActive {
+  color: var(--text-accent-danger, #FF4D52);
+  border-color: rgba(255, 77, 82, 0.48);
+  background-color: #261314;
+}
+
+[data-theme='dark'] .pinBtn.pinBtnActive:hover {
+  color: var(--text-accent-danger, #FF4D52);
+  border-color: rgba(255, 77, 82, 0.72);
+  background-color: #361819;
+}
+
 .sectionHeader {
   font-family: var(--ifm-font-family-base);
   font-size: 1.02rem;
@@ -306,6 +352,7 @@
 
 .deviceImage {
   height: 84%;
+  width: auto;
   max-width: 84%;
   object-fit: contain;
   display: block;

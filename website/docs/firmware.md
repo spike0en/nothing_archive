@@ -39,6 +39,7 @@ By using this archive, users acknowledge and accept these terms:
 :::
 
 import PartitionExplorer from '@site/src/components/PartitionExplorer/PartitionExplorer';
+import FirmwareFilterBar from '@site/src/components/FirmwareFilterBar';
 
 ## Categorization
 
@@ -84,6 +85,8 @@ When logical archives are not attached to a release, download the official Full 
 ## Downloads
 
 Select your device model to access its Release Index.
+
+<FirmwareFilterBar />
 
 ### Nothing Phone Series
 

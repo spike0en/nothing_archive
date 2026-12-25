@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from '@docusaurus/Link';
 import { usePluginData } from '@docusaurus/useGlobalData';
-import { FaTimes } from 'react-icons/fa';
+import { FaChevronLeft, FaChevronRight, FaXmark } from 'react-icons/fa6';
 import clsx from 'clsx';
+import { useClickOutside } from '../utils/useClickOutside';
+import { usePinnedDevice } from '../utils/usePinnedDevice';
 import styles from './AnnouncementBanner.module.css';
 
 interface ChangelogEntry {
@@ -13,17 +15,18 @@ interface ChangelogEntry {
 
 interface ChangelogsPluginData {
   changelogs?: ChangelogEntry[];
-  changelogLinks?: Record<string, string>;
 }
 
 const DISMISS_KEY = 'na_dismissed_announcement_tag';
+const ROTATION_INTERVAL_MS = 6500;
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 function parseDismissedTags(key: string): string[] {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return [];
     if (raw.startsWith('[')) {
-      const parsed = JSON.parse(raw);
+      const parsed: string[] = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
     }
     return [raw];
@@ -32,25 +35,36 @@ function parseDismissedTags(key: string): string[] {
   }
 }
 
-/**
- * Evaluates changelog commit recency against a 7-day threshold and presents an animated rotating ticker for multiple releases.
- */
 export default function AnnouncementBanner(): React.JSX.Element | null {
   // SAFETY: Provided by local changelogs-plugin in docusaurus.config.ts
   const pluginData = usePluginData('changelogs-plugin') as ChangelogsPluginData | undefined;
   const allChangelogs = pluginData?.changelogs || [];
+  const { pinnedFolder } = usePinnedDevice();
 
   const [releases, setReleases] = useState<ChangelogEntry[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [isDismissed, setIsDismissed] = useState<boolean>(true);
   const [isDismissing, setIsDismissing] = useState<boolean>(false);
+  const [isListOpen, setIsListOpen] = useState<boolean>(false);
+  const [rotationTick, setRotationTick] = useState<number>(0);
+
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const pickerBtnRef = useRef<HTMLButtonElement>(null);
+  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useClickOutside(wrapperRef, () => setIsListOpen(false), isListOpen);
+
+  useEffect(() => {
+    return () => {
+      if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!allChangelogs || allChangelogs.length === 0) return;
 
-    // Restrict announcements to builds released within the last 7 calendar days.
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const sevenDaysAgo = Date.now() - SEVEN_DAYS_MS;
     const recentReleases = allChangelogs.filter((entry) => {
       const pubTime = new Date(entry.publishedAt).getTime();
       return pubTime >= sevenDaysAgo;
@@ -62,52 +76,111 @@ export default function AnnouncementBanner(): React.JSX.Element | null {
     );
 
     if (nonDismissed.length > 0) {
-      setReleases(nonDismissed);
-      // 3-second delay prevents layout shifts and lets above-the-fold content settle first.
-      const timer = setTimeout(() => {
-        setIsDismissed(false);
-      }, 3000);
-      return () => clearTimeout(timer);
+      const matchesPinned = (tag: string) => {
+        if (!pinnedFolder) return false;
+        const lower = tag.toLowerCase();
+        return lower.startsWith(`${pinnedFolder}-`) || lower.startsWith(`${pinnedFolder}_`);
+      };
+      const sorted = pinnedFolder
+        ? [...nonDismissed].sort((a, b) => {
+            const aMatch = matchesPinned(a.tagName);
+            const bMatch = matchesPinned(b.tagName);
+            if (aMatch !== bMatch) return aMatch ? -1 : 1;
+            return 0;
+          })
+        : nonDismissed;
+      setReleases(sorted);
+      setCurrentIndex(0);
+      setIsDismissed(false);
     } else {
       setIsDismissed(true);
     }
-  }, [allChangelogs]);
+  }, [allChangelogs, pinnedFolder]);
 
-  // 6.5-second rotation provides sufficient reading time per release before cycling.
+  // Reset the rotation interval on manual navigation so the active item stays readable.
   useEffect(() => {
-    if (releases.length <= 1 || isPaused || isDismissed) return;
+    if (releases.length <= 1 || isPaused || isDismissed || isListOpen) return;
 
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % releases.length);
-    }, 6500);
+    }, ROTATION_INTERVAL_MS);
 
     return () => clearInterval(interval);
-  }, [releases.length, isPaused, isDismissed]);
+  }, [releases.length, isPaused, isDismissed, isListOpen, rotationTick]);
 
-  const handleDismiss = (e: React.MouseEvent) => {
+  const goToIndex = useCallback(
+    (index: number) => {
+      if (releases.length === 0) return;
+      const wrapped = ((index % releases.length) + releases.length) % releases.length;
+      setCurrentIndex(wrapped);
+      setRotationTick((t) => t + 1);
+    },
+    [releases.length]
+  );
+
+  const handlePrev = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      goToIndex(currentIndex - 1);
+    },
+    [currentIndex, goToIndex]
+  );
+
+  const handleNext = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.stopPropagation();
+      goToIndex(currentIndex + 1);
+    },
+    [currentIndex, goToIndex]
+  );
+
+  const handleDismiss = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (releases && releases.length > 0) {
-      const previouslyDismissed = parseDismissedTags(DISMISS_KEY);
-      const newlyDismissed = releases.map((r) => r.tagName);
-      const merged = Array.from(new Set([...previouslyDismissed, ...newlyDismissed]));
-      localStorage.setItem(DISMISS_KEY, JSON.stringify(merged));
+    if (releases.length === 0) return;
 
-      setIsDismissing(true);
-      // 400ms matches the CSS exit transition duration.
-      setTimeout(() => {
-        setIsDismissed(true);
-      }, 400);
+    const previouslyDismissed = parseDismissedTags(DISMISS_KEY);
+    const newlyDismissed = releases.map((r) => r.tagName);
+    const merged = Array.from(new Set([...previouslyDismissed, ...newlyDismissed]));
+    try {
+      localStorage.setItem(DISMISS_KEY, JSON.stringify(merged));
+    } catch {
+      // Ignore storage write failures in restricted browsing modes.
+    }
+
+    setIsListOpen(false);
+    setIsDismissing(true);
+    if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
+    // 250ms matches the opacity and transform exit transition.
+    dismissTimerRef.current = setTimeout(() => {
+      setIsDismissed(true);
+    }, 250);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && isListOpen) {
+      e.preventDefault();
+      setIsListOpen(false);
+      pickerBtnRef.current?.focus();
+      return;
+    }
+    if (releases.length <= 1) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goToIndex(currentIndex - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goToIndex(currentIndex + 1);
     }
   };
 
-  if (isDismissed || releases.length === 0) {
-    return null;
-  }
-
+  const isVisible = !isDismissed && releases.length > 0;
   const currentRelease = releases[currentIndex] || releases[0];
+  const hasMultiple = releases.length > 1;
 
-  const handleTouchEndOrCancel = (e: React.TouchEvent) => {
+  const handleTouchEndOrCancel = (e: React.TouchEvent<HTMLDivElement>) => {
     setIsPaused(false);
     if (e.target instanceof HTMLElement) {
       e.target.blur();
@@ -115,45 +188,137 @@ export default function AnnouncementBanner(): React.JSX.Element | null {
   };
 
   return (
-    <div
-      className={clsx(styles.banner, isDismissing && styles.bannerDismissing)}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onFocus={() => setIsPaused(true)}
-      onBlur={() => setIsPaused(false)}
-      onTouchStart={() => setIsPaused(true)}
-      onTouchEnd={handleTouchEndOrCancel}
-      onTouchCancel={handleTouchEndOrCancel}
-    >
-      <div className={styles.container}>
-        <Link
-          to={currentRelease.path}
-          className={styles.content}
-          title={currentRelease.tagName}
+    <div className={styles.bannerSlot}>
+      {isVisible && currentRelease && (
+        <div
+          ref={wrapperRef}
+          className={clsx(styles.banner, isDismissing && styles.bannerDismissing)}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={(e) => {
+            if (!wrapperRef.current?.contains(e.relatedTarget)) {
+              setIsPaused(false);
+              setIsListOpen(false);
+            }
+          }}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={handleTouchEndOrCancel}
+          onTouchCancel={handleTouchEndOrCancel}
+          onKeyDown={handleKeyDown}
         >
-          <span className={styles.announcementTag}>📢</span>
-          <span key={currentRelease.tagName} className={styles.message}>
-            <span className={styles.buildName}>{currentRelease.tagName}</span>
-            <span className={styles.actionText}>
-              <span className={styles.actionFull}> available for download</span>
-              <span className={styles.actionShort}> available</span>
-            </span>
-          </span>
-          {releases.length > 1 && (
-            <span className={styles.tickerBadge} aria-label={`Update ${currentIndex + 1} of ${releases.length}`}>
-              {`${currentIndex + 1}/${releases.length}`}
-            </span>
+          <div className={styles.container}>
+            <Link
+              to={currentRelease.path}
+              className={styles.content}
+              title={currentRelease.tagName}
+              aria-label={`${currentRelease.tagName} available for download`}
+            >
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={styles.updateIcon}
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span key={currentRelease.tagName} className={styles.message}>
+                <span className={styles.buildName}>{currentRelease.tagName}</span>
+                {pinnedFolder && (
+                  currentRelease.tagName.toLowerCase().startsWith(`${pinnedFolder}-`) ||
+                  currentRelease.tagName.toLowerCase().startsWith(`${pinnedFolder}_`)
+                ) && (
+                  <span className={styles.pinnedPill}>My Device</span>
+                )}
+                <span className={styles.actionText}> available for download</span>
+              </span>
+            </Link>
+
+            {hasMultiple && (
+              <div className={styles.tickerControls} role="group" aria-label="Announcement controls">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  className={styles.navBtn}
+                  aria-label="Previous announcement"
+                  title="Previous announcement"
+                >
+                  <FaChevronLeft size={9} aria-hidden="true" />
+                </button>
+                <button
+                  ref={pickerBtnRef}
+                  type="button"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setIsListOpen((prev) => !prev);
+                    setRotationTick((t) => t + 1);
+                  }}
+                  className={clsx(styles.tickerBadge, isListOpen && styles.tickerBadgeActive)}
+                  aria-expanded={isListOpen}
+                  aria-haspopup="true"
+                  aria-label={`${currentIndex + 1}/${releases.length} announcements`}
+                  title="Jump to announcement"
+                >
+                  {`${currentIndex + 1}/${releases.length}`}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className={styles.navBtn}
+                  aria-label="Next announcement"
+                  title="Next announcement"
+                >
+                  <FaChevronRight size={9} aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleDismiss}
+              className={styles.dismissBtn}
+              aria-label="Dismiss announcement"
+              title="Dismiss"
+            >
+              <FaXmark size={11} aria-hidden="true" />
+            </button>
+          </div>
+
+          {hasMultiple && isListOpen && (
+            <ul className={styles.pickerMenu} aria-label="Firmware announcements">
+              {releases.map((entry, idx) => {
+                const isActive = idx === currentIndex;
+                return (
+                  <li key={entry.tagName}>
+                    <button
+                      type="button"
+                      className={clsx(styles.pickerItem, isActive && styles.pickerItemActive)}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={() => {
+                        goToIndex(idx);
+                        setIsListOpen(false);
+                        pickerBtnRef.current?.focus();
+                      }}
+                    >
+                      <span className={styles.pickerIndex}>{`${idx + 1}/${releases.length}`}</span>
+                      <span className={styles.pickerTag}>{entry.tagName}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           )}
-        </Link>
-        <button
-          onClick={handleDismiss}
-          className={styles.dismissBtn}
-          aria-label="Dismiss announcement"
-          title="Dismiss"
-        >
-          <FaTimes size={10} aria-hidden="true" />
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

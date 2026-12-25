@@ -306,10 +306,11 @@ async function main() {
     fetchRepoStats(),
   ]);
 
-  // Run parse-devices and parse-showcase to extract local device and showcase metadata
   try {
     const { execSync } = require('child_process');
     execSync(`node "${path.join(__dirname, 'parse-devices.js')}"`, { stdio: 'inherit' });
+    execSync(`node "${path.join(__dirname, 'parse-firmware.js')}"`, { stdio: 'inherit' });
+    execSync(`node "${path.join(__dirname, 'parse-changelogs.js')}"`, { stdio: 'inherit' });
     execSync(`node "${path.join(__dirname, 'parse-showcase.js')}"`, { stdio: 'inherit' });
   } catch (e) {
     console.error(`[prefetch] local parsers failed: ${e.message}`);
@@ -331,10 +332,15 @@ async function main() {
             headers: { 'User-Agent': 'Mozilla/5.0' },
             signal: AbortSignal.timeout(5000),
           });
-          const contentType = res.headers.get('content-type') || '';
-          if (res.ok && contentType.startsWith('image/')) {
+          const contentType = (res.headers.get('content-type') || '').toLowerCase();
+          const ext = contentType.includes('image/webp')
+            ? '.webp'
+            : contentType.includes('image/png')
+              ? '.png'
+              : '';
+          if (res.ok && ext) {
             const buf = Buffer.from(await res.arrayBuffer());
-            fs.writeFileSync(destWebp, buf);
+            fs.writeFileSync(path.join(iconsDir, `${pkg}${ext}`), buf);
           }
         }
       }

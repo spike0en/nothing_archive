@@ -54,7 +54,8 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  height: 22px;
+  height: 24px;
+  min-height: 24px;
   line-height: 1;
   padding: 0 0.55rem;
   border-radius: var(--radius-pill, 999px);
@@ -240,7 +241,7 @@
   align-items: center;
   color: inherit;
   display: grid;
-  grid-template-columns: 7rem minmax(0, 1fr);
+  grid-template-columns: 8.3rem minmax(0, 1fr);
   flex: 1;
   gap: 0.5rem;
   min-width: 0;
@@ -303,8 +304,8 @@
 .deviceBadge {
   grid-column: 1;
   justify-self: start;
-  display: inline-flex;
-  align-items: center;
+  display: inline-block;
+  line-height: 1.35;
   max-width: 100%;
   padding: 0.1rem 0.45rem;
   border-radius: var(--radius-pill, 999px);
@@ -322,8 +323,16 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
-.messageText {
+.releaseBody {
   grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.messageText {
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -343,6 +352,80 @@
   font-family: var(--ifm-font-family-base);
   font-size: 0.72rem;
   transition: color 0.15s ease;
+}
+
+.consoleLinePinned {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme='dark'] .consoleLinePinned {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.pinBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ifm-color-content-muted);
+  cursor: pointer;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pinBtn:not(.pinBtnActive):hover {
+  opacity: 1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ifm-color-content);
+}
+
+[data-theme='dark'] .pinBtn:not(.pinBtnActive):hover {
+  background: transparent;
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.pinBtn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--text-accent-danger, #D71920);
+  outline-offset: 2px;
+}
+
+.pinBtn.pinBtnActive {
+  opacity: 1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-accent-danger, #D71920);
+}
+
+.pinBtn.pinBtnActive:hover {
+  opacity: 1;
+  background: transparent;
+  border-color: transparent;
+  color: #b6151a;
+}
+
+[data-theme='dark'] .pinBtn.pinBtnActive {
+  opacity: 1;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-accent-danger, #FF4D52);
+}
+
+[data-theme='dark'] .pinBtn.pinBtnActive:hover {
+  opacity: 1;
+  background: transparent;
+  border-color: transparent;
+  color: #ff6b6f;
 }
 
 .downloadIconBtn {
@@ -461,6 +544,58 @@
   100% { transform: scaleX(0) translateX(100%); }
 }
 
+@media screen and (min-width: 1025px) and (max-width: 1220px) {
+  .container {
+    padding: 1.1rem;
+  }
+
+  .consoleLine {
+    gap: 0.35rem;
+  }
+
+  .consoleLine:not(:last-child)::after {
+    left: 2.35rem;
+  }
+
+  .timeLag {
+    width: 2rem;
+    font-size: 0.68rem;
+  }
+
+  .phoneCutoutImg,
+  .phoneCutoutFallback {
+    width: 20px;
+    height: 20px;
+  }
+
+  .releaseLink {
+    grid-template-columns: 7.45rem minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+
+  .deviceBadge {
+    padding: 0.08rem 0.38rem;
+    font-size: 0.64rem;
+  }
+
+  .buildText,
+  .buildTextLatest {
+    font-size: 0.68rem;
+  }
+
+  .pinBtn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  .downloadIconBtn {
+    width: 24px;
+    height: 24px;
+  }
+}
+
 @media screen and (max-width: 768px) {
   .container {
     padding: 1.25rem;
@@ -500,8 +635,9 @@
   }
 
   .metricPill {
-    height: 20px;
-    padding: 0 0.4rem;
+    height: 24px;
+    min-height: 24px;
+    padding: 0 0.45rem;
     font-size: 0.65rem;
     gap: 0.25rem;
     line-height: 1;
@@ -524,17 +660,17 @@
   }
 
   .consoleLine {
-    gap: 0.35rem;
+    gap: 0.25rem;
     padding: 0.36rem 0;
   }
 
   .consoleLine:not(:last-child)::after {
-    left: 2.5rem;
+    left: 2.2rem;
     right: 0;
   }
 
   .timeLag {
-    width: 2.15rem;
+    width: 1.95rem;
   }
 
   .phoneCutoutImg,
@@ -544,8 +680,16 @@
   }
 
   .releaseLink {
-    grid-template-columns: 5.8rem minmax(0, 1fr);
-    gap: 0.35rem;
+    display: grid;
+    grid-template-columns: 7.25rem minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .pinBtn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
   }
 
   .buildText,
@@ -554,8 +698,8 @@
   }
 
   .deviceBadge {
-    padding: 0.08rem 0.35rem;
-    font-size: 0.64rem;
+    padding: 0.08rem 0.36rem;
+    font-size: 0.62rem;
   }
 
   .downloadIconBtn {
@@ -565,5 +709,35 @@
 
   .downloadRing {
     stroke-width: 2.2;
+  }
+}
+
+@media screen and (max-width: 430px) {
+  .consoleLine {
+    gap: 0.22rem;
+  }
+
+  .consoleLine:not(:last-child)::after {
+    left: 1.92rem;
+  }
+
+  .timeLag {
+    width: 1.7rem;
+    font-size: 0.64rem;
+  }
+
+  .releaseLink {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    gap: 0.28rem;
+  }
+
+  .deviceBadge {
+    padding: 0.06rem 0.3rem;
+    font-size: 0.59rem;
+  }
+
+  .buildText,
+  .buildTextLatest {
+    font-size: 0.62rem;
   }
 }

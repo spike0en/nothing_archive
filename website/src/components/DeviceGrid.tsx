@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { usePluginData } from '@docusaurus/useGlobalData';
 import clsx from 'clsx';
+import { usePinnedDevice } from '../utils/usePinnedDevice';
 import styles from './DeviceGrid.module.css';
 
 interface ColorVariant {
@@ -23,7 +24,17 @@ import devicesData from '../data/devices-metadata.json';
 // SAFETY: Validated structure matching DeviceItem schema
 const devices: DeviceItem[] = devicesData as DeviceItem[];
 
-function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: string }): React.JSX.Element {
+function ModelCard({
+  device,
+  latestLink,
+  isPinned,
+  onTogglePin,
+}: {
+  device: DeviceItem;
+  latestLink: string;
+  isPinned: boolean;
+  onTogglePin: (codename: string) => void;
+}): React.JSX.Element {
   const resolvedLink = useBaseUrl(latestLink);
   const [selectedColor, setSelectedColor] = useState<ColorVariant | null>(
     device.variants.length > 0 ? device.variants[0] : null
@@ -37,7 +48,30 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
   const displayCodename = match ? match[2] : device.codename;
 
   return (
-    <article className={styles.card}>
+    <article className={clsx(styles.card, isPinned && styles.cardPinned)}>
+      <button
+        type="button"
+        className={clsx(styles.pinBtn, isPinned && styles.pinBtnActive)}
+        onClick={() => onTogglePin(device.codename)}
+        aria-pressed={isPinned}
+        aria-label={isPinned ? `Unpin ${displayName}` : `Pin ${displayName} as my device`}
+        title={isPinned ? 'Unpin device' : 'Pin as My Device'}
+      >
+        {isPinned ? (
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 17v5" />
+            <path d="M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89" />
+            <path d="m2 2 20 20" />
+            <path d="M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 17v5" />
+            <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+          </svg>
+        )}
+        {isPinned && <span>Unpin</span>}
+      </button>
       <div className={styles.modelContainer}>
         {selectedColor ? (
           <img
@@ -120,6 +154,7 @@ function ModelCard({ device, latestLink }: { device: DeviceItem; latestLink: str
 export default function DeviceGrid(): React.JSX.Element {
   // SAFETY: Validated by Docusaurus plugin contract
   const { latestLinks } = usePluginData('changelogs-plugin') as { latestLinks: Record<string, string> };
+  const { pinnedDevice, togglePinnedDevice } = usePinnedDevice();
 
   const sections = [
     { title: 'Nothing Phone Series', items: devices.filter(d => d.brand === 'Nothing' && d.series === 'number') },
@@ -139,6 +174,8 @@ export default function DeviceGrid(): React.JSX.Element {
                 key={device.codename}
                 device={device}
                 latestLink={latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`}
+                isPinned={pinnedDevice === device.codename.toLowerCase()}
+                onTogglePin={togglePinnedDevice}
               />
             ))}
           </div>
