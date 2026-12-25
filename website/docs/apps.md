@@ -510,6 +510,7 @@ Personal finance, budget managers, and expense tracking tools.
 | [Nothing Community App](https://github.com/Shaurya2295/Nothing-Community-App/) | Shaurya2295 | Mobile app for nothing.community |
 | [Nothing Compass](https://github.com/ISO53/Nothing-Compass) | ISO53 | Compass and Inclinometer in Nothing aesthetics |
 | [Nothing Gallery](https://github.com/jerichoi224/Nothing-Gallery) | jerichoi224 | Gallery app |
+| [Nothing Maps](https://github.com/jesus953/nothing-maps) | jesus953 | Nothing OS design inspired navigation app powered by OpenStreetMap |
 | [Nothing News](https://play.google.com/store/apps/details?id=com.nothing.news) | Mirko_ddd | News aggregator and updates reader for the Nothing community |
 | [Nothing News](https://github.com/DemonCodes-tech/Newsthing) | DemonCodes-tech | Personal news reader with topic collections, offline article saving, and headline summaries in a Nothing OS interface |
 | [Nothing Weather](https://play.google.com/store/apps/details?id=com.ApexCreator.nothing_weather) | Apex Creators | Minimalist weather application designed with Nothing OS aesthetics |
