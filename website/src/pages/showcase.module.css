@@ -21,12 +21,60 @@
 .header {
   position: relative;
   z-index: 1;
-  max-width: 820px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 2rem;
 }
 
 .headerLeft {
-  width: 100%;
+  max-width: 720px;
+}
+
+.submitTriggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 38px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: var(--ifm-heading-color);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.submitTriggerBtn:hover {
+  border-color: var(--text-accent-danger, #D71920);
+  color: var(--text-accent-danger, #D71920);
+}
+
+.shareSavedBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 26px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--text-accent-danger, #D71920);
+  background: transparent;
+  color: var(--text-accent-danger, #D71920);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submitTriggerBtn:focus-visible,
+.shareSavedBtn:focus-visible {
+  outline: 2px solid var(--nothing-red);
+  outline-offset: 2px;
 }
 
 .title {
@@ -161,7 +209,9 @@
 
 .clearSearchBtn {
   position: absolute;
-  right: 0.65rem;
+  right: 0.35rem;
+  min-width: 24px;
+  min-height: 24px;
   background: transparent;
   border: none;
   color: var(--ifm-color-emphasis-500);
@@ -444,7 +494,7 @@
   .toolbarActions {
     width: 100%;
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 0.4rem;
     justify-content: flex-start;
   }
@@ -460,6 +510,7 @@
 
   .customSortDropdown {
     flex: 0 0 auto;
+    margin-left: auto;
   }
 
   .sortTriggerLabel {
@@ -535,6 +586,9 @@
 .activeTag button {
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
   background: transparent;
   border: none;
   padding: 0;
@@ -553,7 +607,7 @@
   gap: 0.35rem;
   background: transparent;
   border: none;
-  color: var(--nothing-red);
+  color: var(--text-accent-danger, #D71920);
   font-family: var(--ifm-font-family-base);
   font-size: 0.74rem;
   font-weight: 600;
@@ -573,6 +627,12 @@
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 1.15rem;
   margin-bottom: 2.5rem;
+}
+
+@media (max-width: 768px) {
+  .searchInput {
+    font-size: 1rem;
+  }
 }
 
 @media (max-width: 640px) {
@@ -613,7 +673,7 @@
 
 .loadMoreBtn:hover {
   border-color: var(--nothing-red) !important;
-  color: var(--nothing-red) !important;
+  color: var(--text-accent-danger, #D71920) !important;
   background-color: rgba(215, 25, 32, 0.05);
 }
 
@@ -675,7 +735,7 @@
   border-radius: 999px;
   background: transparent;
   border: 1.5px solid var(--nothing-red) !important;
-  color: var(--nothing-red);
+  color: var(--text-accent-danger, #D71920);
   font-family: var(--ifm-font-family-base);
   font-size: 0.8rem;
   font-weight: 600;
@@ -773,8 +833,8 @@
 }
 
 [data-theme='dark'] .bannerButtonActive {
-  color: var(--nothing-red) !important;
-  border-color: var(--nothing-red) !important;
+  color: var(--text-accent-danger, #FF4D52) !important;
+  border-color: var(--text-accent-danger, #FF4D52) !important;
 }
 
 .bannerButtonActive:hover {

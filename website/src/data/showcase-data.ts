@@ -8,7 +8,7 @@ export type PlatformFilter = 'all' | 'android' | 'ios' | 'windows' | 'linux' | '
 
 export type DistributionFilter = 'all' | 'playStore' | 'openSource';
 
-export type SortMode = 'featured' | 'random' | 'az' | 'za' | 'category';
+export type SortMode = 'featured' | 'random' | 'az' | 'za' | 'category' | 'stars' | 'newest';
 
 export interface ShowcaseItem {
   id: string;
@@ -42,6 +42,11 @@ export interface ShowcaseItem {
   featured?: boolean;
   isPaid?: boolean;
   price?: string;
+  stars?: number;
+  license?: string;
+  archived?: boolean;
+  stale?: boolean;
+  addedAt?: string;
 }
 
 export interface SubCategoryOption {
@@ -173,13 +178,23 @@ const rawCategories = (
 ) as Record<SourceFilter, CategoryOption[]>;
 export const CATEGORIES_BY_SOURCE: Record<SourceFilter, CategoryOption[]> = rawCategories;
 
+/** Mulberry32 deterministic PRNG for unbiased seeded shuffling. */
+function createSeededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /** Deterministic Fisher-Yates shuffle when a seed is provided. */
 export function shuffleItems<T>(array: T[], seed?: number): T[] {
   const result = [...array];
+  const nextRand = seed !== undefined ? createSeededRandom(seed) : Math.random;
   for (let i = result.length - 1; i > 0; i--) {
-    const j = seed !== undefined
-      ? Math.floor((Math.sin(seed + i) * 10000) % 1 * (i + 1) + (i + 1)) % (i + 1)
-      : Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(nextRand() * (i + 1));
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;

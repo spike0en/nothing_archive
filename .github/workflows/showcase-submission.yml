@@ -1,0 +1,124 @@
+name: Showcase Submission PR
+
+on:
+  repository_dispatch:
+    types: [showcase-submission]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: showcase-submission
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check open PR queue cap
+        id: queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COUNT=$(gh pr list --state open --limit 100 --json headRefName --jq '[.[] | select(.headRefName | startswith("showcase/add-"))] | length')
+          echo "Open showcase PR count: $COUNT"
+          if [ "$COUNT" -ge 15 ]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            echo "Submission queue cap (15) reached. Skipping dispatch."
+          else
+            echo "full=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        if: steps.queue.outputs.full != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Write submission payload
+        if: steps.queue.outputs.full != 'true'
+        id: payload
+        env:
+          DISPATCH_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+          const payload = JSON.parse(process.env.DISPATCH_PAYLOAD || '{}');
+          fs.writeFileSync('/tmp/submission.json', JSON.stringify(payload, null, 2));
+          EOF
+
+      - name: Insert sorted showcase entry
+        if: steps.queue.outputs.full != 'true'
+        id: insert
+        run: |
+          set +e
+          node website/scripts/add-showcase-entry.js --payload /tmp/submission.json --write > /tmp/insert_out.json 2> /tmp/insert_err.log
+          STATUS=$?
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            RESULT=$(cat /tmp/insert_out.json)
+          else
+            RESULT=$(cat /tmp/insert_err.log /tmp/insert_out.json)
+            echo "$RESULT"
+          fi
+          DELIM="EOF_$(openssl rand -hex 8)"
+          echo "status=$STATUS" >> "$GITHUB_OUTPUT"
+          {
+            echo "result<<$DELIM"
+            echo "$RESULT"
+            echo "$DELIM"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Fail on non-duplicate error
+        if: steps.queue.outputs.full != 'true' && steps.insert.outputs.status != '0' && steps.insert.outputs.status != '2'
+        run: exit 1
+
+      - name: Stop cleanly on duplicate submission
+        if: steps.queue.outputs.full != 'true' && steps.insert.outputs.status == '2'
+        run: |
+          echo "Duplicate entry skipped. No PR created."
+          exit 0
+
+      - name: Validate showcase parser
+        if: steps.queue.outputs.full != 'true' && steps.insert.outputs.status == '0'
+        run: node website/scripts/parse-showcase.js --offline
+
+      - name: Create branch, commit, and open PR
+        if: steps.queue.outputs.full != 'true' && steps.insert.outputs.status == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT_JSON: ${{ steps.insert.outputs.result }}
+          SHORT_ID: ${{ github.run_id }}
+        run: |
+          FILE=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).file)")
+          SLUG=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).slug)")
+          NAME=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).name)")
+          CAT=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).category)")
+          SUB=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).subCategory || '')")
+          ROW=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).row)")
+          TARGET_BRANCH="showcase/add-${SLUG}-${SHORT_ID}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -b "$TARGET_BRANCH"
+          git add "$FILE"
+          MSG=$(node -e "const p='docs(showcase): Add '; const n=process.argv[1]||''; const max=72-p.length; console.log(p+(n.length>max?n.slice(0,max-3).trimEnd()+'...':n));" "$NAME")
+          printf "%s\n" "$MSG" > /tmp/commit_msg.txt
+          git commit -s -F /tmp/commit_msg.txt
+          git push origin "$TARGET_BRANCH"
+
+          SECTION="$CAT"
+          if [ -n "$SUB" ]; then
+            SECTION="${CAT} / ${SUB}"
+          fi
+
+          PR_BODY=$(printf "Automated showcase submission.\n\n- Target file: \`%s\`\n- Section: \`%s\`\n- Duplicate check: passed\n\n\`\`\`markdown\n%s\n\`\`\`\n" "$FILE" "$SECTION" "$ROW")
+          gh pr create --base main --head "$TARGET_BRANCH" --title "$MSG" --body "$PR_BODY"

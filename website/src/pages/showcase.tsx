@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback, useDeferredValue, Suspense } from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import { useHistory, useLocation } from '@docusaurus/router';
@@ -15,12 +15,20 @@ import {
   FaArrowDownZA,
   FaFolder,
   FaCrown,
+  FaBookmark,
+  FaStar,
+  FaClock,
+  FaPlus,
+  FaShareNodes,
 } from 'react-icons/fa6';
 import clsx from 'clsx';
 import ShowcaseCard from '../components/ShowcaseCard';
 import ShowcaseSidebar from '../components/ShowcaseSidebar';
 import { LuPanelLeft } from 'react-icons/lu';
 import ShowcaseFilterDrawer from '../components/ShowcaseFilterDrawer';
+import { useShowcaseBookmarks } from '../utils/useShowcaseBookmarks';
+
+const LazyShowcaseSubmitModal = React.lazy(() => import('../components/ShowcaseSubmitModal'));
 import {
   ALL_SHOWCASE_ITEMS,
   FEATURED_COUNT,
@@ -54,6 +62,8 @@ interface SortOption {
 
 const SORT_OPTIONS: SortOption[] = [
   { id: 'random', label: 'Random', icon: <FaShuffle size={12} /> },
+  { id: 'newest', label: 'Latest Added', icon: <FaClock size={12} /> },
+  { id: 'stars', label: 'Stars', icon: <FaStar size={12} /> },
   { id: 'az', label: 'Title (A → Z)', icon: <FaArrowDownAZ size={12} /> },
   { id: 'za', label: 'Title (Z → A)', icon: <FaArrowDownZA size={12} /> },
   { id: 'category', label: 'Category', icon: <FaFolder size={12} /> },
@@ -61,6 +71,8 @@ const SORT_OPTIONS: SortOption[] = [
 
 interface ShowcaseUrlState {
   onlyFeatured: boolean;
+  onlySaved: boolean;
+  savedSlugs: string[];
   source: SourceFilter;
   pricing: PricingFilter;
   category: string;
@@ -88,15 +100,32 @@ function isSortMode(value: string | null): value is SortMode {
   return (
     value === 'random' ||
     value === 'featured' ||
+    value === 'newest' ||
+    value === 'stars' ||
     value === 'az' ||
     value === 'za' ||
     value === 'category'
   );
 }
 
+const VALID_SHOWCASE_SLUGS = new Set(ALL_SHOWCASE_ITEMS.map((item) => item.slug));
+
 function parseUrlState(searchStr: string): ShowcaseUrlState {
   const params = new URLSearchParams(searchStr);
   const onlyFeatured = params.get('featured') === 'true';
+  const rawSaved = params.get('saved');
+  const savedSlugs =
+    rawSaved && rawSaved !== 'true'
+      ? Array.from(
+          new Set(
+            rawSaved
+              .split(',')
+              .map((s) => s.trim())
+              .filter((s) => s && VALID_SHOWCASE_SLUGS.has(s)),
+          ),
+        ).slice(0, VALID_SHOWCASE_SLUGS.size)
+      : [];
+  const onlySaved = rawSaved === 'true' || savedSlugs.length > 0;
 
   const rawSource = params.get('source') || params.get('type');
   const source: SourceFilter = rawSource === 'apps' || rawSource === 'projects' ? rawSource : 'all';
@@ -124,6 +153,8 @@ function parseUrlState(searchStr: string): ShowcaseUrlState {
 
   return {
     onlyFeatured,
+    onlySaved,
+    savedSlugs,
     source,
     pricing,
     category,
@@ -139,6 +170,8 @@ function parseUrlState(searchStr: string): ShowcaseUrlState {
 function buildUrlSearch(state: ShowcaseUrlState): string {
   const params = new URLSearchParams();
   if (state.onlyFeatured) params.set('featured', 'true');
+  if (state.savedSlugs.length > 0) params.set('saved', state.savedSlugs.join(','));
+  else if (state.onlySaved) params.set('saved', 'true');
   if (state.source !== 'all') params.set('source', state.source);
   if (state.source === 'apps' && state.pricing !== 'all') params.set('pricing', state.pricing);
   if (state.category !== 'all') params.set('category', state.category);
@@ -374,18 +407,22 @@ export default function ShowcasePage(): React.JSX.Element {
   const history = useHistory();
   const location = useLocation();
 
-  const initialUrlState = useMemo(() => parseUrlState(location.search), []);
-
-  const [onlyFeatured, setOnlyFeaturedState] = useState<boolean>(initialUrlState.onlyFeatured);
-  const [source, setSourceState] = useState<SourceFilter>(initialUrlState.source);
-  const [pricing, setPricingState] = useState<PricingFilter>(initialUrlState.pricing);
-  const [selectedCategory, setSelectedCategoryState] = useState<string>(initialUrlState.category);
-  const [selectedSubCategory, setSelectedSubCategoryState] = useState<string>(initialUrlState.subCategory);
-  const [selectedPlatform, setSelectedPlatformState] = useState<PlatformFilter>(initialUrlState.platform);
-  const [selectedDistribution, setSelectedDistributionState] = useState<DistributionFilter>(initialUrlState.distribution);
-  const [selectedDeveloper, setSelectedDeveloperState] = useState<string | null>(initialUrlState.developer);
-  const [searchQuery, setSearchQueryState] = useState<string>(initialUrlState.search);
-  const [sortMode, setSortModeState] = useState<SortMode>(initialUrlState.sort);
+  const { bookmarks, toggleBookmark, importBookmarks } = useShowcaseBookmarks();
+  const [onlyFeatured, setOnlyFeaturedState] = useState<boolean>(false);
+  const [onlySaved, setOnlySavedState] = useState<boolean>(false);
+  const [savedSlugs, setSavedSlugsState] = useState<string[]>([]);
+  const [isSubmitOpen, setIsSubmitOpen] = useState<boolean>(false);
+  const [shareCopied, setShareCopied] = useState<boolean>(false);
+  const [source, setSourceState] = useState<SourceFilter>('all');
+  const [pricing, setPricingState] = useState<PricingFilter>('all');
+  const [selectedCategory, setSelectedCategoryState] = useState<string>('all');
+  const [selectedSubCategory, setSelectedSubCategoryState] = useState<string>('all');
+  const [selectedPlatform, setSelectedPlatformState] = useState<PlatformFilter>('all');
+  const [selectedDistribution, setSelectedDistributionState] = useState<DistributionFilter>('all');
+  const [selectedDeveloper, setSelectedDeveloperState] = useState<string | null>(null);
+  const [searchQuery, setSearchQueryState] = useState<string>('');
+  const [sortMode, setSortModeState] = useState<SortMode>('random');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
 
   // Start with deterministic SSR seed (42) to prevent hydration mismatch; mount effect restores session seed.
   const [shuffleSeed, setShuffleSeed] = useState<number>(42);
@@ -393,11 +430,41 @@ export default function ShowcasePage(): React.JSX.Element {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const stateRef = useRef<ShowcaseUrlState>({
+    onlyFeatured: false,
+    onlySaved: false,
+    savedSlugs: [],
+    source: 'all',
+    pricing: 'all',
+    category: 'all',
+    subCategory: 'all',
+    platform: 'all',
+    distribution: 'all',
+    developer: null,
+    search: '',
+    sort: 'random',
+  });
+  stateRef.current = {
+    onlyFeatured,
+    onlySaved,
+    savedSlugs,
+    source,
+    pricing,
+    category: selectedCategory,
+    subCategory: selectedSubCategory,
+    platform: selectedPlatform,
+    distribution: selectedDistribution,
+    developer: selectedDeveloper,
+    search: searchQuery,
+    sort: sortMode,
+  };
 
   // Synchronize state when browser navigation events (Back/Forward) update location.search
   useEffect(() => {
     const parsed = parseUrlState(location.search);
     setOnlyFeaturedState(parsed.onlyFeatured);
+    setOnlySavedState(parsed.onlySaved);
+    setSavedSlugsState(parsed.savedSlugs);
     setSourceState(parsed.source);
     setPricingState(parsed.pricing);
     setSelectedCategoryState(parsed.category);
@@ -428,27 +495,18 @@ export default function ShowcasePage(): React.JSX.Element {
     });
   }, [location.search]);
 
-  // Commits filter changes to state and updates browser history stack
+  // Uses stateRef so callback identity stays stable across filter changes.
   const applyState = useCallback(
     (
       updater: (prev: ShowcaseUrlState) => ShowcaseUrlState,
       options?: { replace?: boolean }
     ) => {
-      const current: ShowcaseUrlState = {
-        onlyFeatured,
-        source,
-        pricing,
-        category: selectedCategory,
-        subCategory: selectedSubCategory,
-        platform: selectedPlatform,
-        distribution: selectedDistribution,
-        developer: selectedDeveloper,
-        search: searchQuery,
-        sort: sortMode,
-      };
-      const next = updater(current);
+      const next = updater(stateRef.current);
+      stateRef.current = next;
 
       setOnlyFeaturedState(next.onlyFeatured);
+      setOnlySavedState(next.onlySaved);
+      setSavedSlugsState(next.savedSlugs);
       setSourceState(next.source);
       setPricingState(next.pricing);
       setSelectedCategoryState(next.category);
@@ -468,21 +526,7 @@ export default function ShowcasePage(): React.JSX.Element {
         }
       }
     },
-    [
-      history,
-      location.pathname,
-      location.search,
-      onlyFeatured,
-      source,
-      pricing,
-      selectedCategory,
-      selectedSubCategory,
-      selectedPlatform,
-      selectedDistribution,
-      selectedDeveloper,
-      searchQuery,
-      sortMode,
-    ]
+    [history, location.pathname, location.search]
   );
 
   // Compute item counts for each catalog source partition
@@ -554,6 +598,8 @@ export default function ShowcasePage(): React.JSX.Element {
     const timer = setTimeout(() => {
       const nextState: ShowcaseUrlState = {
         onlyFeatured,
+        onlySaved,
+        savedSlugs,
         source,
         pricing: pricing,
         category: selectedCategory,
@@ -574,6 +620,8 @@ export default function ShowcasePage(): React.JSX.Element {
   }, [
     searchQuery,
     onlyFeatured,
+    onlySaved,
+    savedSlugs,
     source,
     pricing,
     selectedCategory,
@@ -591,6 +639,25 @@ export default function ShowcasePage(): React.JSX.Element {
   const sortedBaseItems = useMemo<ShowcaseItem[]>(() => {
     const list = [...ALL_SHOWCASE_ITEMS];
 
+    if (sortMode === 'newest') {
+      return list.sort((a, b) => {
+        const cmp = (b.addedAt || '').localeCompare(a.addedAt || '');
+        if (cmp !== 0) return cmp;
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+      });
+    }
+    if (sortMode === 'stars') {
+      return list.sort((a, b) => {
+        const sa = a.stars ?? -1;
+        const sb = b.stars ?? -1;
+        if (sb !== sa) return sb - sa;
+        if (a.featured && !b.featured) return -1;
+        if (!a.featured && b.featured) return 1;
+        return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+      });
+    }
     if (sortMode === 'az') {
       return list.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
     }
@@ -632,6 +699,8 @@ export default function ShowcasePage(): React.JSX.Element {
       }
       return {
         onlyFeatured: false,
+        onlySaved: false,
+        savedSlugs: [],
         source: 'all',
         pricing: 'all',
         category: 'all',
@@ -655,6 +724,8 @@ export default function ShowcasePage(): React.JSX.Element {
   const handleResetFilters = useCallback(() => {
     applyState(() => ({
       onlyFeatured: false,
+      onlySaved: false,
+      savedSlugs: [],
       source: 'all',
       pricing: 'all',
       category: 'all',
@@ -675,6 +746,36 @@ export default function ShowcasePage(): React.JSX.Element {
     applyState((prev) => ({
       ...prev,
       onlyFeatured: !prev.onlyFeatured,
+    }));
+  };
+
+  const handleToggleSaved = () => {
+    applyState((prev) => ({
+      ...prev,
+      onlySaved: !prev.onlySaved,
+      savedSlugs: [],
+    }));
+  };
+
+  const handleShareSaved = async () => {
+    if (globalThis.navigator?.clipboard === undefined || bookmarks.size === 0) return;
+    const shareUrl = `${window.location.origin}${location.pathname}?saved=${Array.from(bookmarks).join(',')}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 1800);
+    } catch {
+      // Clipboard writes can fail in restricted browser contexts.
+    }
+  };
+
+  const handleImportShared = () => {
+    if (savedSlugs.length === 0) return;
+    importBookmarks(savedSlugs);
+    applyState((prev) => ({
+      ...prev,
+      onlySaved: true,
+      savedSlugs: [],
     }));
   };
 
@@ -772,11 +873,20 @@ export default function ShowcasePage(): React.JSX.Element {
 
   // Multi-dimensional filtering logic with relevance ranking for search and Editor's Choice boost
   const filteredItems = useMemo(() => {
-    const normalizedQuery = normalizeSearchText(searchQuery.trim());
+    const normalizedQuery = normalizeSearchText(deferredSearchQuery.trim());
     const searchTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+
+    const savedSlugSet = savedSlugs.length > 0 ? new Set(savedSlugs) : null;
 
     const matched = sortedBaseItems.filter((item) => {
       if (onlyFeatured && !item.featured) return false;
+      if (onlySaved) {
+        if (savedSlugSet) {
+          if (!savedSlugSet.has(item.slug)) return false;
+        } else if (!bookmarks.has(item.slug)) {
+          return false;
+        }
+      }
       if (source !== 'all' && item.source !== source) return false;
 
       if (source === 'apps' && pricing !== 'all') {
@@ -809,6 +919,7 @@ export default function ShowcasePage(): React.JSX.Element {
 
     const isFilterOrSearchActive =
       onlyFeatured ||
+      onlySaved ||
       source !== 'all' ||
       selectedCategory !== 'all' ||
       selectedSubCategory !== 'all' ||
@@ -817,8 +928,8 @@ export default function ShowcasePage(): React.JSX.Element {
       Boolean(selectedDeveloper) ||
       normalizedQuery.length > 0;
 
-    // Rank by search relevance (with Editor's Choice tie-breaking) unless explicit alphabetical/category sort is active
-    if (normalizedQuery && sortMode !== 'az' && sortMode !== 'za' && sortMode !== 'category') {
+    // Rank by search relevance only for default/featured sorts so explicit sorts are preserved.
+    if (normalizedQuery && (sortMode === 'random' || sortMode === 'featured')) {
       return [...matched].sort((a, b) => {
         const entryA = SHOWCASE_SEARCH_INDEX.get(a.id);
         const entryB = SHOWCASE_SEARCH_INDEX.get(b.id);
@@ -831,8 +942,8 @@ export default function ShowcasePage(): React.JSX.Element {
       });
     }
 
-    // Boost Editor's Choice items to the top when filters are active
-    if (isFilterOrSearchActive && sortMode !== 'category') {
+    // Boost Editor's Choice items to the top only for default/featured sorts when filters are active.
+    if (isFilterOrSearchActive && (sortMode === 'random' || sortMode === 'featured')) {
       return [...matched].sort((a, b) => {
         if (a.featured && !b.featured) return -1;
         if (!a.featured && b.featured) return 1;
@@ -845,6 +956,9 @@ export default function ShowcasePage(): React.JSX.Element {
   }, [
     sortedBaseItems,
     onlyFeatured,
+    onlySaved,
+    savedSlugs,
+    bookmarks,
     source,
     pricing,
     selectedCategory,
@@ -852,7 +966,7 @@ export default function ShowcasePage(): React.JSX.Element {
     selectedPlatform,
     selectedDistribution,
     selectedDeveloper,
-    searchQuery,
+    deferredSearchQuery,
     sortMode,
   ]);
 
@@ -861,6 +975,8 @@ export default function ShowcasePage(): React.JSX.Element {
     setVisibleCount(PAGE_SIZE);
   }, [
     onlyFeatured,
+    onlySaved,
+    savedSlugs,
     source,
     pricing,
     selectedCategory,
@@ -868,7 +984,7 @@ export default function ShowcasePage(): React.JSX.Element {
     selectedPlatform,
     selectedDistribution,
     selectedDeveloper,
-    searchQuery,
+    deferredSearchQuery,
     sortMode,
   ]);
 
@@ -884,6 +1000,7 @@ export default function ShowcasePage(): React.JSX.Element {
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (onlyFeatured) count++;
+    if (onlySaved) count++;
     if (source !== 'all') count++;
     if (source === 'apps' && pricing !== 'all') count++;
     if (selectedCategory !== 'all') count++;
@@ -895,6 +1012,7 @@ export default function ShowcasePage(): React.JSX.Element {
     return count;
   }, [
     onlyFeatured,
+    onlySaved,
     source,
     pricing,
     selectedCategory,
@@ -953,6 +1071,14 @@ export default function ShowcasePage(): React.JSX.Element {
                 Explore apps and projects built by the Nothing community.
               </p>
             </div>
+            <button
+              type="button"
+              onClick={() => setIsSubmitOpen(true)}
+              className={styles.submitTriggerBtn}
+            >
+              <FaPlus size={11} aria-hidden="true" />
+              <span>Submit App / Project</span>
+            </button>
           </header>
 
           {/* Main Showcase Layout: Desktop Left Sidebar + Right Catalog Grid */}
@@ -1047,6 +1173,23 @@ export default function ShowcasePage(): React.JSX.Element {
 
                   <button
                     type="button"
+                    role="checkbox"
+                    aria-checked={onlySaved}
+                    onClick={handleToggleSaved}
+                    className={clsx(
+                      styles.featuredToggle,
+                      onlySaved && styles.featuredToggleActive
+                    )}
+                    title="Show saved bookmarks"
+                    aria-label={`Saved (${bookmarks.size})`}
+                  >
+                    <FaBookmark size={11} />
+                    <span className={styles.featuredToggleLabel}>Saved</span>
+                    <span className={styles.featuredToggleCount}>{bookmarks.size}</span>
+                  </button>
+
+                  <button
+                    type="button"
                     onClick={() => setIsFilterDrawerOpen(true)}
                     className={clsx(
                       styles.filterBtnMobile,
@@ -1097,6 +1240,41 @@ export default function ShowcasePage(): React.JSX.Element {
                             <FaXmark size={9} />
                           </button>
                         </span>
+                      )}
+
+                      {onlySaved && (
+                        <span className={styles.activeTag}>
+                          <span>{savedSlugs.length > 0 ? `Shared (${savedSlugs.length})` : `Saved (${bookmarks.size})`}</span>
+                          <button
+                            type="button"
+                            onClick={handleToggleSaved}
+                            aria-label="Remove Saved filter"
+                          >
+                            <FaXmark size={9} />
+                          </button>
+                        </span>
+                      )}
+
+                      {savedSlugs.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleImportShared}
+                          className={styles.shareSavedBtn}
+                        >
+                          <FaBookmark size={10} />
+                          <span>Save to my list</span>
+                        </button>
+                      )}
+
+                      {onlySaved && savedSlugs.length === 0 && bookmarks.size > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleShareSaved}
+                          className={styles.shareSavedBtn}
+                        >
+                          <FaShareNodes size={10} />
+                          <span>{shareCopied ? 'Link copied' : 'Share saved'}</span>
+                        </button>
                       )}
 
                       {source !== 'all' && (
@@ -1236,6 +1414,8 @@ export default function ShowcasePage(): React.JSX.Element {
                         onSelectDeveloper={handleSelectDeveloper}
                         onSelectCategory={handleSelectTagCategory}
                         onSelectSubCategory={handleSelectTagSubCategory}
+                        isBookmarked={bookmarks.has(item.slug)}
+                        onToggleBookmark={toggleBookmark}
                       />
                     ))}
                   </div>
@@ -1340,6 +1520,15 @@ export default function ShowcasePage(): React.JSX.Element {
         totalMatches={filteredItems.length}
         hasActiveFilters={hasActiveFilters}
       />
+
+      {isSubmitOpen && (
+        <Suspense fallback={null}>
+          <LazyShowcaseSubmitModal
+            isOpen={isSubmitOpen}
+            onClose={() => setIsSubmitOpen(false)}
+          />
+        </Suspense>
+      )}
     </Layout>
   );
 }

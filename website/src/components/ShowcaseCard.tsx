@@ -16,6 +16,9 @@ import {
   FaGlobe,
   FaRocket,
   FaCode,
+  FaBookmark,
+  FaRegBookmark,
+  FaStar,
 } from 'react-icons/fa6';
 import clsx from 'clsx';
 import {
@@ -34,6 +37,15 @@ interface ShowcaseCardProps {
   onSelectDeveloper?: (devName: string) => void;
   onSelectCategory?: (categoryKey: string) => void;
   onSelectSubCategory?: (categoryKey: string, subCategoryKey: string) => void;
+  isBookmarked?: boolean;
+  onToggleBookmark?: (slug: string) => void;
+}
+
+function formatStars(count: number): string {
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(count >= 10000 ? 0 : 1)}k`;
+  }
+  return String(count);
 }
 
 interface PlatformDisplayInfo {
@@ -63,7 +75,7 @@ function getPlatformInfo(item: ShowcaseItem): PlatformDisplayInfo {
   return { key: 'platformWeb', icon: <FaGlobe size={13} />, title: 'Web App & Portal' };
 }
 
-export default function ShowcaseCard({
+function ShowcaseCard({
   item,
   className,
   selectedCategory,
@@ -72,6 +84,8 @@ export default function ShowcaseCard({
   onSelectDeveloper,
   onSelectCategory,
   onSelectSubCategory,
+  isBookmarked = false,
+  onToggleBookmark,
 }: ShowcaseCardProps): React.JSX.Element {
   const [imgError, setImgError] = useState(false);
   const platformInfo = getPlatformInfo(item);
@@ -173,6 +187,18 @@ export default function ShowcaseCard({
           >
             {platformInfo.icon}
           </span>
+          {onToggleBookmark && (
+            <button
+              type="button"
+              onClick={() => onToggleBookmark(item.slug)}
+              className={clsx(styles.bookmarkBtn, isBookmarked && styles.bookmarkBtnActive)}
+              aria-pressed={isBookmarked}
+              aria-label={isBookmarked ? `Remove ${item.title} from saved` : `Save ${item.title}`}
+              title={isBookmarked ? 'Remove from Saved' : 'Save bookmark'}
+            >
+              {isBookmarked ? <FaBookmark size={11} /> : <FaRegBookmark size={11} />}
+            </button>
+          )}
         </div>
       </div>
 
@@ -204,7 +230,7 @@ export default function ShowcaseCard({
             </span>
           )
         )}
-        {item.hasDistinctSubCategory && item.subCategory !== item.category && (
+        {Boolean(item.subCategory) && item.subCategory !== item.category && (
           onSelectSubCategory ? (
             <button
               type="button"
@@ -229,6 +255,27 @@ export default function ShowcaseCard({
               {item.subCategory}
             </span>
           )
+        )}
+        {item.stars !== undefined && (
+          <span className={clsx(styles.metaPill)} title={`${item.stars} GitHub stars`}>
+            <FaStar size={9} aria-hidden="true" />
+            <span>{formatStars(item.stars)}</span>
+          </span>
+        )}
+        {item.license && (
+          <span className={styles.metaPill} title={`License: ${item.license}`}>
+            {item.license}
+          </span>
+        )}
+        {item.archived && (
+          <span className={styles.warnPill} title="Repository is archived on GitHub">
+            Archived
+          </span>
+        )}
+        {!item.archived && item.stale && (
+          <span className={styles.stalePill} title="No repository updates in over 18 months">
+            Stale
+          </span>
         )}
       </div>
 
@@ -288,3 +335,5 @@ export default function ShowcaseCard({
     </article>
   );
 }
+
+export default React.memo(ShowcaseCard);

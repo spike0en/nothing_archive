@@ -48,6 +48,7 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
+  flex: 1 1 0%;
   min-width: 0;
 }
 
@@ -539,7 +540,91 @@
 
 .actionButton:focus-visible,
 .developerBtn:focus-visible,
-.tag:focus-visible {
+.tag:focus-visible,
+.bookmarkBtn:focus-visible {
   outline: 2px solid var(--nothing-red);
   outline-offset: 2px;
+}
+
+.bookmarkBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid hsl(var(--border));
+  background: transparent;
+  color: var(--ifm-color-emphasis-600);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bookmarkBtn:hover {
+  background: hsl(var(--secondary) / 0.8);
+  color: var(--ifm-heading-color);
+}
+
+.bookmarkBtnActive {
+  color: var(--text-accent-danger, #D71920);
+  border-color: rgba(215, 25, 32, 0.35);
+  background: rgba(215, 25, 32, 0.08);
+}
+
+[data-theme='dark'] .bookmarkBtnActive {
+  border-color: rgba(255, 77, 82, 0.4);
+  background: rgba(255, 77, 82, 0.12);
+}
+
+.metaPill,
+.warnPill,
+.stalePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 24px;
+  padding: 0.18rem 0.48rem;
+  border-radius: 4px;
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  line-height: 1.2;
+}
+
+.metaPill {
+  background: rgba(128, 128, 128, 0.1);
+  border: 1px solid hsl(var(--border));
+  color: var(--ifm-color-content);
+}
+
+.warnPill {
+  background: rgba(215, 25, 32, 0.1);
+  border: 1px solid rgba(215, 25, 32, 0.35);
+  color: var(--text-accent-danger, #D71920);
+  font-weight: 600;
+}
+
+.stalePill {
+  background: rgba(181, 117, 0, 0.12);
+  border: 1px solid rgba(181, 117, 0, 0.35);
+  color: #7C5200;
+  font-weight: 600;
+}
+
+[data-theme='dark'] .stalePill {
+  background: rgba(255, 199, 0, 0.12);
+  border-color: rgba(255, 199, 0, 0.32);
+  color: #FFD54A;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 1rem;
+  }
+  .header {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
 }

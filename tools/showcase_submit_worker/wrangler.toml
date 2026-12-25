@@ -1,0 +1,7 @@
+name = "nothing-archive-showcase-submit"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+GITHUB_REPO = "spike0en/nothing_archive"
+ALLOWED_ORIGIN = "https://nothingarchive.tech"
