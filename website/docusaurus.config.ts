@@ -131,15 +131,6 @@ function getCodenameFromCategory(category: any): string | null {
   return null;
 }
 
-function getDeviceSeriesRank(series: string): number {
-  switch (series) {
-    case 'number': return 1;
-    case 'a': return 2;
-    case 'b': return 3;
-    default: return 4;
-  }
-}
-
 function compareDeviceCategories(a: any, b: any): number {
   const codenameA = getCodenameFromCategory(a);
   const codenameB = getCodenameFromCategory(b);
@@ -159,21 +150,10 @@ function compareDeviceCategories(a: any, b: any): number {
     return devA.brand === 'Nothing' ? -1 : 1;
   }
 
-  if (devA.brand === 'Nothing') {
-    // 2. Series: number < a < b
-    const rankA = getDeviceSeriesRank(devA.series);
-    const rankB = getDeviceSeriesRank(devB.series);
-    if (rankA !== rankB) {
-      return rankA - rankB;
-    }
-  }
-
-  // 3. Timestamp (latest first)
   if (devA.timestamp !== devB.timestamp) {
     return devB.timestamp - devA.timestamp;
   }
 
-  // 4. Pro/Plus first
   const rankVarA = getVariantRank(devA.name);
   const rankVarB = getVariantRank(devB.name);
   if (rankVarA !== rankVarB) {
@@ -186,9 +166,7 @@ function compareDeviceCategories(a: any, b: any): number {
 function groupAndSortChangelogSidebar(items: any[]): any[] {
   const cleanItems = items.filter((item) => !(item.type === 'doc' && item.id === 'changelogs/index'));
 
-  const numberItems: any[] = [];
-  const aItems: any[] = [];
-  const bItems: any[] = [];
+  const nothingItems: any[] = [];
   const cmfItems: any[] = [];
   const unknownItems: any[] = [];
 
@@ -215,16 +193,13 @@ function groupAndSortChangelogSidebar(items: any[]): any[] {
     });
     const dev = matchingDevices.length > 0 ? matchingDevices[0] : null;
     let label = item.label;
-    let series = 'unknown';
     let brand = 'Nothing';
 
     if (matchingDevices.length > 1) {
       label = formatMergedDeviceLabel(matchingDevices);
-      series = matchingDevices[0].series;
       brand = matchingDevices[0].brand;
     } else if (dev) {
       label = dev.name;
-      series = dev.series;
       brand = dev.brand;
     } else {
       label = label.replace(/^Nothing Phone /i, 'Phone ');
@@ -241,57 +216,30 @@ function groupAndSortChangelogSidebar(items: any[]): any[] {
       unknownItems.push(processedCategory);
     } else if (brand === 'CMF') {
       cmfItems.push(processedCategory);
-    } else if (series === 'number') {
-      numberItems.push(processedCategory);
-    } else if (series === 'a') {
-      aItems.push(processedCategory);
-    } else if (series === 'b') {
-      bItems.push(processedCategory);
     } else {
-      unknownItems.push(processedCategory);
+      nothingItems.push(processedCategory);
     }
   });
 
-  // Sort each category group internally
-  numberItems.sort(compareDeviceCategories);
-  aItems.sort(compareDeviceCategories);
-  bItems.sort(compareDeviceCategories);
+  nothingItems.sort(compareDeviceCategories);
   cmfItems.sort(compareDeviceCategories);
   unknownItems.sort(compareDeviceCategories);
 
   const newSubItems: any[] = [];
 
-  if (numberItems.length > 0) {
+  if (nothingItems.length > 0) {
     newSubItems.push({
       type: 'category',
-      label: 'Nothing Phone Series',
+      label: 'Nothing',
       collapsible: true,
       collapsed: false,
-      items: numberItems,
-    });
-  }
-  if (aItems.length > 0) {
-    newSubItems.push({
-      type: 'category',
-      label: 'Nothing Phone (a) Series',
-      collapsible: true,
-      collapsed: false,
-      items: aItems,
-    });
-  }
-  if (bItems.length > 0) {
-    newSubItems.push({
-      type: 'category',
-      label: 'Nothing Phone (b / Lite) Series',
-      collapsible: true,
-      collapsed: false,
-      items: bItems,
+      items: nothingItems,
     });
   }
   if (cmfItems.length > 0) {
     newSubItems.push({
       type: 'category',
-      label: 'CMF by Nothing Phone Series',
+      label: 'CMF by Nothing',
       collapsible: true,
       collapsed: false,
       items: cmfItems,
@@ -920,7 +868,7 @@ const config: Config = {
           activeBaseRegex: 'docs/(intro|mentions|contributing|acknowledgements|licensing)',
         },
         {
-          to: '/docs/devices',
+          to: '/docs/firmware',
           position: 'left',
           label: 'Resources',
           activeBaseRegex: 'docs/(devices|firmware|changelogs|guides|official|apps|projects|photography)',

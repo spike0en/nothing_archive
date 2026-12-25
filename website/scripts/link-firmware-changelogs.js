@@ -72,47 +72,6 @@ for (const [folderId, group] of folderGroups.entries()) {
   }
 }
 
-function formatSeriesLinks(list) {
-  const seen = new Set();
-  const links = [];
-  for (const d of list) {
-    const id = d.folder || d.codename;
-    if (!seen.has(id)) {
-      seen.add(id);
-      const label = d.name.replace(/\s*\([^)]+\)$/, '');
-      links.push(`[${label}](#${id})`);
-    }
-  }
-  return links.join(' · ');
-}
-
-if (!fwContent.includes('id="quick-device-navigation"')) {
-  const numberLinks = formatSeriesLinks(devices.filter(d => d.brand === 'Nothing' && d.series === 'number'));
-  const aLinks = formatSeriesLinks(devices.filter(d => d.brand === 'Nothing' && d.series === 'a'));
-  const bLinks = formatSeriesLinks(devices.filter(d => d.brand === 'Nothing' && d.series === 'b'));
-  const cmfLinks = formatSeriesLinks(devices.filter(d => d.brand === 'CMF' || d.series === 'cmf'));
-
-  const quickJumpBlock = `## Downloads
-
-<div id="quick-device-navigation">
-
-:::tip[Quick Device Navigation]
-Select a device model to jump directly to its download index:
-- **Nothing Phone Series**: ${numberLinks}
-- **Nothing Phone (a) Series**: ${aLinks}
-- **Nothing Phone (b / Lite) Series**: ${bLinks}
-- **CMF Phone Series**: ${cmfLinks}
-:::
-
-</div>
-`;
-
-  fwContent = fwContent.replace(
-    '## Downloads\n\nSelect your device model to access its Release Index.',
-    quickJumpBlock + '\nSelect your device model to access its Release Index.'
-  );
-}
-
 // Matches device <details> blocks and strips residual banners before the download table.
 const deviceDetailsRegex = /<details(?: id="[^"]*")?>\s*\n\s*(<summary><span class="summary-title">[\s\S]*?<\/span><span class="summary-subtitle">([^<]+)<\/span><\/summary>)([\s\S]*?)(?=\n\| \*\*Nothing OS Version\*\*)/g;
 

@@ -259,24 +259,9 @@ function parseDevices() {
     }
   }
 
-  // Order the devices array to align Nothing Number, A, B/Lite series and CMF brand chronologically.
-  function getDeviceSeriesRank(series) {
-    switch (series) {
-      case 'number': return 1;
-      case 'a': return 2;
-      case 'b': return 3;
-      default: return 4;
-    }
-  }
-
   metadata.sort((a, b) => {
     if (a.brand !== b.brand) {
       return a.brand === 'Nothing' ? -1 : 1;
-    }
-
-    if (a.brand === 'Nothing') {
-      const rankDiff = getDeviceSeriesRank(a.series) - getDeviceSeriesRank(b.series);
-      if (rankDiff !== 0) return rankDiff;
     }
 
     if (a.timestamp !== b.timestamp) {

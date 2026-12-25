@@ -19,6 +19,35 @@ GCAM ports, configs, and camera presets for Nothing devices.
 
 ### GCAM Configs
 
+#### Download Configs
+
+Download `.xml` or `.agc` config files from each device folder in the repository:
+
+#### Nothing
+
+<div className="card-list">
+
+- [Phone (4a)](https://github.com/spike0en/nothing_archive/tree/main/gcam/frogger)
+- [Phone (3)](https://github.com/spike0en/nothing_archive/tree/main/gcam/metroid)
+- [Phone (3a) & (3a) Pro](https://github.com/spike0en/nothing_archive/tree/main/gcam/asteroids)
+- [Phone (2a) Series](https://github.com/spike0en/nothing_archive/tree/main/gcam/pacman)
+- [Phone (2)](https://github.com/spike0en/nothing_archive/tree/main/gcam/pong)
+- [Phone (1)](https://github.com/spike0en/nothing_archive/tree/main/gcam/spacewar)
+
+</div>
+
+#### CMF by Nothing
+
+<div className="card-list">
+
+- [Phone (2) Pro](https://github.com/spike0en/nothing_archive/tree/main/gcam/galaga)
+- [Phone (1)](https://github.com/spike0en/nothing_archive/tree/main/gcam/tetris)
+
+</div>
+
+<details>
+<summary>How to import GCam configs</summary>
+
 :::note
 - Camera quality varies with each configuration. Test available profiles to find what fits your shooting conditions.
 - For Snapdragon and MediaTek devices, use the **Snap** and **Aweme** package variants respectively.
@@ -27,9 +56,7 @@ GCAM ports, configs, and camera presets for Nothing devices.
 - This repository stores config files in [`gcam/`](https://github.com/spike0en/nothing_archive/tree/main/gcam). Submit new `.xml` or `.agc` configs through GitHub pull requests. Read the [GCam Config Guidelines](/docs/contributing#gcam-config-guidelines) first.
 :::
 
-#### Importing the Config
-
-1. Download the config file (`.xml`) from the links below.
+1. Download the config file (`.xml`) from the links above.
 2. Open the downloaded GCAM app at least once. Make sure to give access to files, storage, camera, and other necessary permissions.
 3. The folder for the respective cam variant will be created automatically in the root of internal storage. The path might vary but it generally follows the following:
 - **AGC**: `Internal storage/Download/AGC/AGC X.Y/configs/`  
@@ -44,31 +71,7 @@ GCAM ports, configs, and camera presets for Nothing devices.
 - LMC: Double-tap the empty area between the **shutter button** and the **camera switch icon**, select the config, and tap **Import**. Grant permissions if prompted.
 6. The config will be applied automatically. Switch between profiles (if available) from the top bar.
 
-#### Download Configs
-
-Download `.xml` or `.agc` config files from each device folder in the repository:
-
-#### Nothing
-
-<div className="card-list">
-
-- [Phone (1)](https://github.com/spike0en/nothing_archive/tree/main/gcam/spacewar)
-- [Phone (2)](https://github.com/spike0en/nothing_archive/tree/main/gcam/pong)
-- [Phone (2a) Series](https://github.com/spike0en/nothing_archive/tree/main/gcam/pacman)
-- [Phone (3a) & (3a) Pro](https://github.com/spike0en/nothing_archive/tree/main/gcam/asteroids)
-- [Phone (3)](https://github.com/spike0en/nothing_archive/tree/main/gcam/metroid)
-- [Phone (4a)](https://github.com/spike0en/nothing_archive/tree/main/gcam/frogger)
-
-</div>
-
-#### CMF by Nothing
-
-<div className="card-list">
-
-- [Phone (1)](https://github.com/spike0en/nothing_archive/tree/main/gcam/tetris)
-- [Phone (2) Pro](https://github.com/spike0en/nothing_archive/tree/main/gcam/galaga)
-
-</div>
+</details>
 
 ## Stock Camera Presets
 

@@ -11,25 +11,30 @@ description: Official Nothing OS update changelogs, build number anatomy, update
 
 # Nothing OS Updates & Changelogs
 
-Welcome to the Nothing OS update index, featuring official changelogs for Nothing and CMF devices. 
+Official update history for Nothing and CMF phones.
+Select your device below, or [compare builds and find OTA upgrade paths](/compare).
 
-Review these guidelines to understand how Nothing OS updates are built and distributed.
+## Select Your Device
+
+import DeviceGrid from '@site/src/components/DeviceGrid';
+
+<DeviceGrid />
 
 ## How Updates Work
 
 ### 1. Phased Regional Rollouts
-Nothing OS updates roll out in staged phases over several days so the software team can monitor stability before global deployment. 
-* **Manual Sideloading**: Official incremental and full update packages are available in the [Firmware](../firmware.md) section. Devices can also be updated manually by following the [Sideloading Guides](../guides.md).
+Nothing OS updates roll out in staged phases over several days so the software team can monitor stability before global deployment.
+* **Manual Sideloading**: Official incremental and full update packages are available in the [Firmware](../firmware.md) section. You can also update manually by following the [Sideloading Guides](../guides.md).
 
 ### 2. Update Frequency & Cadence
-Nothing OS devices generally target a **bi-monthly** (every two months) update cycle. 
-* **Cadence Expectations**: All Nothing phones receive at least one update within a two-month period. This is an approximate calendar-based schedule rather than a strict 60-day interval. For example, if an update is released on March 5, the next update is typically expected before the end of May rather than exactly 60 days later.
-* **Model-Specific Timings**: Different device models do not receive updates on the same date. While simultaneous rollouts can occur, they are not guaranteed, as each model has its own independent development and testing cycles.
-* **Hotfixes**: The software team may release additional mid-cycle hotfix updates if critical issues require urgent resolution.
-* **Launch Phase**: Newly launched devices typically receive more frequent updates during their first few months to address initial post-release feedback, bug fixes, battery/performance optimization, camera tuning and more.
+Nothing OS devices generally target a **bi-monthly** (every two months) update cycle.
+* **Cadence Expectations**: All Nothing phones receive at least one update within a two-month period. This is an approximate calendar-based schedule rather than a strict 60-day interval. For example, if an update releases on March 5, the next update typically arrives before the end of May rather than exactly 60 days later.
+* **Model-Specific Timings**: Different device models do not receive updates on the same date. Simultaneous rollouts can occur, but each model follows its own development and testing cycle.
+* **Hotfixes**: The software team may release mid-cycle hotfix updates when critical issues require urgent fixes.
+* **Launch Phase**: Newly launched devices typically receive more frequent updates during their first few months for bug fixes, battery and performance optimization, and camera tuning.
 
 ### 3. Understanding Build Numbers
-Nothing OS software build numbers contain structured metadata about the build itself. 
+Nothing OS software build numbers contain structured metadata about the build itself.
 
 The table below breaks down two sample builds: `FroggerPro-C5.0-260902-1559` and `Asteroids-B4.1-260414-1749`.
 
@@ -42,28 +47,20 @@ The table below breaks down two sample builds: `FroggerPro-C5.0-260902-1559` and
 | **Build Time** | `1559` | `1749` | The compilation time in `HHMM` 24-hour format |
 
 :::info[Build Date vs. Public Rollout]
-Every software build undergoes internal quality assurance and testing by the Nothing software team before release. A delay between the compilation date and the public rollout date is normal. 
+Every software build undergoes internal quality assurance and testing before release. A delay between the compilation date and the public rollout date is normal.
 
-For example, `Asteroids-B4.1-260414-1749` was compiled on April 14, but rolled out on April 24. The bi-monthly schedule countdown for the next update begins on the public rollout date rather than the compilation date. The next OTA update ([`Asteroids-B4.1-260810-1153`](./asteroids/Asteroids-B4.1-260810-1153.md)) arrived on August 19, 2026.
+For example, `Asteroids-B4.1-260414-1749` compiled on April 14 and rolled out on April 24. The bi-monthly countdown for the next update starts on the public rollout date rather than the compilation date. The next OTA update ([`Asteroids-B4.1-260810-1153`](./asteroids/Asteroids-B4.1-260810-1153.md)) arrived on August 19, 2026.
 :::
 
 ### 4. Security Patch Integration
-A new software build does not always include the latest monthly Android security patch. Security patch integration depends on Google's release schedule, Nothing's development cycle, and build cut-off dates.
+A software build does not always include the latest monthly Android security patch. Security patch integration depends on Google's release schedule, Nothing's development cycle, and build cut-off dates.
 
 ### 5. Feature Parity & Model Differences
-Each Nothing and CMF device has its own development cycle tailored to its hardware. Do not compare version numbers or release timing directly between different device generations.
-* **Trickle-Down Features**: Features introduced on newer models gradually make their way back to older devices over time, unless there are hardware limitations. However, newer models may be prioritized first to support initial sales launches.
-* **Version Parity**: Having the same version number (e.g., Nothing OS 4.1) on two different devices does not mean they have identical features. For example, budget-friendly models and flagship models will have features tailored to their hardware capabilities (e.g., custom camera modes or depth effects on lockscreen might be rolled out to models at different times).
+Each Nothing and CMF device follows a development cycle tailored to its hardware. Do not compare version numbers or release timing directly between different device generations.
+* **Trickle-Down Features**: Features introduced on newer models gradually reach older devices over time, unless hardware limitations apply. Newer models may receive priority during launch windows.
+* **Version Parity**: The same version number (for example, Nothing OS 4.1) on two different devices does not guarantee identical features. Camera modes and lock screen effects depend on each model's hardware and rollout schedule.
 
 :::tip[Technical Background]
-To learn more about the development, testing, and distribution process behind Nothing OS updates, see the community article:
+To learn more about the development, testing, and distribution process behind Nothing OS updates, read the community article:
 **[Inside a Major Nothing OS Update](https://nothing.community/d/47051-inside-a-major-nothing-os-update)**
 :::
-
-## Select Your Device
-
-Select your device model below to view its complete Nothing OS update history and official changelogs, or [view cumulative changes and OTA upgrade paths](/compare).
-
-import DeviceGrid from '@site/src/components/DeviceGrid';
-
-<DeviceGrid />

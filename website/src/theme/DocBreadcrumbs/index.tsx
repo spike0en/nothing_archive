@@ -12,7 +12,7 @@ import DocBreadcrumbsStructuredData from '@theme/DocBreadcrumbs/StructuredData';
 import styles from './styles.module.css';
 
 const CATEGORY_LINK_MAP = {
-  Resources: '/docs/devices',
+  Resources: '/docs/firmware',
   'About the Project': '/docs/intro',
   'Community Archives': '/docs/apps',
 } as const;

@@ -61,22 +61,12 @@ const sidebars: SidebarsConfig = {
           items: [
             {
               type: 'category',
-              label: 'Nothing Phone Series',
-              items: getFirmwareLinks((d) => d.brand === 'Nothing' && d.series === 'number'),
+              label: 'Nothing',
+              items: getFirmwareLinks((d) => d.brand === 'Nothing'),
             },
             {
               type: 'category',
-              label: 'Nothing Phone (a) Series',
-              items: getFirmwareLinks((d) => d.brand === 'Nothing' && d.series === 'a'),
-            },
-            {
-              type: 'category',
-              label: 'Nothing Phone (b / Lite) Series',
-              items: getFirmwareLinks((d) => d.brand === 'Nothing' && d.series === 'b'),
-            },
-            {
-              type: 'category',
-              label: 'CMF by Nothing Phone Series',
+              label: 'CMF by Nothing',
               items: getFirmwareLinks((d) => d.brand === 'CMF' || d.series === 'cmf'),
             },
           ],

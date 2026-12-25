@@ -2301,10 +2301,10 @@ details[class*="details"],
 details.alert {
   background-color: var(--ifm-card-background-color) !important;
   border: 1px solid var(--nothing-border) !important;
-  border-radius: 24px !important;
+  border-radius: 20px !important;
   margin: 0.85rem 0 1.25rem 0 !important;
   padding: 0 !important;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease, border-radius 0.15s ease;
+  transition: border-radius 350ms cubic-bezier(0.27, 1.06, 0.18, 1.00), margin-top 350ms cubic-bezier(0.27, 1.06, 0.18, 1.00), margin-bottom 350ms cubic-bezier(0.27, 1.06, 0.18, 1.00), background-color 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00), border-color 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00);
   --ifm-alert-border-color: transparent;
   max-width: 100% !important;
   overflow: hidden !important;
@@ -2322,49 +2322,36 @@ main[class*="docMainContainer"] details[id] {
   scroll-margin-top: calc(var(--ifm-navbar-height, 60px) + var(--doc-breadcrumbs-height, 54px) + 1rem) !important;
 }
 
-/* Grouped accordion list layout: unifies adjacent collapsible sections into cohesive list items */
+/* Segmented island stack (M3 Expressive: 20px outer, 4px inner, 4px gap) */
 
-details:has(+ details),
-details[class*="details"]:has(+ details[class*="details"]) {
+details:not([data-fw-hidden='true']):has(+ details:not([data-fw-hidden='true'])),
+details[class*="details"]:not([data-fw-hidden='true']):has(+ details[class*="details"]:not([data-fw-hidden='true'])) {
   margin-bottom: 0 !important;
 }
 
-details + details,
-details[class*="details"] + details[class*="details"] {
-  margin-top: 2px !important;
+details:not([data-fw-hidden='true']) + details:not([data-fw-hidden='true']),
+details[class*="details"]:not([data-fw-hidden='true']) + details[class*="details"]:not([data-fw-hidden='true']) {
+  margin-top: 4px !important;
   margin-bottom: 0 !important;
 }
 
-details + details:last-of-type,
-details:not(:has(+ details)) {
+details:not([data-fw-hidden='true']):not(:has(+ details:not([data-fw-hidden='true']))) {
   margin-bottom: 1.25rem !important;
 }
 
-/* Grouped corner radii for stacked details lists */
-
-details:not([open]):has(+ details:not([open])),
-details[class*="details"]:not([open]):has(+ details[class*="details"]:not([open])) {
-  border-bottom-left-radius: 6px !important;
-  border-bottom-right-radius: 6px !important;
+details:not([data-fw-hidden='true']):is([data-collapsed='true'], :not([open]):not([data-collapsed])):has(+ details:not([data-fw-hidden='true']):is([data-collapsed='true'], :not([open]):not([data-collapsed]))) {
+  border-bottom-left-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
 }
 
-details:not([open]) + details:not([open]),
-details[class*="details"]:not([open]) + details[class*="details"]:not([open]) {
-  border-top-left-radius: 6px !important;
-  border-top-right-radius: 6px !important;
-  border-bottom-left-radius: 24px !important;
-  border-bottom-right-radius: 24px !important;
-}
-
-details:not([open]) + details:not([open]):has(+ details:not([open])),
-details[class*="details"]:not([open]) + details[class*="details"]:not([open]):has(+ details[class*="details"]:not([open])) {
-  border-radius: 6px !important;
+details:not([data-fw-hidden='true']):is([data-collapsed='true'], :not([open]):not([data-collapsed])) + details:not([data-fw-hidden='true']):is([data-collapsed='true'], :not([open]):not([data-collapsed])) {
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
 }
 
 details:hover,
 details[class*="details"]:hover,
-details[open],
-details[class*="details"][open] {
+details:is([data-collapsed='false'], [open]:not([data-collapsed])) {
   position: relative;
   z-index: 2;
 }
@@ -2373,6 +2360,17 @@ details [class*="collapsibleContent"] {
   border-top: none !important;
   margin: 0 !important;
   padding: 0 16px 16px 16px !important;
+  transition: opacity 200ms cubic-bezier(0.34, 0.80, 0.34, 1.00), transform 350ms cubic-bezier(0.27, 1.06, 0.18, 1.00);
+}
+
+details[data-collapsed='true'] [class*="collapsibleContent"] {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+details:is([data-collapsed='false'], [open]:not([data-collapsed])) [class*="collapsibleContent"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 details div[class*="tableWrapper"],
@@ -2404,19 +2402,19 @@ details.alert:hover {
   box-shadow: none !important;
 }
 
-details:not([open]):hover {
+details:not(:is([data-collapsed='false'], [open]:not([data-collapsed]))):hover {
   background-color: var(--nothing-hover-bg) !important;
 }
 
-[data-theme='dark'] details:not([open]):hover {
+[data-theme='dark'] details:not(:is([data-collapsed='false'], [open]:not([data-collapsed]))):hover {
   background-color: var(--nothing-hover-bg) !important;
 }
 
-details[open] {
+details:is([data-collapsed='false'], [open]:not([data-collapsed])) {
   box-shadow: none !important;
 }
 
-[data-theme='dark'] details[open] {
+[data-theme='dark'] details:is([data-collapsed='false'], [open]:not([data-collapsed])) {
   background-color: #141414 !important;
   box-shadow: none !important;
 }
@@ -2449,11 +2447,11 @@ details summary:has(.summary-title) {
 }
 
 .summary-subtitle {
-  font-family: var(--f-lettera);
+  font-family: var(--ifm-font-family-base);
   font-size: 0.68rem;
-  font-weight: 400;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   color: var(--ifm-color-emphasis-600);
   opacity: 0.72;
   margin-top: 3px;
@@ -2505,12 +2503,12 @@ details summary::before {
   border-top: none !important;
   border-left: none !important;
   transform: translateY(-50%) rotate(-45deg) !important;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+  transition: transform 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90), border-color 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00);
 }
 
-/* Open state rotation fix */
+/* Open state rotation synced to data-collapsed so close animation starts immediately */
 
-details[open] summary::before {
+details:is([data-collapsed='false'], [open]:not([data-collapsed])) > summary::before {
   transform: translateY(calc(-50% - 1.5px)) rotate(45deg) !important;
 }
 
@@ -3762,6 +3760,41 @@ but disable pointer events so hover doesn't show browser URL status bar */
   background-color: #262626 !important;
 }
 
+@media (max-width: 768px) {
+  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) th:first-child,
+  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) td:first-child {
+    position: sticky;
+    left: 0;
+    max-width: 150px;
+    white-space: normal;
+    box-shadow: inset -1px 0 0 var(--nothing-border);
+  }
+  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) td:first-child {
+    z-index: 2;
+    background-color: var(--ifm-card-background-color) !important;
+  }
+  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
+    z-index: 5;
+    background-color: #E8E8E3 !important;
+    box-shadow: inset -1px -1px 0 var(--nothing-border);
+  }
+  [data-theme='dark'] .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
+    background-color: #1D1D1F !important;
+  }
+  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) tbody tr:hover td:first-child {
+    background-color: var(--nothing-hover-bg) !important;
+  }
+  details .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) td:first-child {
+    background-color: var(--ifm-background-color) !important;
+  }
+  details .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
+    background-color: #E3E3DE !important;
+  }
+  [data-theme='dark'] details .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
+    background-color: #1B1B1E !important;
+  }
+}
+
 @media screen and (max-width: 576px) {
   details {
     margin-left: 0 !important;
@@ -3781,33 +3814,37 @@ but disable pointer events so hover doesn't show browser URL status bar */
   }
 }
 
-/* Open details stand out as a spaced, rounded island matching the outer 20px-24px geometry */
+/* Sync expanded island separation to data-collapsed so close morph starts before [open] clears */
 
-.markdown details[open],
-.theme-doc-markdown details[open],
-.markdown details[class*="details"][open],
-.theme-doc-markdown details[class*="details"][open] {
-  margin-top: 14px !important;
-  margin-bottom: 14px !important;
+.markdown details:not([data-fw-hidden='true']):is([data-collapsed='false'], [open]:not([data-collapsed])),
+.theme-doc-markdown details:not([data-fw-hidden='true']):is([data-collapsed='false'], [open]:not([data-collapsed])) {
+  margin-top: 12px !important;
+  margin-bottom: 12px !important;
   border-radius: 20px !important;
 }
 
-.markdown details:has(+ details[open]),
-.theme-doc-markdown details:has(+ details[open]),
-.markdown details[class*="details"]:has(+ details[class*="details"][open]),
-.theme-doc-markdown details[class*="details"]:has(+ details[class*="details"][open]) {
-  margin-bottom: 14px !important;
+.markdown details:not([data-fw-hidden='true']):has(+ details:not([data-fw-hidden='true']):is([data-collapsed='false'], [open]:not([data-collapsed]))),
+.theme-doc-markdown details:not([data-fw-hidden='true']):has(+ details:not([data-fw-hidden='true']):is([data-collapsed='false'], [open]:not([data-collapsed]))) {
+  margin-bottom: 12px !important;
   border-bottom-left-radius: 20px !important;
   border-bottom-right-radius: 20px !important;
 }
 
-.markdown details[open] + details,
-.theme-doc-markdown details[open] + details,
-.markdown details[class*="details"][open] + details[class*="details"],
-.theme-doc-markdown details[class*="details"][open] + details[class*="details"] {
-  margin-top: 14px !important;
+.markdown details:not([data-fw-hidden='true']):is([data-collapsed='false'], [open]:not([data-collapsed])) + details:not([data-fw-hidden='true']),
+.theme-doc-markdown details:not([data-fw-hidden='true']):is([data-collapsed='false'], [open]:not([data-collapsed])) + details:not([data-fw-hidden='true']) {
+  margin-top: 12px !important;
   border-top-left-radius: 20px !important;
   border-top-right-radius: 20px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details,
+  details[class*="details"],
+  details.alert,
+  details summary::before,
+  details [class*="collapsibleContent"] {
+    transition: none !important;
+  }
 }
 
 /* Render non-tabular list items in standard document groups */
@@ -3827,13 +3864,13 @@ but disable pointer events so hover doesn't show browser URL status bar */
 }
 
 .card-list li {
-  margin: 0 0 2px 0 !important;
+  margin: 0 0 4px 0 !important;
   padding: 0 !important;
   list-style-type: none !important;
   background-color: var(--ifm-card-background-color) !important;
   border: 1px solid var(--nothing-border) !important;
   box-shadow: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00), background-color 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00);
 }
 
 .card-list li:hover {
@@ -3842,28 +3879,28 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .card-list li,
 .card-list li a {
-  border-radius: 6px !important;
+  border-radius: 4px !important;
 }
 
 .card-list li:first-child,
 .card-list li:first-child a {
-  border-top-left-radius: 24px !important;
-  border-top-right-radius: 24px !important;
-  border-bottom-left-radius: 6px !important;
-  border-bottom-right-radius: 6px !important;
+  border-top-left-radius: 20px !important;
+  border-top-right-radius: 20px !important;
+  border-bottom-left-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
 }
 
 .card-list li:last-child,
 .card-list li:last-child a {
-  border-bottom-left-radius: 24px !important;
-  border-bottom-right-radius: 24px !important;
-  border-top-left-radius: 6px !important;
-  border-top-right-radius: 6px !important;
+  border-bottom-left-radius: 20px !important;
+  border-bottom-right-radius: 20px !important;
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
 }
 
 .card-list li:first-child:last-child,
 .card-list li:first-child:last-child a {
-  border-radius: 24px !important;
+  border-radius: 20px !important;
 }
 
 .card-list li a {
