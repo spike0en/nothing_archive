@@ -11,10 +11,16 @@
   color: var(--ifm-color-emphasis-700);
 }
 
+.otaBottomActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
 .otaBottomLink a {
   font-family: var(--ifm-font-family-monospace);
   font-weight: 600;
-  color: #d71921;
+  color: var(--text-accent-danger, #d71920);
 }
 
 .otaBottomLink a:hover {

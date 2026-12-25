@@ -24,8 +24,8 @@
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.15),
     0 2px 8px rgba(0, 0, 0, 0.08);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--surface-glass-blur);
+  -webkit-backdrop-filter: var(--surface-glass-blur);
   animation: slideInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   display: flex;
   flex-direction: column;
@@ -85,9 +85,13 @@
   background: none;
   border: none;
   color: var(--ifm-font-color-base);
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: pointer;
-  padding: 4px;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -223,7 +227,7 @@
   }
 
   .popupShifted {
-    bottom: calc(9.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(11.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .popupCard {
@@ -245,6 +249,12 @@
 
   .laterBtn {
     display: inline-flex !important;
+  }
+}
+
+@media (max-width: 400px) {
+  .popupShifted {
+    bottom: calc(12.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

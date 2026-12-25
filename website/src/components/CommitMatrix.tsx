@@ -80,16 +80,24 @@ export default function CommitMatrix(): React.JSX.Element {
   }, [commits]);
 
   useEffect(() => {
-    async function loadHits() {
+    let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const loadHits = async () => {
       try {
         const cachedData = localStorage.getItem(HITS_CACHE_KEY);
         const cachedTime = localStorage.getItem(HITS_CACHE_TIME_KEY);
         const now = Date.now();
 
-        if (cachedData && cachedTime && now - parseInt(cachedTime, 10) < HITS_CACHE_TIMEOUT) {
-          setHitsData(JSON.parse(cachedData));
-          setHitsLoading(false);
-          return;
+        if (cachedData) {
+          if (!cancelled) {
+            setHitsData(JSON.parse(cachedData));
+            setHitsLoading(false);
+          }
+          if (cachedTime && now - parseInt(cachedTime, 10) < HITS_CACHE_TIMEOUT) {
+            return;
+          }
         }
 
         const hitsRes = await fetch(
@@ -108,15 +116,42 @@ export default function CommitMatrix(): React.JSX.Element {
         const newHits = { hits };
         localStorage.setItem(HITS_CACHE_KEY, JSON.stringify(newHits));
         localStorage.setItem(HITS_CACHE_TIME_KEY, now.toString());
-        setHitsData(newHits);
-        setHitsLoading(false);
-      } catch (err) {
-        console.warn('loadHits failed', err);
+        if (!cancelled) {
+          setHitsData(newHits);
+          setHitsLoading(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setHitsLoading(false);
+        }
+      }
+    };
+
+    try {
+      const cachedData = localStorage.getItem(HITS_CACHE_KEY);
+      if (cachedData) {
+        setHitsData(JSON.parse(cachedData));
         setHitsLoading(false);
       }
+    } catch {
+      // Ignore storage access errors in restricted browsing modes.
     }
 
-    loadHits();
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(() => {
+        void loadHits();
+      }, { timeout: 4000 });
+    } else {
+      timerId = setTimeout(() => {
+        void loadHits();
+      }, 2500);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, []);
 
   const contributorAvatarMap = useMemo(() => {

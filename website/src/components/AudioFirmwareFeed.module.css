@@ -270,6 +270,43 @@
   opacity: 1;
 }
 
+.rowTrigger {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rowTrigger:focus-visible,
+.chevronBtn:focus-visible {
+  outline: 2px solid var(--text-accent-danger, #D71920);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.chevronBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 .deviceIcon {
   width: 22px;
   height: 22px;
@@ -647,14 +684,19 @@
   }
 
   .accordionContent {
-    margin: 0.1rem calc(36px + 0.55rem) 0.36rem 2.3rem;
+    margin: 0.15rem 0 0.4rem 0;
     padding: 0.45rem 0.6rem;
   }
 }
 
-@media screen and (max-width: 360px) {
+@media screen and (max-width: 420px) {
   .container {
     padding: 0.85rem 0.6rem;
+  }
+
+  .timeLag {
+    width: 1.75rem;
+    font-size: 0.64rem;
   }
 
   .deviceIcon,
@@ -672,6 +714,10 @@
     height: 15px;
     font-size: 0.5rem;
     padding: 0 0.3rem;
+  }
+
+  .deviceName {
+    font-size: 0.66rem;
   }
 
   .versionBadge {

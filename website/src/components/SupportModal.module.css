@@ -5,8 +5,8 @@
   right: 0;
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: var(--surface-glass-blur);
+  -webkit-backdrop-filter: var(--surface-glass-blur);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -27,7 +27,7 @@
   border-radius: 24px;
   width: 90%;
   max-width: 660px;
-  max-height: 90vh;
+  max-height: 90dvh;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -228,7 +228,7 @@
   justify-content: center;
   gap: 6px;
   background-color: rgba(0, 0, 0, 0.04);
-  color: var(--nothing-red, #D71920) !important;
+  color: var(--text-accent-danger, #D71920) !important;
   border: 1.5px solid var(--nothing-border);
   border-radius: 999px;
   padding: 0.42rem 1.15rem;
@@ -249,14 +249,14 @@
 .formCalloutBtn:hover {
   background-color: rgba(215, 25, 33, 0.08) !important;
   border-color: var(--nothing-red, #D71920) !important;
-  color: var(--nothing-red, #D71920) !important;
+  color: var(--text-accent-danger, #D71920) !important;
   transform: translateY(-1px);
 }
 
 [data-theme='dark'] .formCalloutBtn:hover {
   background-color: rgba(215, 25, 33, 0.15) !important;
-  border-color: var(--nothing-red, #D71920) !important;
-  color: var(--nothing-red, #D71920) !important;
+  border-color: var(--text-accent-danger, #FF4D52) !important;
+  color: var(--text-accent-danger, #FF4D52) !important;
 }
 
 .formCalloutBtn:active {
@@ -528,22 +528,22 @@
   }
 
   .modal {
-    width: 95%;
-    max-height: 94vh;
+    width: 100%;
+    max-height: 92dvh;
     border-radius: 20px;
   }
 
   .header {
-    padding: 1rem 1.25rem 0.85rem;
+    padding: 1rem 0.95rem 0.85rem;
   }
 
   .body {
-    padding: 1.15rem 1.25rem 1.25rem;
+    padding: 1.15rem 0.95rem 1.25rem;
     gap: 1rem;
   }
 
   .introContainer {
-    padding: 1rem 1.15rem;
+    padding: 0.95rem;
   }
 
   .formCallout {

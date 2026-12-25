@@ -52,8 +52,22 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Cache Bun packages
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('website/bun.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-bun-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
+
+      - name: Sync repository and catalog data
+        run: bun run sync:data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Validate & Type check
         run: |
@@ -68,6 +82,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SITE_URL: ${{ vars.SITE_URL }}
           BASE_URL: ${{ vars.BASE_URL }}
+          SHOWCASE_SUBMIT_ENDPOINT: ${{ vars.SHOWCASE_SUBMIT_ENDPOINT }}
+          SHOWCASE_TURNSTILE_SITE_KEY: ${{ vars.SHOWCASE_TURNSTILE_SITE_KEY }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4

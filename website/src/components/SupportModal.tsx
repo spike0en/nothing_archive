@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import clsx from 'clsx';
-import { FaCopy, FaCheck, FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
-import { FaPaypal, FaIndianRupeeSign, FaMoneyBills, FaHandshake, FaClipboardList } from 'react-icons/fa6';
+import { FaTimes, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaCopy, FaCheck, FaPaypal, FaIndianRupeeSign, FaMoneyBills, FaHandshake, FaClipboardList } from 'react-icons/fa6';
 import donationsData from '../data/donations.json';
 import donorsData from '../data/donors.json';
 import SupporterWidget from './SupporterWidget';

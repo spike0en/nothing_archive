@@ -14,8 +14,8 @@
   margin-bottom: 1.25rem;
   padding: 0.625rem 0;
   background-color: rgba(245, 245, 240, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--surface-glass-blur);
+  -webkit-backdrop-filter: var(--surface-glass-blur);
   border-bottom: 1px solid var(--nothing-border);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }

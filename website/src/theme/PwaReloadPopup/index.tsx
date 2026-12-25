@@ -4,6 +4,7 @@ import Translate from '@docusaurus/Translate';
 import type { Props } from '@theme/PwaReloadPopup';
 import { FaTimes } from 'react-icons/fa';
 import { useSwipeToDismiss } from '../../utils/useSwipeToDismiss';
+import { useToastStack } from '../../components/ToastStackContext';
 import styles from './styles.module.css';
 
 function UpdateArrowsIcon({ className }: { className?: string }): React.JSX.Element {
@@ -46,7 +47,7 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
   const [isVisible, setIsVisible] = useState(true);
   const [exiting, setExiting] = useState(false);
   const [isReloading, setIsReloading] = useState(false);
-  const [isNudgeActive, setIsNudgeActive] = useState(false);
+  const { supportNudgeActive: isNudgeActive } = useToastStack();
   const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const controllerChangeRef = useRef<(() => void) | null>(null);
@@ -78,26 +79,6 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
     if (sessionStorage.getItem('pwa_reload_dismissed_session') === 'true') {
       setIsVisible(false);
     }
-  }, []);
-
-  React.useEffect(() => {
-    if (globalThis.window === undefined) return;
-
-    // SAFETY: Global window state property access
-    if ((window as any).__SUPPORT_NUDGE_ACTIVE__) {
-      setIsNudgeActive(true);
-    }
-
-    const handleNudgeShow = () => setIsNudgeActive(true);
-    const handleNudgeHide = () => setIsNudgeActive(false);
-
-    window.addEventListener('support-nudge-show', handleNudgeShow);
-    window.addEventListener('support-nudge-hide', handleNudgeHide);
-
-    return () => {
-      window.removeEventListener('support-nudge-show', handleNudgeShow);
-      window.removeEventListener('support-nudge-hide', handleNudgeHide);
-    };
   }, []);
 
   const handleDismiss = (e?: React.MouseEvent) => {
@@ -180,13 +161,13 @@ export default function PwaReloadPopup({ onReload }: Props): ReactNode {
       console.error('Error invoking PWA onReload callback:', _err);
     }
 
-    // Guaranteed location reload
+    // Safety fallback reloads after 1500ms if controllerchange does not fire.
     if (reloadTimerRef.current) clearTimeout(reloadTimerRef.current);
     reloadTimerRef.current = setTimeout(() => {
       if (globalThis.window !== undefined) {
         window.location.reload();
       }
-    }, 150);
+    }, 1500);
   };
 
   if (!isVisible) {

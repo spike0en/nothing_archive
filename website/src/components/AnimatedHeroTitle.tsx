@@ -46,7 +46,7 @@ export default function AnimatedHeroTitle(): React.JSX.Element {
       }
     };
 
-    // Brief initial pause so NOTHING is visually registered before ARCHIVE unfolds
+    // Brief initial pause so NOTHING registers before ARCHIVE unfolds.
     timeoutId = setTimeout(step, 450);
 
     return () => clearTimeout(timeoutId);

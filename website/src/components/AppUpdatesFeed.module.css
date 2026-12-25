@@ -630,3 +630,32 @@
     padding: 0.45rem 0.6rem;
   }
 }
+
+@media screen and (max-width: 420px) {
+  .container {
+    padding: 0.85rem 0.6rem;
+  }
+  .consoleLine {
+    gap: 0.25rem;
+  }
+  .rowItem:not(:last-child)::after {
+    left: 2rem;
+  }
+  .timeLag {
+    width: 1.75rem;
+    font-size: 0.64rem;
+  }
+  .appIcon {
+    width: 18px;
+    height: 18px;
+  }
+  .appName {
+    font-size: 0.66rem;
+  }
+  .versionBadge {
+    min-width: auto;
+    height: 18px;
+    font-size: 0.56rem;
+    padding: 0 0.35rem;
+  }
+}

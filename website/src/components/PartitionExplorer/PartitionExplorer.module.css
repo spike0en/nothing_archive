@@ -4,8 +4,8 @@
   background: rgba(26, 26, 26, 0.6);
   border: 1px solid var(--nothing-border-strong);
   border-radius: var(--ifm-card-border-radius, 20px);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: var(--surface-glass-blur);
+  -webkit-backdrop-filter: var(--surface-glass-blur);
   font-family: var(--ifm-font-family-base);
 }
 

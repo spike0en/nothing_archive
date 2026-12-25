@@ -67,52 +67,47 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
                   key={dev.modelId}
                   className={clsx(styles.rowItem, isExpanded && styles.rowItemExpanded)}
                 >
-                  <div
-                    className={styles.consoleLine}
-                    onClick={() => toggleAccordion(dev.modelId)}
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={isExpanded}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        toggleAccordion(dev.modelId);
-                      }
-                    }}
-                  >
-                    <span className={clsx(styles.timeLag, idx === 0 && styles.timeLagActive)} suppressHydrationWarning>
-                      {getTimeLag(dev.updatedAt)}
-                    </span>
-                    {!imgErrors[dev.modelId] ? (
-                      <img
-                        src={withBaseUrl(`/img/accessories/${dev.modelId}.webp`)}
-                        alt={`${dev.brand} ${dev.name}`}
-                        className={styles.deviceIcon}
-                        width={24}
-                        height={24}
-                        loading="lazy"
-                        decoding="async"
-                        onError={() => {
-                          setImgErrors((prev) => ({ ...prev, [dev.modelId]: true }));
-                        }}
-                      />
-                    ) : (
-                      <div className={styles.deviceIconPlaceholder} aria-label={`${dev.brand} ${dev.name}`}>
-                        <span>{dev.brand === 'CMF' ? 'C' : 'N'}</span>
+                  <div className={styles.consoleLine}>
+                    <button
+                      type="button"
+                      className={styles.rowTrigger}
+                      onClick={() => toggleAccordion(dev.modelId)}
+                      aria-expanded={isExpanded}
+                    >
+                      <span className={clsx(styles.timeLag, idx === 0 && styles.timeLagActive)} suppressHydrationWarning>
+                        {getTimeLag(dev.updatedAt)}
+                      </span>
+                      {!imgErrors[dev.modelId] ? (
+                        <img
+                          src={withBaseUrl(`/img/accessories/${dev.modelId}.webp`)}
+                          alt={`${dev.brand} ${dev.name}`}
+                          className={styles.deviceIcon}
+                          width={24}
+                          height={24}
+                          loading="lazy"
+                          decoding="async"
+                          onError={() => {
+                            setImgErrors((prev) => ({ ...prev, [dev.modelId]: true }));
+                          }}
+                        />
+                      ) : (
+                        <div className={styles.deviceIconPlaceholder} aria-label={`${dev.brand} ${dev.name}`}>
+                          <span>{dev.brand === 'CMF' ? 'C' : 'N'}</span>
+                        </div>
+                      )}
+                      <div className={styles.deviceDetails}>
+                        <div className={styles.deviceNameRow}>
+                          <span className={styles.brandBadge}>
+                            {dev.brand}
+                          </span>
+                          <span className={styles.deviceName}>{dev.name}</span>
+                          <span className={styles.versionSlot}>
+                            <span className={styles.versionBadge}><span>v{dev.version}</span></span>
+                            {dev.size && <span className={styles.sizePill}><span>{dev.size}</span></span>}
+                          </span>
+                        </div>
                       </div>
-                    )}
-                    <div className={styles.deviceDetails}>
-                      <div className={styles.deviceNameRow}>
-                        <span className={styles.brandBadge}>
-                          {dev.brand}
-                        </span>
-                        <span className={styles.deviceName}>{dev.name}</span>
-                        <span className={styles.versionSlot}>
-                          <span className={styles.versionBadge}><span>v{dev.version}</span></span>
-                          {dev.size && <span className={styles.sizePill}><span>{dev.size}</span></span>}
-                        </span>
-                      </div>
-                    </div>
+                    </button>
                     <div className={styles.actionArea}>
                       {dev.downloadUrl && (
                         <a
@@ -122,7 +117,6 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
                           className={styles.downloadIconBtn}
                           title={`Download ${dev.brand} ${dev.name} v${dev.version} firmware (.bin)`}
                           aria-label={`Download ${dev.brand} ${dev.name} v${dev.version} firmware (.bin)`}
-                          onClick={(e) => e.stopPropagation()}
                         >
                           <svg
                             viewBox="0 0 28 28"
@@ -146,19 +140,28 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
                           </svg>
                         </a>
                       )}
-                      <svg
-                        className={clsx(styles.chevron, isExpanded && styles.chevronExpanded)}
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        width="12"
-                        height="12"
+                      <button
+                        type="button"
+                        className={styles.chevronBtn}
+                        onClick={() => toggleAccordion(dev.modelId)}
+                        aria-expanded={isExpanded}
+                        aria-label={isExpanded ? `Collapse ${dev.name} changelog` : `Expand ${dev.name} changelog`}
                       >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
+                        <svg
+                          className={clsx(styles.chevron, isExpanded && styles.chevronExpanded)}
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          width="12"
+                          height="12"
+                          aria-hidden="true"
+                        >
+                          <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                      </button>
                     </div>
                   </div>
 

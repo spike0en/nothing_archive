@@ -20,7 +20,7 @@
 }
 
 .heroBanner {
-  padding: 3.5rem 0 2.5rem 0;
+  padding: 2rem 0 2.5rem 0;
   text-align: center;
   position: relative;
   overflow: visible;
@@ -29,7 +29,13 @@
   align-items: center;
   justify-content: center;
   background: transparent !important;
-  z-index: 1;
+  z-index: 2;
+}
+
+@media screen and (max-width: 576px) {
+  .heroBanner {
+    padding: 1.25rem 0 2rem 0;
+  }
 }
 
 [data-theme='dark'] .heroBanner {
@@ -88,7 +94,7 @@
   justify-content: center;
   gap: 0.85rem;
   font-family: var(--f-ndot);
-  font-size: clamp(3rem, 8.5vw, 5.75rem);
+  font-size: clamp(2.4rem, 7.5vw, 5.75rem);
   font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1.1;
@@ -522,19 +528,22 @@
   .bentoColStandard {
     grid-column: span 6;
   }
+  .bentoColHero:last-child:nth-child(odd),
+  .bentoColHalf:last-child:nth-child(odd),
+  .bentoColStandard:last-child:nth-child(odd) {
+    grid-column: span 12;
+  }
+  .bentoCard {
+    padding: 1.25rem;
+  }
 }
 
-@media screen and (max-width: 640px) {
+@media screen and (max-width: 720px) {
   .bentoColHero,
   .bentoColHalf,
   .bentoColStandard {
     grid-column: span 12;
   }
-
-  .bentoCard {
-    padding: 1.25rem;
-  }
-
 }
 
 /* --- Milestones Section --- */
@@ -594,16 +603,6 @@
   transition: border-color 0.2s ease, background-color 0.2s ease;
   position: relative;
   box-sizing: border-box;
-}
-
-@media screen and (max-width: 420px) {
-
-  .leadCard {
-    width: calc(50% - 0.65rem);
-    max-width: 160px;
-    flex: 1 1 auto;
-  }
-
 }
 
 .leadCard:hover {
@@ -842,7 +841,6 @@
 }
 
 .leadHeader {
-  height: 48px;
   min-height: 48px;
   display: flex;
   flex-direction: column;
@@ -897,6 +895,8 @@
   line-height: 1.2;
   letter-spacing: -0.015em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   max-width: 100%;
 }
 
@@ -1111,6 +1111,14 @@
 
 }
 
+@media screen and (max-width: 420px) {
+  .leadCard {
+    width: calc(50% - 0.45rem);
+    max-width: 160px;
+    flex: 1 1 auto;
+  }
+}
+
 /* Expansion toggle styling */
 
 .toggleContainer {
@@ -1301,7 +1309,7 @@
 @media screen and (max-width: 996px) {
 
   .heroBanner {
-    padding: 1.25rem 1rem 3rem;
+    padding: 1.25rem 0 3rem;
     min-height: auto;
     text-align: center;
     background: transparent !important;
@@ -1382,7 +1390,7 @@
 @media screen and (max-width: 576px) {
 
   .heroBanner {
-    padding: 1.5rem 1rem 1.75rem;
+    padding: 1.5rem 0 1.75rem;
     min-height: auto;
   }
 
@@ -1392,7 +1400,7 @@
   }
 
   .heroTitleBrand {
-    font-size: clamp(1.95rem, 7.6vw, 2.75rem);
+    font-size: clamp(1.45rem, 7.2vw, 2.6rem);
     line-height: 1.05;
     gap: 0.35rem 0.55rem;
   }
@@ -1425,10 +1433,6 @@
 .communitySection,
 .socials {
     padding: 1.25rem 0;
-  }
-
-  .sectionLabel {
-    margin-bottom: 1.5rem;
   }
 
   /* Single-column grid on mobile */

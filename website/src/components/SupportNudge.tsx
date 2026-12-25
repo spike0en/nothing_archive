@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { FaHeart, FaTimes, FaCheckCircle } from 'react-icons/fa';
 import { useSwipeToDismiss } from '../utils/useSwipeToDismiss';
+import { useToastStack } from './ToastStackContext';
 import styles from './SupportNudge.module.css';
 
 /**
@@ -51,6 +52,7 @@ function setPermanentlyHidden(): void {
 }
 
 export default function SupportNudge(): React.JSX.Element | null {
+  const { setSupportNudgeActive } = useToastStack();
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
   const autoHideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -88,26 +90,12 @@ export default function SupportNudge(): React.JSX.Element | null {
     scheduleHide();
   }, [clearAutoHide, scheduleHide]);
 
-  // Broadcast visibility events so PWA reload popup can adaptively stack above SupportNudge
   useEffect(() => {
-    if (globalThis.window === undefined) return;
-
-    if (visible) {
-      // SAFETY: Global window state property binding
-      (window as any).__SUPPORT_NUDGE_ACTIVE__ = true;
-      window.dispatchEvent(new CustomEvent('support-nudge-show'));
-    } else {
-      // SAFETY: Global window state property binding
-      (window as any).__SUPPORT_NUDGE_ACTIVE__ = false;
-      window.dispatchEvent(new CustomEvent('support-nudge-hide'));
-    }
-
+    setSupportNudgeActive(visible);
     return () => {
-      // SAFETY: Global window state property binding
-      (window as any).__SUPPORT_NUDGE_ACTIVE__ = false;
-      window.dispatchEvent(new CustomEvent('support-nudge-hide'));
+      setSupportNudgeActive(false);
     };
-  }, [visible]);
+  }, [visible, setSupportNudgeActive]);
 
   // Hash trigger for instant visual testing (#stack-test / #nudge-test)
   useEffect(() => {

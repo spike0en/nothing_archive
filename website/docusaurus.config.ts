@@ -332,6 +332,11 @@ const config: Config = {
   baseUrl: baseUrl,
   trailingSlash: false,
 
+  customFields: {
+    showcaseSubmitEndpoint: process.env.SHOWCASE_SUBMIT_ENDPOINT || '',
+    showcaseTurnstileSiteKey: process.env.SHOWCASE_TURNSTILE_SITE_KEY || '',
+  },
+
   organizationName: 'spike0en',
   projectName: 'nothing_archive',
 
@@ -340,7 +345,6 @@ const config: Config = {
 
   markdown: {
     format: 'mdx',
-    mermaid: true,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
     },
@@ -353,6 +357,130 @@ const config: Config = {
 
   plugins: [
     () => ({
+      name: 'split-module-css-plugin',
+      configureWebpack(_config, isServer) {
+        if (isServer) return {};
+        return {
+          optimization: {
+            splitChunks: {
+              cacheGroups: {
+                styles: {
+                  name: 'styles',
+                  type: 'css/mini-extract',
+                  test: /^(?!.*\.module\.css$).*/i,
+                  chunks: 'all',
+                  enforce: true,
+                  priority: 50,
+                },
+              },
+            },
+          },
+        };
+      },
+      async postBuild({ outDir }) {
+        const dotDir = path.join(__dirname, '.docusaurus');
+        const manifestPath = path.join(dotDir, 'client-manifest.json');
+        const chunkNamesPath = path.join(dotDir, 'routesChunkNames.json');
+        if (!fs.existsSync(manifestPath) || !fs.existsSync(chunkNamesPath)) return;
+
+        // SAFETY: Generated JSON files produced by Docusaurus client build step.
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+          origins?: Record<string, string[]>;
+          assets?: Record<string, { css?: Array<{ publicPath: string }> }>;
+        };
+        // SAFETY: Generated route-to-chunk mapping produced by Docusaurus.
+        const routesChunkNames = JSON.parse(fs.readFileSync(chunkNamesPath, 'utf8')) as Record<string, unknown>;
+        const origins = manifest.origins || {};
+        const assets = manifest.assets || {};
+
+        const collectChunkIds = (node: unknown, out: Set<string>) => {
+          if (typeof node === 'string') {
+            out.add(node);
+            return;
+          }
+          if (node && typeof node === 'object') {
+            for (const val of Object.values(node)) {
+              collectChunkIds(val, out);
+            }
+          }
+        };
+
+        const cssForChunkNames = (chunkNames: Set<string>): string[] => {
+          const cssSet = new Set<string>();
+          for (const name of chunkNames) {
+            for (const assetId of origins[name] || []) {
+              for (const css of assets[assetId]?.css || []) {
+                cssSet.add(css.publicPath);
+              }
+            }
+          }
+          return Array.from(cssSet);
+        };
+
+        const chunkNamesByPath = new Map<string, Set<string>>();
+        for (const [key, tree] of Object.entries(routesChunkNames)) {
+          const routePath = key.replace(/-[a-f0-9]+$/i, '');
+          const ids = chunkNamesByPath.get(routePath) || new Set<string>();
+          collectChunkIds(tree, ids);
+          chunkNamesByPath.set(routePath, ids);
+        }
+
+        const routeToHtmlPath = (routePath: string): string => {
+          const clean = routePath.startsWith(baseUrl)
+            ? routePath.slice(baseUrl.length)
+            : routePath.replace(/^\/+/, '');
+          if (!clean) return path.join(outDir, 'index.html');
+          return path.join(outDir, `${clean.replace(/\/+$/, '')}.html`);
+        };
+
+        // Precompute non-leaf layout routes (those without their own HTML file) so leaf pages do not leak CSS.
+        const layoutRoutes: Array<[string, Set<string>]> = [];
+        for (const [otherPath, otherChunks] of chunkNamesByPath.entries()) {
+          const normOther = otherPath.replace(/\/+$/, '');
+          if (normOther && !fs.existsSync(routeToHtmlPath(otherPath))) {
+            layoutRoutes.push([normOther, otherChunks]);
+          }
+        }
+        layoutRoutes.sort((a, b) => a[0].length - b[0].length);
+
+        let injected = 0;
+        for (const [routePath, ownChunks] of chunkNamesByPath.entries()) {
+          const htmlFile = routeToHtmlPath(routePath);
+          if (!fs.existsSync(htmlFile)) continue;
+
+          // Add ancestor layout route chunks shortest-to-longest before own chunks so leaf CSS overrides layout CSS.
+          const allChunks = new Set<string>();
+          const normPath = routePath.replace(/\/+$/, '');
+          for (const [normOther, otherChunks] of layoutRoutes) {
+            if (normPath !== normOther && normPath.startsWith(`${normOther}/`)) {
+              otherChunks.forEach((c) => allChunks.add(c));
+            }
+          }
+          ownChunks.forEach((c) => allChunks.add(c));
+
+          const extraCss = cssForChunkNames(allChunks);
+          if (extraCss.length === 0) continue;
+
+          let html = fs.readFileSync(htmlFile, 'utf8');
+          const linksToAdd = extraCss
+            .filter((href) => !html.includes(href))
+            .map((href) => `<link rel="stylesheet" href="${href}">`)
+            .join('');
+          if (!linksToAdd) continue;
+
+          const mainCssMatch = html.match(/<link\s+rel=["']?stylesheet["']?\s+href=["']?[^"'\s>]*assets\/css\/main\.[^"'\s>]+\.css["']?\s*\/?>/i);
+          if (mainCssMatch) {
+            html = html.replace(mainCssMatch[0], `${mainCssMatch[0]}${linksToAdd}`);
+          } else {
+            html = html.replace('</head>', `${linksToAdd}</head>`);
+          }
+          fs.writeFileSync(htmlFile, html);
+          injected++;
+        }
+        console.log(`[split-module-css] Injected route-scoped CSS links into ${injected} HTML pages.`);
+      },
+    }),
+    () => ({
       name: 'changelogs-plugin',
       async contentLoaded({ actions }) {
         const { setGlobalData } = actions;
@@ -360,7 +488,6 @@ const config: Config = {
 
         const changelogsDir = path.join(__dirname, 'docs', 'changelogs');
         const latestLinks: Record<string, string> = {};
-        const changelogLinks: Record<string, string> = {};
         const changelogs: {
           tagName: string;
           path: string;
@@ -403,7 +530,6 @@ const config: Config = {
                 const filename = file.replace(/\.md$/, '');
                 const filePath = path.join(folderPath, file);
                 const targetUrl = `${baseUrl}docs/changelogs/${folder}/${filename}`;
-                changelogLinks[filename.toLowerCase()] = targetUrl;
 
                 const lowerName = filename.toLowerCase();
                 let publishedAt = fileCommitDates.get(lowerName);
@@ -488,10 +614,10 @@ const config: Config = {
           }
         }
 
-        // Sort changelogs chronologically descending by commit date
+        // Cap globalData to 20 entries so older changelogs do not bloat main.*.js.
         changelogs.sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
 
-        setGlobalData({ latestLinks, changelogLinks, changelogs });
+        setGlobalData({ latestLinks, changelogs: changelogs.slice(0, 20) });
       }
     }),
     [
@@ -503,6 +629,23 @@ const config: Config = {
           'standalone',
           'queryString',
         ],
+        injectManifestConfig: {
+          // plugin-pwa overrides globPatterns, so filter the precache to the app shell via manifestTransforms.
+          manifestTransforms: [
+            (entries: Array<{ url: string; revision: string | null; size: number }>) => {
+              const keep = (url: string) =>
+                url === 'index.html' ||
+                url === 'manifest.json' ||
+                url === 'img/brand/icon-192.png' ||
+                url === 'img/brand/icon-512.png' ||
+                /^assets\/css\/(styles|main)\.[^.]+\.css$/.test(url) ||
+                /^assets\/js\/(main|runtime~main)\.[^.]+\.js$/.test(url) ||
+                /^fonts\/(Geist-Variable|GeistMono-Variable|NType82-Headline|NDot-55)\.woff2$/.test(url);
+              return { manifest: entries.filter((entry) => keep(entry.url)) };
+            },
+          ],
+        },
+        swCustom: path.resolve(__dirname, 'src/sw-custom.js'),
         pwaHead: [
           {
             tagName: 'link',
@@ -523,8 +666,6 @@ const config: Config = {
       },
     ],
   ],
-
-  themes: ['@docusaurus/theme-mermaid'],
 
   presets: [
     [
@@ -612,24 +753,10 @@ const config: Config = {
     },
     {
       tagName: 'script',
-      attributes: {},
-      innerHTML: 'window.process = window.process || { env: {} };',
-    },
-    {
-      tagName: 'script',
       attributes: {
         type: 'application/ld+json',
       },
       innerHTML: websiteSchema,
-    },
-
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'icon',
-        type: 'image/x-icon',
-        href: `${baseUrl}img/brand/favicon.ico`,
-      },
     },
     {
       tagName: 'link',
@@ -638,15 +765,6 @@ const config: Config = {
         type: 'image/png',
         sizes: '192x192',
         href: `${baseUrl}img/brand/icon-192.png`,
-      },
-    },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'icon',
-        type: 'image/png',
-        sizes: '512x512',
-        href: `${baseUrl}img/brand/icon-512.png`,
       },
     },
     {
@@ -664,16 +782,6 @@ const config: Config = {
         as: 'font',
         type: 'font/woff2',
         href: `${baseUrl}fonts/Geist-Variable.woff2`,
-        crossorigin: 'anonymous',
-      },
-    },
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'preload',
-        as: 'font',
-        type: 'font/woff2',
-        href: `${baseUrl}fonts/GeistMono-Variable.woff2`,
         crossorigin: 'anonymous',
       },
     },
@@ -696,65 +804,39 @@ const config: Config = {
           src: url('${baseUrl}fonts/GeistMono-Variable.woff2') format('woff2');
         }
         @font-face {
-          font-family: 'GeistMono';
-          font-style: normal;
-          font-weight: 100 900;
-          font-display: swap;
-          src: url('${baseUrl}fonts/GeistMono-Variable.woff2') format('woff2');
-        }
-        @font-face {
-          font-family: 'Geist-Mono';
-          font-style: normal;
-          font-weight: 100 900;
-          font-display: swap;
-          src: url('${baseUrl}fonts/GeistMono-Variable.woff2') format('woff2');
-        }
-        @font-face {
-          font-family: 'Inter var';
-          font-style: normal;
-          font-weight: 100 900;
-          font-display: swap;
-          src: url('${baseUrl}fonts/InterVariable.woff2') format('woff2');
-        }
-        @font-face {
           font-family: 'NDot55';
           font-style: normal;
           font-weight: 400;
           font-display: swap;
-          src: url('${baseUrl}fonts/NDot-55.woff2') format('woff2'),
-               url('${baseUrl}fonts/NDot-55.otf') format('opentype');
+          src: url('${baseUrl}fonts/NDot-55.woff2') format('woff2');
         }
         @font-face {
           font-family: 'NType82Headline';
           font-style: normal;
           font-weight: 400 700;
           font-display: swap;
-          src: url('${baseUrl}fonts/NType82-Headline.woff2') format('woff2'),
-               url('${baseUrl}fonts/NType82-Headline.otf') format('opentype');
+          src: url('${baseUrl}fonts/NType82-Headline.woff2') format('woff2');
         }
         @font-face {
           font-family: 'NType82';
           font-style: normal;
           font-weight: 400 700;
           font-display: swap;
-          src: url('${baseUrl}fonts/NType82-Regular.woff2') format('woff2'),
-               url('${baseUrl}fonts/NType82-Regular.otf') format('opentype');
+          src: url('${baseUrl}fonts/NType82-Regular.woff2') format('woff2');
         }
         @font-face {
           font-family: 'NType82Mono';
           font-style: normal;
           font-weight: 400 700;
           font-display: swap;
-          src: url('${baseUrl}fonts/NType82Mono-Regular.woff2') format('woff2'),
-               url('${baseUrl}fonts/NType82Mono-Regular.otf') format('opentype');
+          src: url('${baseUrl}fonts/NType82Mono-Regular.woff2') format('woff2');
         }
         @font-face {
           font-family: 'LetteraMonoLL';
           font-style: normal;
           font-weight: 400;
           font-display: swap;
-          src: url('${baseUrl}fonts/LetteraMono-LL.woff2') format('woff2'),
-               url('${baseUrl}fonts/LetteraMono-LL.otf') format('opentype');
+          src: url('${baseUrl}fonts/LetteraMono-LL.woff2') format('woff2');
         }
       `,
     },
@@ -763,17 +845,6 @@ const config: Config = {
       tagName: 'script',
       attributes: {},
       innerHTML: `try{if(localStorage.getItem('docs_sidebar_collapsed')==='true'){document.documentElement.setAttribute('data-docs-sidebar','collapsed')}}catch(e){}`,
-    },
-    // Preload critical headline font to eliminate FCP/LCP render delay.
-    {
-      tagName: 'link',
-      attributes: {
-        rel: 'preload',
-        href: `${baseUrl}fonts/NType82-Headline.woff2`,
-        as: 'font',
-        type: 'font/woff2',
-        crossorigin: 'anonymous',
-      },
     },
   ],
 
@@ -798,12 +869,6 @@ const config: Config = {
       contextualSearch: true,
       searchPagePath: 'search',
       insights: false,
-    },
-    mermaid: {
-      theme: {
-        light: 'neutral',
-        dark: 'dark',
-      },
     },
     colorMode: {
       defaultMode: 'dark',

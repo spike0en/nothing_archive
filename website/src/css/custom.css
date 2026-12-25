@@ -268,13 +268,13 @@ div[class*="tableWrapper"] table td,
   --ifm-color-success-lighter: #1cd094;
   --ifm-color-success-lightest: #34d39f;
   --ifm-font-family-base: 'Geist', system-ui, -apple-system, sans-serif;
-  --ifm-font-family-monospace: 'Geist Mono', GeistMono, 'Geist-Mono', 'JetBrains Mono', 'Fira Code', 'Fira Mono', 'SF Mono', Monaco, Consolas, 'Liberation Mono', monospace;
+  --ifm-font-family-monospace: 'Geist Mono', 'JetBrains Mono', 'Fira Code', 'Fira Mono', 'SF Mono', Monaco, Consolas, 'Liberation Mono', monospace;
   /* Brand Typography Tokens */
-  --f-ndot: 'NDot55', 'Geist Mono', GeistMono, monospace;
+  --f-ndot: 'NDot55', 'Geist Mono', monospace;
   --f-headline: 'NType82Headline', 'Geist', sans-serif;
   --f-regular: 'NType82', 'Geist', system-ui, sans-serif;
-  --f-mono: 'NType82Mono', 'Geist Mono', GeistMono, 'JetBrains Mono', monospace;
-  --f-lettera: 'LetteraMonoLL', 'Geist Mono', GeistMono, monospace;
+  --f-mono: 'NType82Mono', 'Geist Mono', 'JetBrains Mono', monospace;
+  --f-lettera: 'LetteraMonoLL', 'Geist Mono', monospace;
   --ifm-code-font-size: 90%;
   --ifm-heading-font-weight: 600;
   /* Heading typography scale */
@@ -314,6 +314,8 @@ div[class*="tableWrapper"] table td,
   --screw-rim-highlight: rgba(255, 255, 255, 0.6);
   --screw-slot-color: rgba(0, 0, 0, 0.25);
   --nothing-hover-bg: #E4E4E2;
+  --surface-glass-blur: blur(45px);
+  --text-accent-danger: #D71920;
 }
 
 [data-theme='dark'] {
@@ -354,6 +356,8 @@ div[class*="tableWrapper"] table td,
   --screw-rim-highlight: rgba(255, 255, 255, 0.08);
   --screw-slot-color: rgba(0, 0, 0, 0.6);
   --nothing-hover-bg: #202020;
+  --text-accent-danger: #FF4D52;
+  --ifm-link-color: var(--text-accent-danger);
 }
 
 /* Navigation bar */
@@ -364,8 +368,8 @@ div[class*="tableWrapper"] table td,
   min-height: 56px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
   background-color: rgba(245, 245, 240, 0.92) !important;
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: var(--surface-glass-blur);
+  -webkit-backdrop-filter: var(--surface-glass-blur);
   transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
@@ -621,6 +625,19 @@ div[class*="tableWrapper"] table td,
   /* Keep color mode toggle visible on tablet view */
   .navbar [class*="colorModeToggle"] {
     display: flex !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .navbar__item.header-home-link {
+    margin-left: 0.35rem;
+    white-space: nowrap;
+  }
+  .navbar__item.header-home-link::before {
+    font-size: 0.92rem;
+  }
+  .navbar__items--right > .header-github-link {
+    margin: 0 !important;
   }
 }
 
@@ -2582,8 +2599,9 @@ details summary:hover::before {
 /* DocSearch dialog entrance and background blur */
 
 .DocSearch-Container {
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  z-index: 2000 !important;
+  backdrop-filter: var(--surface-glass-blur) !important;
+  -webkit-backdrop-filter: var(--surface-glass-blur) !important;
   background-color: rgba(0, 0, 0, 0.45) !important;
   animation: docsearchFadeIn 0.15s ease-out !important;
   overscroll-behavior: contain;
@@ -2636,19 +2654,27 @@ but disable pointer events so hover doesn't show browser URL status bar */
 /* DocSearch Modal Container - Desktop (Floating Centered Dialog) */
 
 @media (min-width: 769px) {
+  .DocSearch-Container {
+    padding: 0 1rem !important;
+  }
   .DocSearch-Modal {
     border: 1px solid var(--nothing-border-strong) !important;
     border-radius: 16px !important;
     overflow: hidden !important; /* Clip top input and bottom footer to match modal's 16px rounded corners */
     box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4) !important;
     margin: 60px auto auto !important;
+    width: 100% !important;
     max-width: 800px !important;
+    max-height: calc(100dvh - 80px) !important;
   }
 }
 
 /* DocSearch Modal Container - Mobile & Tablet (Edge-to-Edge Fullscreen) */
 
 @media (max-width: 768px) {
+  body:has(.DocSearch-Container) {
+    width: 100% !important;
+  }
   .DocSearch-Container {
     padding: 0 !important;
   }
@@ -2664,6 +2690,19 @@ but disable pointer events so hover doesn't show browser URL status bar */
     border: none !important;
     box-shadow: none !important;
     overflow: hidden !important;
+  }
+  .DocSearch-SearchBar {
+    flex-shrink: 0 !important;
+  }
+  .DocSearch-Dropdown {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+  .DocSearch-Footer {
+    height: auto !important;
+    min-height: var(--docsearch-footer-height, 44px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
 }
 
@@ -2683,17 +2722,20 @@ but disable pointer events so hover doesn't show browser URL status bar */
   box-shadow: none !important;
 }
 
-.DocSearch-Reset {
+.DocSearch-Clear,
+.DocSearch-Close {
   border-radius: 50% !important;
   transition: color 0.15s ease, background-color 0.15s ease, transform 0.15s ease !important;
 }
 
-.DocSearch-Reset:hover {
-  color: var(--ifm-color-primary) !important;
+.DocSearch-Clear:hover,
+.DocSearch-Close:hover {
+  color: var(--text-accent-danger) !important;
   background-color: var(--nothing-hover-bg) !important;
 }
 
-.DocSearch-Reset:active {
+.DocSearch-Clear:active,
+.DocSearch-Close:active {
   transform: scale(0.92) !important;
 }
 
@@ -2711,9 +2753,9 @@ but disable pointer events so hover doesn't show browser URL status bar */
 }
 
 .DocSearch-Hit a {
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+  background: transparent !important;
   text-decoration: none !important;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
@@ -2768,8 +2810,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .DocSearch-Hit[aria-selected='true'] .DocSearch-Hit-path,
 .DocSearch-Hit a:hover .DocSearch-Hit-path {
-  color: var(--ifm-color-primary) !important;
-  opacity: 0.85;
+  color: var(--text-accent-danger) !important;
+  opacity: 0.9;
 }
 
 .DocSearch-Hit-icon {
@@ -2779,14 +2821,14 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .DocSearch-Hit[aria-selected='true'] .DocSearch-Hit-icon,
 .DocSearch-Hit a:hover .DocSearch-Hit-icon {
-  color: var(--ifm-color-primary) !important;
+  color: var(--text-accent-danger) !important;
   opacity: 1;
 }
 
 /* ONLY highlight search query keywords in RED, with NO underline */
 
 .DocSearch-Hit mark {
-  color: var(--ifm-color-primary) !important;
+  color: var(--text-accent-danger) !important;
   font-weight: 700 !important;
   background: transparent !important;
   text-decoration: none !important;
@@ -2794,7 +2836,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .DocSearch-Hit[aria-selected='true'] mark,
 .DocSearch-Hit a:hover mark {
-  color: var(--ifm-color-primary) !important;
+  color: var(--text-accent-danger) !important;
   font-weight: 700 !important;
   background: transparent !important;
   text-decoration: none !important;
@@ -2806,6 +2848,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
 .DocSearch-Hit-action {
   color: var(--ifm-font-color-base) !important;
   opacity: 0.4;
+  min-width: 24px;
+  min-height: 24px;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -2850,9 +2894,9 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .DocSearch-Commands-Key,
 .DocSearch-Footer kbd {
-  border: 1px solid var(--nothing-border);
-  border-radius: 4px;
-  box-shadow: none;
+  border: 1px solid var(--nothing-border) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
 }
 
 .table-copy-wrapper {
@@ -2908,8 +2952,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 24px;
+  height: 24px;
   border-radius: 4px;
   border: 1px solid rgba(0, 0, 0, 0.15) !important;
   background-color: rgba(0, 0, 0, 0.05) !important;
@@ -2940,6 +2984,12 @@ but disable pointer events so hover doesn't show browser URL status bar */
   transform: translateY(-50%) scale(1);
 }
 
+.table-copy-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+
 .table-copy-btn:hover {
   opacity: 1 !important;
   background-color: #1c1c1c !important;
@@ -2953,9 +3003,19 @@ but disable pointer events so hover doesn't show browser URL status bar */
   color: #080808 !important;
 }
 
-.table-copy-btn svg {
+.table-copy-btn::before {
+  content: '';
   width: 10px;
   height: 10px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2' ry='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='13' height='13' rx='2' ry='2'/%3E%3Cpath d='M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.table-copy-btn.copied::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  animation: copyCheckSpring 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .table-copy-btn::after {
@@ -2996,8 +3056,13 @@ but disable pointer events so hover doesn't show browser URL status bar */
   opacity: 1 !important;
 }
 
-.table-copy-btn.copied svg {
-  animation: copyCheckSpring 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+@media (hover: none), (pointer: coarse) {
+  .table-copy-wrapper {
+    margin-right: 0;
+  }
+  .table-copy-btn {
+    display: none;
+  }
 }
 
 @keyframes copyCheckSpring {
@@ -3029,8 +3094,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
   height: 44px !important;
   border-radius: 50% !important;
   background-color: rgba(255, 255, 255, 0.9) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: var(--surface-glass-blur) !important;
+  -webkit-backdrop-filter: var(--surface-glass-blur) !important;
   border: 1px solid rgba(0, 0, 0, 0.1) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
   display: inline-flex !important;
@@ -3144,8 +3209,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
   right: 0;
   bottom: 0;
   background-color: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: var(--surface-glass-blur);
+  -webkit-backdrop-filter: var(--surface-glass-blur);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -3165,6 +3230,9 @@ but disable pointer events so hover doesn't show browser URL status bar */
   border-radius: 24px;
   width: 90%;
   max-width: 480px;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.08);
   overflow: hidden;
   animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -3250,12 +3318,19 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 .shortcut-modal-body {
   padding: 1.25rem 1.5rem 1.5rem;
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .shortcut-table {
+  display: table !important;
   width: 100%;
   border-collapse: collapse;
   margin: 0;
+}
+
+.shortcut-table td:first-child {
+  white-space: normal;
 }
 
 .shortcut-table th,
@@ -3332,7 +3407,7 @@ but disable pointer events so hover doesn't show browser URL status bar */
   .pagination-nav__link--next .pagination-nav__label::after,
   .DocSearch-Container,
   .DocSearch-Modal,
-  .table-copy-btn.copied svg {
+  .table-copy-btn.copied::before {
     animation: none !important;
     transition: none !important;
   }

@@ -39,6 +39,7 @@ export default function DocItemContent({ children }: { children: React.ReactNode
 
   let isChangelog = false;
   let changelogFolder = '';
+  let changelogTag = '';
   let deviceName = '';
 
   if (metadata.id && metadata.id.startsWith('changelogs/')) {
@@ -46,6 +47,7 @@ export default function DocItemContent({ children }: { children: React.ReactNode
     if (parts.length >= 3) {
       isChangelog = true;
       changelogFolder = parts[1].toLowerCase();
+      changelogTag = parts[2];
       const matchedDevice = devices.find(
         (d) => (d.folder || d.codename).toLowerCase() === changelogFolder
       );
@@ -69,9 +71,14 @@ export default function DocItemContent({ children }: { children: React.ReactNode
       {isChangelog && (
         <div className={styles.otaBottomLink}>
           <span>Need full or incremental OTA packages for this build?</span>
-          <Link to={`/docs/firmware#${changelogFolder}`}>
-            View {deviceName} Firmware Downloads →
-          </Link>
+          <div className={styles.otaBottomActions}>
+            <Link to={`/compare?device=${changelogFolder}&to=${encodeURIComponent(changelogTag)}`}>
+              See upgrade path &amp; changes →
+            </Link>
+            <Link to={`/docs/firmware#${changelogFolder}`}>
+              View {deviceName} Firmware Downloads →
+            </Link>
+          </div>
         </div>
       )}
     </div>

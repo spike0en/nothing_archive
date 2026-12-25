@@ -80,6 +80,20 @@
   animation: marqueeScroll var(--marquee-duration, 30s) linear infinite;
 }
 
+@media (max-width: 480px) {
+  .tickerContainer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    border-radius: 16px;
+    padding: 0.55rem 0.85rem;
+  }
+  .tickerWindow {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 12px, black calc(100% - 12px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 12px, black calc(100% - 12px), transparent 100%);
+  }
+}
+
 .tickerWindow:hover .marqueeTrack {
   animation-play-state: paused;
 }

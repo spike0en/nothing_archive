@@ -1,0 +1,14 @@
+.backToTopButton {
+  position: fixed;
+  right: 1.3rem;
+  bottom: calc(1.3rem + env(safe-area-inset-bottom, 0px));
+  opacity: 0;
+  transform: scale(0);
+  visibility: hidden;
+}
+
+.backToTopButtonShow {
+  opacity: 1;
+  transform: scale(1);
+  visibility: visible;
+}

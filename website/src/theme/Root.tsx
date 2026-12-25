@@ -1,17 +1,17 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { useHistory, useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import CopyButtonSetup from '../components/CopyButton';
 import { PwaProvider } from '../components/PwaContext';
-import SupportModal from '../components/SupportModal';
+import { ToastStackProvider } from '../components/ToastStackContext';
 import SupportNudge from '../components/SupportNudge';
-import { FaTimes } from 'react-icons/fa';
-import { FaKeyboard } from 'react-icons/fa6';
+import { FaKeyboard, FaXmark } from 'react-icons/fa6';
 import devicesData from '../data/devices-metadata.json';
 import { getDeviceHashAliases } from '../utils/deviceGrouping';
 import { useFocusTrap } from '../utils/useFocusTrap';
 
-import PwaReloadPopup from './PwaReloadPopup';
+const LazySupportModal = React.lazy(() => import('../components/SupportModal'));
+const LazyPwaReloadPopup = React.lazy(() => import('./PwaReloadPopup'));
 
 const FIRMWARE_HASH_ALIASES = getDeviceHashAliases(devicesData);
 
@@ -66,7 +66,7 @@ export default function Root({ children }: RootProps): React.JSX.Element {
   // Support modal, PWA reload triggers, and hash-based details accordion expansion
   useEffect(() => {
     if (globalThis.window === undefined) return;
-    let superEmptyTimer: ReturnType<typeof setTimeout> | null = null;
+    let rafId: number | null = null;
     let detailsTimer: ReturnType<typeof setTimeout> | null = null;
 
     const checkHash = () => {
@@ -74,7 +74,6 @@ export default function Root({ children }: RootProps): React.JSX.Element {
       const normalizedHash = currentHash.toLowerCase();
       if (normalizedHash === '#support' || normalizedHash === '#donate') {
         setShowSupport(true);
-        // Clear hash to allow re-triggering later without polluting navigation history
         try {
           history.replaceState(null, '', window.location.pathname + window.location.search);
         } catch (e) {
@@ -95,15 +94,11 @@ export default function Root({ children }: RootProps): React.JSX.Element {
           return;
         }
         window.dispatchEvent(new CustomEvent('open-super-empty'));
-        const scrollSuperEmpty = () => {
+        if (detailsTimer) clearTimeout(detailsTimer);
+        detailsTimer = setTimeout(() => {
           const superEmptyEl = document.getElementById('super-empty');
-          if (superEmptyEl) {
-            scrollToElementWithOffset(superEmptyEl);
-          }
-        };
-        scrollSuperEmpty();
-        if (superEmptyTimer) clearTimeout(superEmptyTimer);
-        superEmptyTimer = setTimeout(scrollSuperEmpty, 100);
+          if (superEmptyEl) scrollToElementWithOffset(superEmptyEl);
+        }, 80);
       } else if (
         normalizedHash === '#pwa-reload' ||
         normalizedHash === '#pwa-test' ||
@@ -122,15 +117,11 @@ export default function Root({ children }: RootProps): React.JSX.Element {
             if (details) {
               const summary = details.querySelector('summary');
               const isClosed = !details.open || details.getAttribute('data-collapsed') === 'true';
-
-              // If closed, trigger summary click to activate Docusaurus's React state and expand collapsible content
               if (isClosed && summary) {
                 summary.click();
               } else if (!details.open) {
                 details.open = true;
               }
-
-              // Ensure inline styles on collapsible wrapper allow visibility
               const collapsible = details.querySelector('[class*="collapsibleContent"]')?.parentElement;
               if (collapsible) {
                 collapsible.style.display = 'block';
@@ -140,9 +131,8 @@ export default function Root({ children }: RootProps): React.JSX.Element {
               details.setAttribute('data-collapsed', 'false');
               details.open = true;
 
-              // Schedule scroll after accordion layout shifts
               if (detailsTimer) clearTimeout(detailsTimer);
-              detailsTimer = setTimeout(() => scrollToElementWithOffset(details), 100);
+              detailsTimer = setTimeout(() => scrollToElementWithOffset(details), 80);
             }
           }
         } catch {
@@ -151,19 +141,11 @@ export default function Root({ children }: RootProps): React.JSX.Element {
       }
     };
 
-    // Run checks at intervals to handle initial hydration and DOM mount transitions
-    checkHash();
-    const timer1 = setTimeout(checkHash, 100);
-    const timer2 = setTimeout(checkHash, 300);
-
+    rafId = window.requestAnimationFrame(checkHash);
     window.addEventListener('hashchange', checkHash);
 
-    const handleOpenSupport = () => {
-      setShowSupport(true);
-    };
-    const handleOpenShortcuts = () => {
-      setShowShortcuts(true);
-    };
+    const handleOpenSupport = () => setShowSupport(true);
+    const handleOpenShortcuts = () => setShowShortcuts(true);
     const handleDocumentClick = (e: MouseEvent) => {
       // SAFETY: Event target checked as Element for DOM hierarchy traversal.
       const target = (e.target as HTMLElement)?.closest('a[href*="#shortcuts"], a[href*="#keyboard-shortcuts"]');
@@ -178,9 +160,7 @@ export default function Root({ children }: RootProps): React.JSX.Element {
     document.addEventListener('click', handleDocumentClick);
 
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      if (superEmptyTimer) clearTimeout(superEmptyTimer);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       if (detailsTimer) clearTimeout(detailsTimer);
       window.removeEventListener('hashchange', checkHash);
       window.removeEventListener('open-support-modal', handleOpenSupport);
@@ -215,213 +195,96 @@ export default function Root({ children }: RootProps): React.JSX.Element {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Appends canonical source attribution to copied text snippets exceeding 60 characters.
-  useEffect(() => {
-    if (globalThis.window === undefined) return;
-
-    const handleCopy = (e: ClipboardEvent) => {
-      const selection = window.getSelection();
-      if (!selection || selection.toString().trim().length < 60) return;
-
-      const activeEl = document.activeElement;
-      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.hasAttribute('contenteditable'))) return;
-
-      const anchorNode = selection.anchorNode;
-      const anchorEl = anchorNode instanceof Element ? anchorNode : anchorNode?.parentElement;
-      const focusNode = selection.focusNode;
-      const focusEl = focusNode instanceof Element ? focusNode : focusNode?.parentElement;
-      if (anchorEl?.closest('pre, code, table') || focusEl?.closest('pre, code, table')) return;
-
-      const copiedText = selection.toString();
-      const attribution = `\n\n— Source: Nothing Archive (${window.location.href})`;
-      if (e.clipboardData) {
-        e.clipboardData.setData('text/plain', copiedText + attribution);
-        e.preventDefault();
-      }
-    };
-
-    document.addEventListener('copy', handleCopy);
-    return () => document.removeEventListener('copy', handleCopy);
-  }, []);
-
-  // Scroll progress ring: SVG injected into the back-to-top button
-  useEffect(() => {
-    if (globalThis.window === undefined) return;
-
-    const RADIUS = 21;
-    const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-
-    // Create SVG ring
-    const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'scroll-ring-svg');
-    svg.setAttribute('viewBox', '0 0 46 46');
-    svg.setAttribute('aria-hidden', 'true');
-
-    const trackCircle = document.createElementNS(SVG_NS, 'circle');
-    trackCircle.setAttribute('cx', '23');
-    trackCircle.setAttribute('cy', '23');
-    trackCircle.setAttribute('r', String(RADIUS));
-    trackCircle.setAttribute('fill', 'none');
-    trackCircle.setAttribute('class', 'scroll-ring-track');
-    trackCircle.setAttribute('stroke-width', '1.75');
-    trackCircle.setAttribute('stroke-dasharray', String(CIRCUMFERENCE));
-    trackCircle.setAttribute('stroke-dashoffset', '0');
-
-    const progressCircle = document.createElementNS(SVG_NS, 'circle');
-    progressCircle.setAttribute('cx', '23');
-    progressCircle.setAttribute('cy', '23');
-    progressCircle.setAttribute('r', String(RADIUS));
-    progressCircle.setAttribute('fill', 'none');
-    progressCircle.setAttribute('class', 'scroll-ring-progress');
-    progressCircle.setAttribute('stroke', 'var(--ifm-color-primary)');
-    progressCircle.setAttribute('stroke-width', '1.75');
-    progressCircle.setAttribute('stroke-linecap', 'round');
-    progressCircle.setAttribute('stroke-dasharray', String(CIRCUMFERENCE));
-    progressCircle.setAttribute('stroke-dashoffset', String(CIRCUMFERENCE));
-    progressCircle.style.transition = 'stroke-dashoffset 0.1s linear';
-
-    svg.appendChild(trackCircle);
-    svg.appendChild(progressCircle);
-
-    let animFrame: number | null = null;
-    let btnEl: Element | null = null;
-
-    const injectSVG = () => {
-      const btn = document.querySelector('.theme-back-to-top-button');
-      if (btn && !btn.querySelector('.scroll-ring-svg')) {
-        btn.appendChild(svg);
-        btnEl = btn;
-      }
-    };
-
-    const updateRing = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const totalScroll =
-        document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const pct = totalScroll > 0 ? scrollTop / totalScroll : 0;
-      const offset = CIRCUMFERENCE * (1 - pct);
-      progressCircle.setAttribute('stroke-dashoffset', String(offset));
-      // Re-inject when button mounts late or remounts after SPA navigation
-      if (!btnEl || !btnEl.isConnected) injectSVG();
-    };
-
-    const handleScroll = () => {
-      if (animFrame) return;
-      animFrame = window.requestAnimationFrame(() => {
-        updateRing();
-        animFrame = null;
-      });
-    };
-
-    // Retry injection with a bounded count; button appears after Docusaurus mounts
-    let retryTimer: ReturnType<typeof setTimeout> | null = null;
-    let retries = 0;
-    const MAX_RETRIES = 10;
-
-    const tryInject = () => {
-      injectSVG();
-      if (!document.querySelector('.scroll-ring-svg') && retries < MAX_RETRIES) {
-        retries += 1;
-        retryTimer = setTimeout(tryInject, 200);
-      }
-    };
-    tryInject();
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    updateRing();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (animFrame) window.cancelAnimationFrame(animFrame);
-      if (retryTimer) clearTimeout(retryTimer);
-      svg.remove();
-    };
-  }, []);
-
   return (
     <PwaProvider>
-      {children}
-      <CopyButtonSetup />
-      <SupportModal isOpen={showSupport} onClose={() => setShowSupport(false)} />
-      <SupportNudge />
-      {showPwaTest && (
-        <PwaReloadPopup onReload={() => window.location.reload()} />
-      )}
+      <ToastStackProvider>
+        {children}
+        <CopyButtonSetup />
+        {showSupport && (
+          <Suspense fallback={null}>
+            <LazySupportModal isOpen={showSupport} onClose={() => setShowSupport(false)} />
+          </Suspense>
+        )}
+        <SupportNudge />
+        {showPwaTest && (
+          <Suspense fallback={null}>
+            <LazyPwaReloadPopup onReload={() => window.location.reload()} />
+          </Suspense>
+        )}
 
-      {showShortcuts && (
-        <div
-          ref={modalRef}
-          tabIndex={-1}
-          className="shortcut-modal-overlay"
-          onClick={() => setShowShortcuts(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="shortcut-title"
-        >
-          <div className="shortcut-modal" onClick={e => e.stopPropagation()}>
-            <div className="shortcut-modal-header">
-              <div className="shortcut-modal-title-group">
-                <span className="shortcut-modal-icon" aria-hidden="true">
-                  <FaKeyboard size={14} />
-                </span>
-                <span id="shortcut-title" className="shortcut-modal-title">KEYBOARD SHORTCUTS</span>
+        {showShortcuts && (
+          <div
+            ref={modalRef}
+            tabIndex={-1}
+            className="shortcut-modal-overlay"
+            onClick={() => setShowShortcuts(false)}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shortcut-title"
+          >
+            <div className="shortcut-modal" onClick={e => e.stopPropagation()}>
+              <div className="shortcut-modal-header">
+                <div className="shortcut-modal-title-group">
+                  <span className="shortcut-modal-icon" aria-hidden="true">
+                    <FaKeyboard size={14} />
+                  </span>
+                  <span id="shortcut-title" className="shortcut-modal-title">KEYBOARD SHORTCUTS</span>
+                </div>
+                <button
+                  type="button"
+                  className="shortcut-modal-close"
+                  onClick={() => setShowShortcuts(false)}
+                  aria-label="Close"
+                >
+                  <FaXmark size={15} aria-hidden="true" />
+                </button>
               </div>
-              <button
-                type="button"
-                className="shortcut-modal-close"
-                onClick={() => setShowShortcuts(false)}
-                aria-label="Close"
-              >
-                <FaTimes size={14} aria-hidden="true" />
-              </button>
-            </div>
-            <div className="shortcut-modal-body">
-              <table className="shortcut-table">
-                <thead>
-                  <tr>
-                    <th>ACTION</th>
-                    <th>SHORTCUT</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>Search Documentation</td>
-                    <td>
-                      <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> / <kbd>/</kbd>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Showcase Search</td>
-                    <td>
-                      <kbd>/</kbd>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Open Shortcut Map</td>
-                    <td>
-                      <kbd>?</kbd>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Close Shortcut Map / Clear Search</td>
-                    <td>
-                      <kbd>Esc</kbd>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Navigate Search Results</td>
-                    <td>
-                      <kbd>↑</kbd> <kbd>↓</kbd> / <kbd>Enter</kbd>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="shortcut-modal-body">
+                <table className="shortcut-table">
+                  <thead>
+                    <tr>
+                      <th>ACTION</th>
+                      <th>SHORTCUT</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Search Documentation</td>
+                      <td>
+                        <kbd>Ctrl</kbd> + <kbd>K</kbd> / <kbd>⌘</kbd> + <kbd>K</kbd> / <kbd>/</kbd>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Showcase Search</td>
+                      <td>
+                        <kbd>/</kbd>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Open Shortcut Map</td>
+                      <td>
+                        <kbd>?</kbd>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Close Shortcut Map / Clear Search</td>
+                      <td>
+                        <kbd>Esc</kbd>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Navigate Search Results</td>
+                      <td>
+                        <kbd>↑</kbd> <kbd>↓</kbd> / <kbd>Enter</kbd>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ToastStackProvider>
     </PwaProvider>
   );
 }
-

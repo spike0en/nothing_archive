@@ -8,12 +8,14 @@ import Layout from '@theme/Layout';
 import Heading from '@theme/Heading';
 import {
   FaTelegramPlane, FaDiscord, FaRedditAlien, FaYoutube,
-  FaInstagram, FaGithub, FaTerminal,
-  FaMobileAlt, FaDownload, FaClipboardList,
-  FaBoxOpen, FaRocket, FaCameraRetro,
-  FaArrowRight,
+  FaInstagram, FaTerminal,
+  FaMobileAlt, FaDownload,
+  FaBoxOpen, FaCameraRetro,
 } from 'react-icons/fa';
-import { FaXTwitter, FaThreads, FaTiktok, FaGlobe, FaCrown } from 'react-icons/fa6';
+import {
+  FaXTwitter, FaThreads, FaTiktok, FaGlobe, FaCrown,
+  FaGithub, FaRocket, FaClipboardList, FaArrowRight,
+} from 'react-icons/fa6';
 import { TbMessageCircle } from 'react-icons/tb';
 import styles from './index.module.css';
 import { JSX } from 'react';
@@ -154,34 +156,17 @@ function getBentoList(): BentoItem[] {
 }
 
 function NothingWikiIcon({ size = 22 }: { size?: number }) {
-  const [loadError, setLoadError] = React.useState(false);
-
-  if (loadError) {
-    return (
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 24 24"
-        fill="currentColor"
-        className={styles.socialIconImg}
-        aria-label="Nothing.wiki"
-      >
-        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z" />
-      </svg>
-    );
-  }
-
   return (
-    <img
-      src="https://nothing.wiki/lib/tpl/mikio/images/logo_white.svg"
+    <svg
       width={size}
       height={size}
-      alt="Nothing.wiki"
+      viewBox="0 0 24 24"
+      fill="currentColor"
       className={styles.socialIconImg}
-      loading="lazy"
-      decoding="async"
-      onError={() => setLoadError(true)}
-    />
+      aria-label="Nothing.wiki"
+    >
+      <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9H9V9h10v2zm-4 4H9v-2h6v2zm4-8H9V5h10v2z" />
+    </svg>
   );
 }
 

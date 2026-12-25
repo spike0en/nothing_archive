@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useBaseUrlUtils } from '@docusaurus/useBaseUrl';
-import { FaGooglePlay } from 'react-icons/fa';
+import { FaGooglePlay } from 'react-icons/fa6';
 import clsx from 'clsx';
 import styles from './AppUpdatesFeed.module.css';
 import rawData from '../data/app_updates.json';

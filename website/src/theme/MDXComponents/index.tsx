@@ -1,4 +1,4 @@
-import React, {type ComponentProps, type ReactNode, useEffect, useRef} from 'react';
+import React, { type ComponentProps, type ReactNode, useEffect, useMemo, useRef } from 'react';
 import Head from '@docusaurus/Head';
 import MDXCode from '@theme/MDXComponents/Code';
 import MDXA from '@theme/MDXComponents/A';
@@ -9,13 +9,10 @@ import MDXUl from '@theme/MDXComponents/Ul';
 import MDXLi from '@theme/MDXComponents/Li';
 import MDXImg from '@theme/MDXComponents/Img';
 import Admonition from '@theme/Admonition';
-import Mermaid from '@theme/Mermaid';
+import { TableCopyAllowedContext } from './TableContext';
 
-import type {MDXComponentsObject} from '@theme/MDXComponents';
+const SKIP_COPY_HEADERS = new Set(['description', 'notes', 'details']);
 
-/**
- * Extracts plain text recursively from a React node tree for row metadata indexing.
- */
 function getNodeText(node: ReactNode): string {
   if (node === null || node === undefined || node === true || node === false) {
     return '';
@@ -23,106 +20,86 @@ function getNodeText(node: ReactNode): string {
   if (Array.isArray(node)) {
     return node.map(getNodeText).join('');
   }
-  if (React.isValidElement(node)) {
-    // SAFETY: Dynamic React element props inspection
-    return getNodeText((node.props as any)?.children);
+  if (React.isValidElement<{ children?: ReactNode }>(node)) {
+    return getNodeText(node.props.children);
   }
   return String(node);
 }
 
-/**
- * Attaches contextual metadata from sibling columns into hidden screen-reader spans within each table cell.
- * Enables Algolia search crawlers to associate isolated values (such as codenames or package IDs) with parent row context.
- */
-function enhanceTableChildren(children: ReactNode): ReactNode {
-  try {
-    const childrenArray = React.Children.toArray(children);
-    let headers: string[] = [];
+/** Provides table-link copy eligibility to descendant anchors without adding DOM nodes. */
+function attachCopyContext(children: ReactNode): ReactNode {
+  const sections = React.Children.toArray(children);
+  const skipCols = new Set<number>();
 
-    // Extract table column headers from <thead>
-    childrenArray.forEach((child) => {
-      if (React.isValidElement(child) && child.type === 'thead') {
-        // SAFETY: Dynamic React element props inspection
-        const theadChildren = React.Children.toArray((child.props as any)?.children);
-        theadChildren.forEach((tr) => {
-          if (React.isValidElement(tr) && tr.type === 'tr') {
-            // SAFETY: Dynamic React element props inspection
-            const thList = React.Children.toArray((tr.props as any)?.children);
-            headers = thList.map((th) => getNodeText(th).trim());
-          }
-        });
-      }
-    });
-
-    if (headers.length === 0) {
-      return children;
+  for (const section of sections) {
+    if (!React.isValidElement<{ children?: ReactNode }>(section) || section.type !== 'thead') {
+      continue;
     }
-
-    // Process <tbody> rows to attach cross-column context
-    return childrenArray.map((child) => {
-      if (!React.isValidElement(child) || child.type !== 'tbody') {
-        return child;
+    const rows = React.Children.toArray(section.props.children);
+    for (const row of rows) {
+      if (!React.isValidElement<{ children?: ReactNode }>(row) || row.type !== 'tr') {
+        continue;
       }
-
-      // SAFETY: Dynamic React element props inspection
-      const rows = React.Children.toArray((child.props as any)?.children);
-      const enhancedRows = rows.map((tr) => {
-        if (!React.isValidElement(tr) || tr.type !== 'tr') {
-          return tr;
+      const headers = React.Children.toArray(row.props.children);
+      headers.forEach((cell, colIndex) => {
+        const label = getNodeText(cell).trim().toLowerCase();
+        if (SKIP_COPY_HEADERS.has(label)) {
+          skipCols.add(colIndex);
         }
-
-        // SAFETY: Dynamic React element props inspection
-        const cells = React.Children.toArray((tr.props as any)?.children);
-        if (cells.length === 0) {
-          return tr;
-        }
-
-        // Extract cleaned text representation of each cell in the row
-        const cellTexts = cells.map((cell) => getNodeText(cell).trim().replace(/\s+/g, ' '));
-
-        const enhancedCells = cells.map((cell, index) => {
-          if (!React.isValidElement(cell) || (cell.type !== 'td' && cell.type !== 'th')) {
-            return cell;
-          }
-
-          // Build context string from all sibling cells in the same row
-          const otherContextParts: string[] = [];
-          cellTexts.forEach((text, i) => {
-            if (i !== index && text && headers[i]) {
-              const cleanHeader = headers[i].replace(/\s*\/\s*/g, '/');
-              otherContextParts.push(`${cleanHeader}: ${text}`);
-            }
-          });
-
-          if (otherContextParts.length === 0) {
-            return cell;
-          }
-
-          const contextStr = otherContextParts.join(' — ');
-          // SAFETY: Dynamic React element props inspection
-          const existingChildren = (cell.props as any)?.children;
-
-          return React.cloneElement(cell, {}, [
-            existingChildren,
-            <span key="algolia-ctx" className="algolia-search-context sr-only" aria-hidden="true">
-              {` (${contextStr})`}
-            </span>,
-          ]);
-        });
-
-        return React.cloneElement(tr, {}, enhancedCells);
       });
-
-      return React.cloneElement(child, {}, enhancedRows);
-    });
-  } catch {
-    return children;
+    }
   }
+
+  return sections.map((section) => {
+    if (!React.isValidElement<{ children?: ReactNode }>(section) || section.type !== 'tbody') {
+      return section;
+    }
+    const rows = React.Children.toArray(section.props.children).map((row) => {
+      if (!React.isValidElement<{ children?: ReactNode }>(row) || row.type !== 'tr') {
+        return row;
+      }
+      const cells = React.Children.toArray(row.props.children).map((cell, colIndex) => {
+        if (!React.isValidElement<{ children?: ReactNode }>(cell) || cell.type !== 'td') {
+          return cell;
+        }
+        const allowCopy = !skipCols.has(colIndex);
+        return React.cloneElement(
+          cell,
+          {},
+          <TableCopyAllowedContext.Provider value={allowCopy}>
+            {cell.props.children}
+          </TableCopyAllowedContext.Provider>,
+        );
+      });
+      return React.cloneElement(row, {}, cells);
+    });
+    return React.cloneElement(section, {}, rows);
+  });
+}
+
+const observerCallbacks = new WeakMap<Element, () => void>();
+let sharedResizeObserver: ResizeObserver | null = null;
+
+function getSharedResizeObserver(): ResizeObserver {
+  if (!sharedResizeObserver) {
+    sharedResizeObserver = new ResizeObserver((entries) => {
+      const seen = new Set<() => void>();
+      for (const entry of entries) {
+        const cb = observerCallbacks.get(entry.target);
+        if (cb && !seen.has(cb)) {
+          seen.add(cb);
+          cb();
+        }
+      }
+    });
+  }
+  return sharedResizeObserver;
 }
 
 function TableShell(props: ComponentProps<'table'>) {
   const shellRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const tableChildren = useMemo(() => attachCopyContext(props.children), [props.children]);
 
   useEffect(() => {
     const shell = shellRef.current;
@@ -148,25 +125,35 @@ function TableShell(props: ComponentProps<'table'>) {
     };
 
     syncMetrics();
-    const observer = new ResizeObserver(syncMetrics);
+    const observer = getSharedResizeObserver();
+    observerCallbacks.set(scroller, syncMetrics);
     observer.observe(scroller);
     const thead = scroller.querySelector('thead');
     if (thead) {
+      observerCallbacks.set(thead, syncMetrics);
       observer.observe(thead);
     }
-    return () => observer.disconnect();
+
+    return () => {
+      observer.unobserve(scroller);
+      observerCallbacks.delete(scroller);
+      if (thead) {
+        observer.unobserve(thead);
+        observerCallbacks.delete(thead);
+      }
+    };
   }, []);
 
   return (
     <div ref={shellRef} className="table-shell">
       <div ref={scrollerRef} className="table-responsive-fallback">
-        <table {...props}>{enhanceTableChildren(props.children)}</table>
+        <table {...props}>{tableChildren}</table>
       </div>
     </div>
   );
 }
 
-const MDXComponents: MDXComponentsObject = {
+const MDXComponents = {
   Head,
   details: MDXDetails, // For MD mode support, see https://github.com/facebook/docusaurus/issues/9092#issuecomment-1602902274
   Details: MDXDetails,
@@ -184,7 +171,6 @@ const MDXComponents: MDXComponentsObject = {
   h6: (props: ComponentProps<'h6'>) => <MDXHeading as="h6" {...props} />,
   table: (props: ComponentProps<'table'>) => <TableShell {...props} />,
   admonition: Admonition,
-  mermaid: Mermaid,
 };
 
 export default MDXComponents;

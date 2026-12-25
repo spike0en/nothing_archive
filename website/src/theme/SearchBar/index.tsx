@@ -119,14 +119,14 @@ function useNavigator({
  */
 export interface TransformSearchClientResult {
   transformSearchClient: (searchClient: DocSearchTransformClient) => DocSearchTransformClient;
-  latestHitsCount: number;
+  latestHitsCountRef: React.MutableRefObject<number>;
 }
 
 function useTransformSearchClient(): TransformSearchClientResult {
   const {
     siteMetadata: {docusaurusVersion},
   } = useDocusaurusContext();
-  const [latestHitsCount, setLatestHitsCount] = useState<number>(0);
+  const latestHitsCountRef = useRef<number>(0);
 
   const transformSearchClient = useCallback(
     (searchClient: DocSearchTransformClient) => {
@@ -134,7 +134,7 @@ function useTransformSearchClient(): TransformSearchClientResult {
       searchClient.addAlgoliaAgent('docusaurus', docusaurusVersion);
       const originalSearch = searchClient.search.bind(searchClient);
 
-      // Wrap search function to calculate exact hit sum per query batch
+      // Tracks hit count in a ref to avoid re-rendering DocSearch per keystroke.
       // SAFETY: Algolia search client wrapper method signature casting
       searchClient.search = (async (...args: Parameters<typeof originalSearch>) => {
         const res = await originalSearch(...args);
@@ -144,7 +144,7 @@ function useTransformSearchClient(): TransformSearchClientResult {
             (sum: number, r: any) => sum + (Number.isFinite(r?.nbHits) ? r.nbHits : 0),
             0,
           );
-          setLatestHitsCount(totalHits);
+          latestHitsCountRef.current = totalHits;
         }
         return res;
       }) as typeof originalSearch;
@@ -153,7 +153,7 @@ function useTransformSearchClient(): TransformSearchClientResult {
     [docusaurusVersion],
   );
 
-  return { transformSearchClient, latestHitsCount };
+  return { transformSearchClient, latestHitsCountRef };
 }
 
 /** Rewrites Algolia result URLs to include Docusaurus baseUrl and routing paths. */
@@ -176,16 +176,16 @@ function useTransformItems(props: Pick<DocSearchProps, 'transformItems'>): DocSe
 /** Memoizes the search modal footer component displaying exact query hit counts. */
 function useResultsFooterComponent({
   closeModal,
-  hitsCount,
+  hitsCountRef,
 }: {
   closeModal: () => void;
-  hitsCount: number;
+  hitsCountRef: React.MutableRefObject<number>;
 }): DocSearchProps['resultsFooterComponent'] {
   return useMemo(
     () =>
       ({state}) =>
-        <ResultsFooter state={state} onClose={closeModal} hitsCount={hitsCount} />,
-    [closeModal, hitsCount],
+        <ResultsFooter state={state} onClose={closeModal} hitsCount={hitsCountRef.current} />,
+    [closeModal, hitsCountRef],
   );
 }
 
@@ -245,7 +245,7 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
   // SAFETY: DocSearch properties conversion
   const searchParameters = useSearchParameters({...props} as DocSearchProps);
   const transformItems = useTransformItems(props);
-  const {transformSearchClient, latestHitsCount} = useTransformSearchClient();
+  const {transformSearchClient, latestHitsCountRef} = useTransformSearchClient();
 
   const searchContainer = useRef<HTMLDivElement | null>(null);
   const searchButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -302,7 +302,7 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
 
   const resultsFooterComponent = useResultsFooterComponent({
     closeModal,
-    hitsCount: latestHitsCount,
+    hitsCountRef: latestHitsCountRef,
   });
 
   // SAFETY: Validated signature compatibility for DocSearch keyboard shortcuts wrapper.

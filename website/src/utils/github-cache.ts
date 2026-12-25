@@ -11,7 +11,7 @@
  * GitHub API call and is not subject to the same rate limits.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 import staticReleases from '../data/releases.json';
 import staticCommits from '../data/commits.json';
@@ -60,8 +60,8 @@ interface ReleasesPayload {
 type DataStatus = 'LIVE' | 'OFFLINE';
 type ErrorState = 'RATE_LIMITED' | 'FAILED' | null;
 
-// 15-minute cache TTL balances fresh activity feeds with GitHub's 60 req/hr unauthenticated rate limit.
-const CACHE_TTL = 15 * 60 * 1000;
+// 60-minute cache TTL balances fresh activity feeds with GitHub's 60 req/hr unauthenticated rate limit.
+const CACHE_TTL = 60 * 60 * 1000;
 
 /** localStorage key prefixes, versioned to allow safe cache invalidation. */
 const LS_KEYS = {
@@ -352,66 +352,28 @@ function useGitHubData<T>(config: {
   /** Validates that the data is non-empty / usable */
   isValid: (data: T) => boolean;
 }): GitHubDataHookResult<T> {
-  const [data, setData] = useState<T>(() => {
-    // Synchronous init: check memory cache first
+  const initialData = (() => {
     const mem = memoryCache.get(config.cacheKey);
     if (mem && config.isValid(mem.data)) return mem.data;
     return config.staticFallback;
-  });
-  const [status, setStatus] = useState<DataStatus>('OFFLINE');
+  })();
+  const initialValid = config.isValid(initialData);
+  const [data, setData] = useState<T>(initialData);
+  const [status, setStatus] = useState<DataStatus>(initialValid ? 'LIVE' : 'OFFLINE');
   const [error, setError] = useState<ErrorState>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(!initialValid);
+  const hasDataRef = useRef<boolean>(initialValid);
 
   useEffect(() => {
     let cancelled = false;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
 
-    async function load() {
-      // 1. Check memory cache.
-      const mem = memoryCache.get(config.cacheKey);
-      if (mem && config.isValid(mem.data)) {
-        if (!cancelled) {
-          setData(mem.data);
-          setStatus('LIVE');
-          setError(null);
-        }
-        const isFresh = Date.now() - mem.timestamp < CACHE_TTL;
-        if (isFresh) {
-          if (!cancelled) setLoading(false);
-          return;
-        }
-        // Stale: proceed with background refresh without showing a blocking loading indicator.
-        if (!cancelled) setLoading(false);
-      }
-
-      // 2. Check localStorage.
-      if (globalThis.window !== undefined) {
-        const ls = readLocalStorage<T>(config.lsKey, config.lsTimeKey);
-        if (ls && config.isValid(ls.data)) {
-          if (!cancelled) {
-            setData(ls.data);
-            setStatus('LIVE');
-            setError(null);
-            setLoading(false);
-          }
-          memoryCache.set(config.cacheKey, {
-            data: ls.data,
-            timestamp: parseInt(localStorage.getItem(config.lsTimeKey) || '0', 10),
-          });
-          if (ls.fresh) return;
-        }
-      }
-
-      // 3. Clear loading state if static fallback is already visible.
-      if (!cancelled && loading) {
-        if (config.isValid(config.staticFallback)) {
-          setLoading(false);
-        }
-      }
-
-      // 4. Background refresh via GitHub API.
+    const refreshFromApi = async () => {
       try {
         const freshData = await deduplicatedFetch(config.cacheKey, config.fetcher);
         if (!cancelled && config.isValid(freshData)) {
+          hasDataRef.current = true;
           setData(freshData);
           setStatus('LIVE');
           setError(null);
@@ -421,21 +383,91 @@ function useGitHubData<T>(config: {
             writeLocalStorage(config.lsKey, config.lsTimeKey, freshData);
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         if (!cancelled) {
           setLoading(false);
-          // Surface error only if no cached or static data is available.
-          const hasData = config.isValid(data);
-          if (!hasData) {
-            setError(err.message === 'RATE_LIMITED' ? 'RATE_LIMITED' : 'FAILED');
+          if (!hasDataRef.current) {
+            const msg = err instanceof Error ? err.message : '';
+            setError(msg === 'RATE_LIMITED' ? 'RATE_LIMITED' : 'FAILED');
             setStatus('OFFLINE');
           }
         }
       }
+    };
+
+    const scheduleRefresh = () => {
+      if (globalThis.window === undefined) return;
+      const runIdle = () => {
+        if ('requestIdleCallback' in window) {
+          idleId = window.requestIdleCallback(() => {
+            void refreshFromApi();
+          }, { timeout: 4000 });
+        } else {
+          timerId = setTimeout(() => {
+            void refreshFromApi();
+          }, 1500);
+        }
+      };
+      const startAfterLoad = () => {
+        timerId = setTimeout(runIdle, 1500);
+      };
+      if (document.readyState === 'complete') {
+        startAfterLoad();
+      } else {
+        window.addEventListener('load', startAfterLoad, { once: true });
+      }
+      return () => {
+        window.removeEventListener('load', startAfterLoad);
+      };
+    };
+
+    const mem = memoryCache.get(config.cacheKey);
+    if (mem && config.isValid(mem.data)) {
+      hasDataRef.current = true;
+      setData(mem.data);
+      setStatus('LIVE');
+      setError(null);
+      setLoading(false);
+      if (Date.now() - mem.timestamp < CACHE_TTL) {
+        return;
+      }
+      const cleanupLoad = scheduleRefresh();
+      return () => {
+        cancelled = true;
+        cleanupLoad?.();
+        if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+        if (timerId !== null) clearTimeout(timerId);
+      };
     }
 
-    load();
-    return () => { cancelled = true; };
+    if (globalThis.window !== undefined) {
+      const ls = readLocalStorage<T>(config.lsKey, config.lsTimeKey);
+      if (ls && config.isValid(ls.data)) {
+        hasDataRef.current = true;
+        setData(ls.data);
+        setStatus('LIVE');
+        setError(null);
+        setLoading(false);
+        memoryCache.set(config.cacheKey, {
+          data: ls.data,
+          timestamp: parseInt(localStorage.getItem(config.lsTimeKey) || '0', 10),
+        });
+        if (ls.fresh) return;
+      }
+    }
+
+    if (config.isValid(config.staticFallback)) {
+      hasDataRef.current = true;
+      setLoading(false);
+    }
+
+    const cleanupLoad = scheduleRefresh();
+    return () => {
+      cancelled = true;
+      cleanupLoad?.();
+      if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timerId !== null) clearTimeout(timerId);
+    };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { data, status, error, loading };
