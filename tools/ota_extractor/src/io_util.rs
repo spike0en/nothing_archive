@@ -9,7 +9,7 @@ use std::fs::File;
 use std::io::{self, Read, Write};
 use std::path::Path;
 
-const ZERO_CHUNK: [u8; 64 * 1024] = [0u8; 64 * 1024];
+static ZERO_CHUNK: [u8; 64 * 1024] = [0u8; 64 * 1024];
 
 #[cfg(unix)]
 pub fn read_exact_at(file: &File, mut buf: &mut [u8], mut offset: u64) -> io::Result<()> {

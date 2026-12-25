@@ -64,6 +64,7 @@ pub struct InstallOperation {
 }
 
 pub mod install_operation {
+    #[allow(clippy::enum_variant_names)]
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
     #[repr(i32)]
     pub enum Type {
@@ -98,6 +99,7 @@ pub struct CowMergeOperation {
 }
 
 pub mod cow_merge_operation {
+    #[allow(clippy::enum_variant_names)]
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
     #[repr(i32)]
     pub enum Type {

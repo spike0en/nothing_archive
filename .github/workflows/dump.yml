@@ -42,7 +42,8 @@ jobs:
   dump:
     permissions:
       contents: write
-      pull-requests: write
+
+    timeout-minutes: 360
 
     runs-on: >-
       ${{

@@ -54,6 +54,10 @@ struct Config {
     fallback_bin: Option<PathBuf>,
 }
 
+fn lock_or_recover<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+    mutex.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum InputKind {
     PayloadBin,
@@ -495,7 +499,6 @@ fn try_extract_in_place(
     }
 
     non_copy_ops.sort_unstable_by(|a, b| b.1.cmp(&a.1));
-    let copy_dur;
     let ops_start = Instant::now();
 
     let (copy_res, ops_res) = rayon::join(
@@ -539,7 +542,7 @@ fn try_extract_in_place(
                 })
         },
     );
-    copy_dur = copy_res?;
+    let copy_dur = copy_res?;
     ops_res?;
     let ops_dur = ops_start.elapsed();
 
@@ -872,9 +875,7 @@ fn run(cfg: Config) -> Result<()> {
                 } else if fs::hard_link(src_path, &out_path).is_err() {
                     fs::copy(src_path, &out_path)?;
                 }
-                verified_hashes
-                    .lock()
-                    .unwrap()
+                lock_or_recover(&verified_hashes)
                     .insert(format!("{name}.img"), hex_encode(expected_hash));
                 println!("Carried unchanged: {name}.img");
                 continue;
@@ -970,7 +971,7 @@ fn run(cfg: Config) -> Result<()> {
                     finalize_single_partition(p, res, block_size, cfg.sync_data, false)
                 })
                 .collect::<Result<Vec<_>>>()?;
-            let mut map = verified_hashes.lock().unwrap();
+            let mut map = lock_or_recover(&verified_hashes);
             for (k, v) in small_hashes {
                 map.insert(k, v);
             }
@@ -981,14 +982,14 @@ fn run(cfg: Config) -> Result<()> {
         let bg_err: Mutex<Option<anyhow::Error>> = Mutex::new(None);
         rayon::scope(|s| -> Result<()> {
             for p in &large {
-                if bg_err.lock().unwrap().is_some() {
+                if lock_or_recover(&bg_err).is_some() {
                     break;
                 }
                 let res = open_and_extract_partition(p, &source, data_offset, block_size, &cfg)?;
                 if p.has_verity {
                     let (filename, hex) =
                         finalize_single_partition(p, res, block_size, cfg.sync_data, true)?;
-                    verified_hashes.lock().unwrap().insert(filename, hex);
+                    lock_or_recover(&verified_hashes).insert(filename, hex);
                 } else {
                     let hashes_ref = &verified_hashes;
                     let err_ref = &bg_err;
@@ -996,10 +997,10 @@ fn run(cfg: Config) -> Result<()> {
                     s.spawn(move |_| {
                         match finalize_single_partition(p, res, block_size, sync_data, true) {
                             Ok((filename, hex)) => {
-                                hashes_ref.lock().unwrap().insert(filename, hex);
+                                lock_or_recover(hashes_ref).insert(filename, hex);
                             }
                             Err(e) => {
-                                let mut slot = err_ref.lock().unwrap();
+                                let mut slot = lock_or_recover(err_ref);
                                 if slot.is_none() {
                                     *slot = Some(e);
                                 }
@@ -1011,14 +1012,16 @@ fn run(cfg: Config) -> Result<()> {
             Ok(())
         })?;
 
-        if let Some(err) = bg_err.into_inner().unwrap() {
+        if let Some(err) = bg_err.into_inner().unwrap_or_else(std::sync::PoisonError::into_inner) {
             return Err(err);
         }
 
         Ok(())
     })?;
 
-    let mut verified_hashes = verified_hashes.into_inner().unwrap();
+    let mut verified_hashes = verified_hashes
+        .into_inner()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
 
     // Carry forward any unlisted `.img` files from input_dir (protects partial incremental OTAs).
     if cfg.carry_unlisted

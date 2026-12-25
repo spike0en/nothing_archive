@@ -55,7 +55,7 @@ assert(config.includes("'@type': 'WebSite'"));
 assert(config.includes("lastmod: 'date'"));
 
 const packageJson = JSON.parse(read('package.json'));
-assert.equal(packageJson.packageManager, 'bun@1.3.14');
+assert.equal(packageJson.packageManager, 'bun@1.5.0');
 assert.equal(packageJson.dependencies['@easyops-cn/docusaurus-search-local'], undefined);
 assert(packageJson.scripts['test:performance'].startsWith('node ') || packageJson.scripts['test:performance'].startsWith('bun '));
 

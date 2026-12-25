@@ -245,7 +245,6 @@ impl RsTables {
                     &self.mul[1],
                 );
             }
-            return;
         }
 
         #[cfg(not(target_arch = "aarch64"))]
@@ -577,17 +576,16 @@ impl PlanarFecAccumulator {
             if roots == 2 {
                 let p0 = &self.planes[0][sym_off..sym_off + count];
                 let p1 = &self.planes[1][sym_off..sym_off + count];
-                for i in 0..count {
-                    slice[2 * i] = p0[i];
-                    slice[2 * i + 1] = p1[i];
-                }
+                slice.par_chunks_mut(2).enumerate().for_each(|(i, row)| {
+                    row[0] = p0[i];
+                    row[1] = p1[i];
+                });
             } else {
-                for i in 0..count {
-                    let base = i * roots;
-                    for j in 0..roots {
-                        slice[base + j] = self.planes[j][sym_off + i];
+                slice.par_chunks_mut(roots).enumerate().for_each(|(i, row)| {
+                    for (j, value) in row.iter_mut().enumerate() {
+                        *value = self.planes[j][sym_off + i];
                     }
-                }
+                });
             }
             write_all_at(file, slice, write_off)?;
             if let Some(ref mut h) = part_hasher {
@@ -739,12 +737,11 @@ fn write_fec_batched_fallback(
         }
 
         let mut out = vec![0u8; span * roots];
-        for i in 0..span {
-            let base = i * roots;
-            for j in 0..roots {
-                out[base + j] = planes[j][i];
+            out.par_chunks_mut(roots).enumerate().for_each(|(i, row)| {
+                for (j, value) in row.iter_mut().enumerate() {
+                    *value = planes[j][i];
             }
-        }
+            });
         write_all_at(file, &out, fec_offset + (r0 * roots * block_size) as u64)?;
         Ok(())
     })
