@@ -14,15 +14,7 @@ This directory contains visual assets used by the **Nothing Archive** website an
 
 ---
 
-## 2. Archived Reference Screenshots
-
-- **Directory**: `archived/`
-- **Files**: `1.png`–`5.png`
-- **License**: Licensed under [CC BY-NC 4.0](https://github.com/spike0en/nothing_archive/blob/main/LICENSE) as part of the project documentation archive.
-
----
-
-## 3. Product Renders & Accessory Silhouettes
+## 2. Product Renders & Accessory Silhouettes
 
 - **Directories**: `devices/`, `accessories/`
 - **Files**: Device color variant renders and accessory hardware icons (Ear series, CMF Buds, CMF Watch Pro, CMF Headphone, chargers, and speakers).
@@ -31,7 +23,7 @@ This directory contains visual assets used by the **Nothing Archive** website an
 
 ---
 
-## 4. Application Icons
+## 3. Application Icons
 
 - **Directory**: `apps/`
 - **Files**: Official application package icons (`com.nothing.*.png`).
