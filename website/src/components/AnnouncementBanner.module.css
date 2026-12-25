@@ -149,21 +149,6 @@
   text-overflow: ellipsis;
 }
 
-.pinnedPill {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 0.4rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: 999px;
-  font-family: var(--ifm-font-family-monospace);
-  font-size: 0.6rem;
-  font-weight: 600;
-  border: 1px solid hsl(var(--border));
-  background: rgba(128, 128, 128, 0.14);
-  color: var(--ifm-color-content);
-  flex-shrink: 0;
-}
-
 .actionText {
   color: inherit;
   opacity: 0.8;
@@ -365,12 +350,6 @@
     font-size: 0.66rem;
     min-width: 30px;
     padding: 0 0.2rem;
-  }
-}
-
-@media screen and (max-width: 480px) {
-  .pinnedPill {
-    display: none;
   }
 }
 

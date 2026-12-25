@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
 import { useHistory, useLocation } from '@docusaurus/router';
 import clsx from 'clsx';
@@ -6,6 +6,7 @@ import diffRaw from '../data/changelogs-diff-index.json';
 import firmwareRaw from '../data/firmware-index.json';
 import devicesRaw from '../data/devices-metadata.json';
 import { usePinnedDevice } from '../utils/usePinnedDevice';
+import CustomSelect, { type CustomSelectOption } from './CustomSelect';
 import styles from './ChangelogDiff.module.css';
 
 interface ChangelogBuild {
@@ -229,10 +230,19 @@ function groupBuildLines(lines: string[]): SectionGroup[] {
   return sections;
 }
 
+function formatBuildMeta(b: ChangelogBuild): string {
+  const androidShort = b.androidVersion ? ` (${b.androidVersion.replace('Android ', 'A')})` : '';
+  const datePart = b.date ? ` · ${b.date}` : '';
+  return `OS ${b.version || '?'}${androidShort}${datePart}`;
+}
+
 export default function ChangelogDiff(): React.JSX.Element {
   const history = useHistory();
   const location = useLocation();
-  const { pinnedFolder, hydrated, setPinnedDevice } = usePinnedDevice();
+  const deviceLabelId = useId();
+  const fromLabelId = useId();
+  const toLabelId = useId();
+  const { pinnedFolder, hydrated, isFolderPinned, togglePinnedDevice } = usePinnedDevice();
 
   const [deviceFolder, setDeviceFolder] = useState<string>(diffIndex.devices[0]?.folder ?? 'metroid');
   const [fromTag, setFromTag] = useState<string>('');
@@ -240,6 +250,7 @@ export default function ChangelogDiff(): React.JSX.Element {
   const [filterQuery, setFilterQuery] = useState<string>('');
   const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
   const [copied, setCopied] = useState<boolean>(false);
+  const [showAltPath, setShowAltPath] = useState<boolean>(false);
   const [initialized, setInitialized] = useState<boolean>(false);
   const lastSyncedSearchRef = useRef<string | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -299,6 +310,10 @@ export default function ChangelogDiff(): React.JSX.Element {
     [currentDevice, toTag],
   );
 
+  const defaultToTag = currentDevice?.builds[0]?.tag ?? '';
+  const defaultFromTag = currentDevice?.builds[Math.min(1, (currentDevice?.builds.length ?? 1) - 1)]?.tag ?? '';
+  const isDefaultPair = Boolean(fromBuild && toBuild && fromBuild.tag === defaultFromTag && toBuild.tag === defaultToTag);
+
   useEffect(() => {
     if (!initialized || !currentDevice || !fromBuild || !toBuild) return;
     const params = new URLSearchParams();
@@ -319,6 +334,7 @@ export default function ChangelogDiff(): React.JSX.Element {
     setToTag(dev.builds[0]?.tag ?? '');
     setFromTag(dev.builds[Math.min(1, dev.builds.length - 1)]?.tag ?? '');
     setFilterQuery('');
+    setShowAltPath(false);
   };
 
   const handleLatestPair = () => {
@@ -415,8 +431,30 @@ export default function ChangelogDiff(): React.JSX.Element {
       ? `${fromBuild.androidVersion} → ${toBuild.androidVersion}`
       : null;
 
-  const isPinned = currentDevice ? pinnedFolder === currentDevice.folder : false;
+  const isPinned = currentDevice ? isFolderPinned(currentDevice.folder) : false;
   const showDeltaChain = Boolean(deltaPath && deltaPath.length > 0 && deltaPath.length <= MAX_DISPLAY_DELTA_HOPS);
+  const hasRecommendedDelta = Boolean(!isSameBuild && showDeltaChain && deltaPath);
+
+  const deviceOptions = useMemo<CustomSelectOption[]>(
+    () =>
+      diffIndex.devices.map((d) => ({
+        value: d.folder,
+        label: d.name,
+        badge: isFolderPinned(d.folder) ? 'Pinned' : undefined,
+      })),
+    [isFolderPinned],
+  );
+
+  const buildOptions = useMemo<CustomSelectOption[]>(
+    () =>
+      (currentDevice?.builds ?? []).map((b) => ({
+        value: b.tag,
+        label: b.tag,
+        triggerLabel: `OS ${b.version || '?'} · ${b.tag}`,
+        meta: formatBuildMeta(b),
+      })),
+    [currentDevice],
+  );
 
   if (!currentDevice || !fromBuild || !toBuild) {
     return (
@@ -430,152 +468,72 @@ export default function ChangelogDiff(): React.JSX.Element {
     <div className={styles.compareWrap}>
       <div className={styles.controlsCard}>
         <div className={styles.selectorRow}>
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>Device</span>
-            <select
+          <div className={styles.field}>
+            <span id={deviceLabelId} className={styles.fieldLabel}>Device</span>
+            <CustomSelect
               value={currentDevice.folder}
-              onChange={(e) => handleSelectDevice(e.target.value)}
-              className={styles.select}
-            >
-              {diffIndex.devices.map((d) => (
-                <option key={d.folder} value={d.folder}>
-                  {d.name} ({d.builds.length})
-                </option>
-              ))}
-            </select>
-          </label>
+              options={deviceOptions}
+              onChange={handleSelectDevice}
+              ariaLabelledBy={deviceLabelId}
+            />
+          </div>
 
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>Current build (From)</span>
-            <select
+          <div className={styles.field}>
+            <span id={fromLabelId} className={styles.fieldLabel}>Current build (From)</span>
+            <CustomSelect
               value={fromBuild.tag}
-              onChange={(e) => setFromTag(e.target.value)}
-              className={styles.select}
-            >
-              {currentDevice.builds.map((b) => (
-                <option key={b.tag} value={b.tag}>
-                  OS {b.version || '?'} · {b.tag} ({b.date})
-                </option>
-              ))}
-            </select>
-          </label>
+              options={buildOptions}
+              onChange={setFromTag}
+              ariaLabelledBy={fromLabelId}
+            />
+          </div>
 
-          <label className={styles.field}>
-            <span className={styles.fieldLabel}>Target build (To)</span>
-            <select
+          <button
+            type="button"
+            onClick={handleSwap}
+            className={styles.swapBtn}
+            aria-label="Swap current and target builds"
+            title="Swap current and target builds"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m17 2 4 4-4 4" />
+              <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+              <path d="m7 22-4-4 4-4" />
+              <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+            </svg>
+            <span className={styles.swapLabel}>Swap</span>
+          </button>
+
+          <div className={styles.field}>
+            <span id={toLabelId} className={styles.fieldLabel}>Target build (To)</span>
+            <CustomSelect
               value={toBuild.tag}
-              onChange={(e) => setToTag(e.target.value)}
-              className={styles.select}
-            >
-              {currentDevice.builds.map((b) => (
-                <option key={b.tag} value={b.tag}>
-                  OS {b.version || '?'} · {b.tag} ({b.date})
-                </option>
-              ))}
-            </select>
-          </label>
+              options={buildOptions}
+              onChange={setToTag}
+              ariaLabelledBy={toLabelId}
+              align="right"
+            />
+          </div>
         </div>
 
         <div className={styles.actionRow}>
-          <button type="button" onClick={handleLatestPair} className={styles.chip}>
-            Prev to Latest
-          </button>
-          <button type="button" onClick={handleSwap} className={styles.chip}>
-            Swap
-          </button>
           <button
             type="button"
-            onClick={() => setSortOrder((prev) => (prev === 'newest' ? 'oldest' : 'newest'))}
-            className={styles.chip}
-          >
-            {sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
-          </button>
-          <button
-            type="button"
-            onClick={() => (isPinned ? setPinnedDevice(null) : setPinnedDevice(currentDevice.folder))}
+            onClick={() => togglePinnedDevice(currentDevice.folder)}
             className={clsx(styles.chip, isPinned && styles.chipActive)}
             aria-pressed={isPinned}
           >
             {isPinned ? 'Pinned as My Device' : 'Pin as My Device'}
           </button>
+          {!isDefaultPair && (
+            <button type="button" onClick={handleLatestPair} className={styles.chip}>
+              Reset to latest
+            </button>
+          )}
           <button type="button" onClick={handleCopyLink} className={clsx(styles.chip, styles.copyChip)}>
             {copied ? 'Link copied' : 'Copy link'}
           </button>
         </div>
-      </div>
-
-      <section className={styles.timelineSection} aria-label="Build timeline">
-        <div className={styles.timelineHeader}>
-          <span className={styles.sectionLabel}>Build timeline</span>
-          <span className={styles.timelineHint}>Click to set Target build. Hold Shift and click to set Current build.</span>
-        </div>
-        <div className={styles.timelineStrip}>
-          {currentDevice.builds.map((b, idx) => {
-            const isFrom = b.tag === fromBuild.tag;
-            const isTo = b.tag === toBuild.tag;
-            const inRange = fromIdx > toIdx && idx > toIdx && idx < fromIdx;
-            const older = currentDevice.builds[idx + 1];
-            const majorJump = Boolean(older && older.androidLetter && b.androidLetter && older.androidLetter !== b.androidLetter);
-            return (
-              <button
-                key={b.tag}
-                type="button"
-                onClick={(e) => {
-                  if (e.shiftKey) setFromTag(b.tag);
-                  else setToTag(b.tag);
-                }}
-                className={clsx(
-                  styles.timelineItem,
-                  inRange && styles.timelineItemInRange,
-                  isFrom && styles.timelineItemFrom,
-                  isTo && styles.timelineItemTo,
-                  majorJump && styles.timelineItemMajor,
-                )}
-                title={`${b.tag} (${b.androidVersion || 'Nothing OS'})`}
-              >
-                <div className={styles.timelineTop}>
-                  <span className={styles.timelineVersion}>OS {b.version || '?'}</span>
-                  {isFrom && <span className={styles.badgeFrom}>From</span>}
-                  {isTo && <span className={styles.badgeTo}>To</span>}
-                </div>
-                <span className={styles.timelineDate}>{b.date || b.tag}</span>
-                {majorJump && older && (
-                  <span className={styles.jumpPill}>
-                    {older.androidVersion} → {b.androidVersion}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <div className={styles.summaryStrip}>
-        <div className={styles.summaryPills}>
-          <span className={styles.statPill}>
-            Nothing OS {fromBuild.version || '?'} → {toBuild.version || '?'}
-          </span>
-          {androidJump && <span className={clsx(styles.statPill, styles.statJump)}>{androidJump}</span>}
-          {!isDowngrade && !isSameBuild && (
-            <span className={styles.statPill}>
-              {includedBuilds.length} {includedBuilds.length === 1 ? 'update' : 'updates'}
-            </span>
-          )}
-          {dayGap !== null && !isSameBuild && (
-            <span className={styles.statPill}>
-              {dayGap === 0 ? 'Same day' : `${Math.abs(dayGap)} days ${dayGap > 0 ? 'span' : 'back'}`}
-            </span>
-          )}
-        </div>
-        {!isDowngrade && !isSameBuild && (
-          <div className={styles.summaryCounts}>
-            <span className={styles.countSame}>
-              {filterQuery.trim()
-                ? `Showing ${matchingChanges} of ${totalChanges} changes`
-                : `${totalChanges} ${totalChanges === 1 ? 'change' : 'changes'}`}
-            </span>
-          </div>
-        )}
       </div>
 
       {isDowngrade ? (
@@ -584,111 +542,214 @@ export default function ChangelogDiff(): React.JSX.Element {
             Your selected Current build ({fromBuild.tag}) is newer than the Target build ({toBuild.tag}). Incremental OTA updates only move forward; downgrades require a Full OTA or fastboot image.
           </p>
           <button type="button" onClick={handleSwap} className={styles.chip}>
-            Swap Current / Target
+            Swap builds
           </button>
         </div>
       ) : (
-        <section className={styles.pathGrid} aria-label="OTA upgrade path">
-          {showDeltaChain && deltaPath && (
-            <div className={styles.pathCard}>
-              <div className={styles.pathCardHead}>
-                <span className={styles.sectionLabel}>Direct Delta OTA path</span>
-                <span className={styles.stepBadge}>
-                  {deltaPath.length} {deltaPath.length === 1 ? 'hop' : 'hops'}
-                </span>
-              </div>
-              <ol className={styles.pathSteps}>
-                {deltaPath.map((hop, idx) => (
-                  <li key={`${hop.from}-${hop.to}`} className={styles.pathStep}>
-                    <span className={styles.stepNum}>{idx + 1}</span>
-                    <div className={styles.stepMeta}>
-                      <span className={styles.stepRoute}>
-                        {hop.from} → {hop.to}
-                      </span>
-                      <a href={hop.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
-                        Download Delta
+        <section className={styles.pathCard} aria-label="Recommended update path">
+          <div className={styles.pathCardHead}>
+            <h2 className={styles.sectionHeading}>
+              {isSameBuild
+                ? 'Selected build downloads'
+                : hasRecommendedDelta
+                  ? 'Recommended: Direct Delta OTA'
+                  : fullPlan && fullPlan.deltas.length === 0
+                    ? 'Recommended: Direct Full OTA'
+                    : fullPlan
+                      ? `Recommended: Full OTA + ${fullPlan.deltas.length} ${fullPlan.deltas.length === 1 ? 'delta' : 'deltas'}`
+                      : 'Firmware links'}
+            </h2>
+            {hasRecommendedDelta && deltaPath && (
+              <span className={styles.stepBadge}>
+                {deltaPath.length} {deltaPath.length === 1 ? 'hop' : 'hops'}
+              </span>
+            )}
+          </div>
+
+          {hasRecommendedDelta && deltaPath ? (
+            <ol className={styles.pathSteps}>
+              {deltaPath.map((hop, idx) => (
+                <li key={`${hop.from}-${hop.to}`} className={styles.pathStep}>
+                  <span className={styles.stepNum}>{idx + 1}</span>
+                  <div className={styles.stepMeta}>
+                    <span className={styles.stepRoute}>
+                      {hop.from} → {hop.to}
+                    </span>
+                    <a href={hop.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                      Download Delta
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : fullPlan ? (
+            <ol className={styles.pathSteps}>
+              <li className={styles.pathStep}>
+                <span className={styles.stepNum}>1</span>
+                <div className={styles.stepMeta}>
+                  <span className={styles.stepRoute}>Full OTA: {fullPlan.baseFull.buildTag}</span>
+                  <div className={styles.otaLinks}>
+                    {fullPlan.baseFull.fullLinks.map((l) => (
+                      <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                        {l.label}
                       </a>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                    ))}
+                  </div>
+                </div>
+              </li>
+              {fullPlan.deltas.map((hop, idx) => (
+                <li key={`full-${hop.from}-${hop.to}`} className={styles.pathStep}>
+                  <span className={styles.stepNum}>{idx + 2}</span>
+                  <div className={styles.stepMeta}>
+                    <span className={styles.stepRoute}>
+                      Delta: {hop.from} → {hop.to}
+                    </span>
+                    <a href={hop.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                      Download Delta
+                    </a>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className={styles.noticeText}>
+              No Full OTA package is indexed for this target yet. Check the firmware table or GitHub Release for images.
+            </p>
           )}
 
-          <div className={styles.pathCard}>
-            <div className={styles.pathCardHead}>
-              <span className={styles.sectionLabel}>
-                {isSameBuild
-                  ? 'Selected build downloads'
-                  : fullPlan && fullPlan.deltas.length === 0
-                    ? 'Direct Full OTA shortcut'
-                    : fullPlan
-                      ? `Full OTA + ${fullPlan.deltas.length} ${fullPlan.deltas.length === 1 ? 'delta' : 'deltas'}`
-                      : 'Firmware links'}
-              </span>
+          {isSameBuild ? (
+            <div className={styles.otaLinks}>
+              {fwTo?.releaseUrl && (
+                <a href={fwTo.releaseUrl} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                  GitHub Release ({toBuild.tag})
+                </a>
+              )}
               <Link to={`/docs/firmware#${currentDevice.folder}`} className={styles.otaLink}>
                 Firmware table
               </Link>
             </div>
-
-            {fullPlan ? (
-              <ol className={styles.pathSteps}>
-                <li className={styles.pathStep}>
-                  <span className={styles.stepNum}>1</span>
-                  <div className={styles.stepMeta}>
-                    <span className={styles.stepRoute}>Full OTA: {fullPlan.baseFull.buildTag}</span>
-                    <div className={styles.otaLinks}>
-                      {fullPlan.baseFull.fullLinks.map((l) => (
-                        <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
-                          {l.label}
-                        </a>
+          ) : (
+            <div className={styles.altPathSection}>
+              <button
+                type="button"
+                className={styles.altPathToggle}
+                onClick={() => setShowAltPath((prev) => !prev)}
+                aria-expanded={showAltPath}
+              >
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={clsx(styles.altPathChevron, showAltPath && styles.altPathChevronOpen)}
+                  aria-hidden="true"
+                >
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+                <span>{hasRecommendedDelta ? 'Alternative: Full OTA & stock images' : 'Stock images & firmware table'}</span>
+              </button>
+              {showAltPath && (
+                <div className={styles.altPathBody}>
+                  {hasRecommendedDelta && fullPlan && (
+                    <ol className={styles.pathSteps}>
+                      <li className={styles.pathStep}>
+                        <span className={styles.stepNum}>1</span>
+                        <div className={styles.stepMeta}>
+                          <span className={styles.stepRoute}>Full OTA: {fullPlan.baseFull.buildTag}</span>
+                          <div className={styles.otaLinks}>
+                            {fullPlan.baseFull.fullLinks.map((l) => (
+                              <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                                {l.label}
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      </li>
+                      {fullPlan.deltas.map((hop, idx) => (
+                        <li key={`alt-${hop.from}-${hop.to}`} className={styles.pathStep}>
+                          <span className={styles.stepNum}>{idx + 2}</span>
+                          <div className={styles.stepMeta}>
+                            <span className={styles.stepRoute}>
+                              Delta: {hop.from} → {hop.to}
+                            </span>
+                            <a href={hop.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                              Download Delta
+                            </a>
+                          </div>
+                        </li>
                       ))}
-                    </div>
-                  </div>
-                </li>
-                {fullPlan.deltas.map((hop, idx) => (
-                  <li key={`full-${hop.from}-${hop.to}`} className={styles.pathStep}>
-                    <span className={styles.stepNum}>{idx + 2}</span>
-                    <div className={styles.stepMeta}>
-                      <span className={styles.stepRoute}>
-                        Delta: {hop.from} → {hop.to}
-                      </span>
-                      <a href={hop.url} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
-                        Download Delta
+                    </ol>
+                  )}
+                  <div className={styles.altPathFooter}>
+                    {fwTo?.releaseUrl && (
+                      <a href={fwTo.releaseUrl} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
+                        Target GitHub Release ({toBuild.tag})
                       </a>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className={styles.noticeText}>
-                No Full OTA package is indexed for this target yet. Check the firmware table or GitHub Release for images.
-              </p>
-            )}
-
-            {fwTo?.releaseUrl && (
-              <div className={styles.otaLinks}>
-                <a href={fwTo.releaseUrl} target="_blank" rel="noopener noreferrer" className={styles.otaLink}>
-                  Target GitHub Release ({toBuild.tag})
-                </a>
-              </div>
-            )}
-          </div>
+                    )}
+                    <Link to={`/docs/firmware#${currentDevice.folder}`} className={styles.otaLink}>
+                      Firmware table
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 
       {!isDowngrade && !isSameBuild && (
-        <section className={styles.rollupSection} aria-label="Cumulative changes">
-          <div className={styles.filterRow}>
-            <span className={styles.sectionLabel}>Changes included in this upgrade</span>
-            <input
-              type="search"
-              value={filterQuery}
-              onChange={(e) => setFilterQuery(e.target.value)}
-              placeholder="Filter changes (camera, battery, security)..."
-              className={styles.searchInput}
-              aria-label="Filter changelog items"
-            />
+        <section className={styles.rollupSection} aria-label="Included changes">
+          <div className={styles.rollupHeader}>
+            <div className={styles.rollupTitleGroup}>
+              <h2 className={styles.sectionHeading}>Included changes</h2>
+              <div className={styles.summaryPills}>
+                <span className={styles.statPill}>
+                  OS {fromBuild.version || '?'} → {toBuild.version || '?'}
+                </span>
+                {androidJump && <span className={clsx(styles.statPill, styles.statJump)}>{androidJump}</span>}
+                <span className={styles.statPill}>
+                  {includedBuilds.length} {includedBuilds.length === 1 ? 'update' : 'updates'}
+                </span>
+                {dayGap !== null && (
+                  <span className={styles.statPill}>
+                    {dayGap === 0 ? 'Same day' : `${Math.abs(dayGap)} days`}
+                  </span>
+                )}
+                <span className={styles.statMeta}>
+                  {filterQuery.trim()
+                    ? `${matchingChanges} of ${totalChanges} changes`
+                    : `${totalChanges} ${totalChanges === 1 ? 'change' : 'changes'}`}
+                </span>
+              </div>
+            </div>
+
+            {(totalChanges >= 6 || includedBuilds.length > 1) && (
+              <div className={styles.rollupControls}>
+                {totalChanges >= 6 && (
+                  <input
+                    type="search"
+                    value={filterQuery}
+                    onChange={(e) => setFilterQuery(e.target.value)}
+                    placeholder="Filter changes..."
+                    className={styles.searchInput}
+                    aria-label="Filter changelog items"
+                  />
+                )}
+                {includedBuilds.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setSortOrder((prev) => (prev === 'newest' ? 'oldest' : 'newest'))}
+                    className={styles.chip}
+                  >
+                    {sortOrder === 'newest' ? 'Newest first' : 'Oldest first'}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {filteredBuilds.length === 0 ? (
@@ -700,12 +761,12 @@ export default function ChangelogDiff(): React.JSX.Element {
               {filteredBuilds.map(({ build, sections }) => (
                 <article key={build.tag} className={styles.releaseCard}>
                   <header className={styles.releaseCardHead}>
-                    <div className={styles.metaTop}>
+                    <h3 className={styles.releaseHeading}>
                       <span className={styles.versionPill}>OS {build.version || '?'}</span>
                       <Link to={build.path} className={styles.buildTagLink}>
                         {build.tag}
                       </Link>
-                    </div>
+                    </h3>
                     <span className={styles.buildMetaDate}>
                       {build.date} · {build.androidVersion || 'Nothing OS'}
                     </span>

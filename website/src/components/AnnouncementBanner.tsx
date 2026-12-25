@@ -4,7 +4,6 @@ import { usePluginData } from '@docusaurus/useGlobalData';
 import { FaChevronLeft, FaChevronRight, FaXmark } from 'react-icons/fa6';
 import clsx from 'clsx';
 import { useClickOutside } from '../utils/useClickOutside';
-import { usePinnedDevice } from '../utils/usePinnedDevice';
 import styles from './AnnouncementBanner.module.css';
 
 interface ChangelogEntry {
@@ -39,7 +38,6 @@ export default function AnnouncementBanner(): React.JSX.Element | null {
   // SAFETY: Provided by local changelogs-plugin in docusaurus.config.ts
   const pluginData = usePluginData('changelogs-plugin') as ChangelogsPluginData | undefined;
   const allChangelogs = pluginData?.changelogs || [];
-  const { pinnedFolder } = usePinnedDevice();
 
   const [releases, setReleases] = useState<ChangelogEntry[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -76,26 +74,13 @@ export default function AnnouncementBanner(): React.JSX.Element | null {
     );
 
     if (nonDismissed.length > 0) {
-      const matchesPinned = (tag: string) => {
-        if (!pinnedFolder) return false;
-        const lower = tag.toLowerCase();
-        return lower.startsWith(`${pinnedFolder}-`) || lower.startsWith(`${pinnedFolder}_`);
-      };
-      const sorted = pinnedFolder
-        ? [...nonDismissed].sort((a, b) => {
-            const aMatch = matchesPinned(a.tagName);
-            const bMatch = matchesPinned(b.tagName);
-            if (aMatch !== bMatch) return aMatch ? -1 : 1;
-            return 0;
-          })
-        : nonDismissed;
-      setReleases(sorted);
+      setReleases(nonDismissed);
       setCurrentIndex(0);
       setIsDismissed(false);
     } else {
       setIsDismissed(true);
     }
-  }, [allChangelogs, pinnedFolder]);
+  }, [allChangelogs]);
 
   // Reset the rotation interval on manual navigation so the active item stays readable.
   useEffect(() => {
@@ -232,12 +217,6 @@ export default function AnnouncementBanner(): React.JSX.Element | null {
               </svg>
               <span key={currentRelease.tagName} className={styles.message}>
                 <span className={styles.buildName}>{currentRelease.tagName}</span>
-                {pinnedFolder && (
-                  currentRelease.tagName.toLowerCase().startsWith(`${pinnedFolder}-`) ||
-                  currentRelease.tagName.toLowerCase().startsWith(`${pinnedFolder}_`)
-                ) && (
-                  <span className={styles.pinnedPill}>My Device</span>
-                )}
                 <span className={styles.actionText}> available for download</span>
               </span>
             </Link>

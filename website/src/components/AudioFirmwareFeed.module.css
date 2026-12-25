@@ -223,6 +223,14 @@
   opacity: 0;
 }
 
+.rowItemPinned {
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme='dark'] .rowItemPinned {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
 .consoleLine {
   display: flex;
   align-items: center;
@@ -247,11 +255,13 @@
   color: #FF4D52;
 }
 
-.consoleLine:has(.downloadIconBtn:hover) .deviceName {
+.consoleLine:has(.downloadIconBtn:hover) .deviceName,
+.consoleLine:has(.pinBtn:hover) .deviceName {
   color: var(--ifm-color-content);
 }
 
-.consoleLine:has(.downloadIconBtn:hover) .chevron {
+.consoleLine:has(.downloadIconBtn:hover) .chevron,
+.consoleLine:has(.pinBtn:hover) .chevron {
   color: var(--ifm-color-content-muted);
 }
 
@@ -453,6 +463,60 @@
   align-items: center;
   gap: 0.35rem;
   flex-shrink: 0;
+}
+
+.pinBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ifm-color-content-muted);
+  cursor: pointer;
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.pinBtn:not(.pinBtnActive):hover {
+  opacity: 1;
+  color: var(--ifm-color-content);
+}
+
+[data-theme='dark'] .pinBtn:not(.pinBtnActive):hover {
+  color: #ffffff;
+}
+
+.pinBtn:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--text-accent-danger, #D71920);
+  outline-offset: 2px;
+}
+
+.pinBtn.pinBtnActive {
+  opacity: 1;
+  color: var(--text-accent-danger, #D71920);
+}
+
+.pinBtn.pinBtnActive:hover {
+  opacity: 1;
+  color: #b6151a;
+}
+
+[data-theme='dark'] .pinBtn.pinBtnActive {
+  opacity: 1;
+  color: var(--text-accent-danger, #FF4D52);
+}
+
+[data-theme='dark'] .pinBtn.pinBtnActive:hover {
+  opacity: 1;
+  color: #ff6b6f;
 }
 
 .downloadIconBtn {
@@ -672,6 +736,13 @@
 
   .actionArea {
     gap: 0.25rem;
+  }
+
+  .pinBtn {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
   }
 
   .downloadIconBtn {

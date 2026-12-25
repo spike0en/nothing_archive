@@ -45,7 +45,7 @@ export default function ReleaseFeed(): React.JSX.Element {
   const { withBaseUrl } = useBaseUrlUtils();
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
   const { releases, totalCount: totalReleasesCount, error: errorState, loading } = useGitHubReleases();
-  const { pinnedFolder, setPinnedDevice } = usePinnedDevice();
+  const { isFolderPinned, togglePinnedDevice } = usePinnedDevice();
   // SAFETY: Validated by Docusaurus plugin contract
   const { latestLinks } = usePluginData('changelogs-plugin') as ChangelogsPluginData;
 
@@ -76,8 +76,8 @@ export default function ReleaseFeed(): React.JSX.Element {
     }
 
     return Array.from(modelMap.values()).sort((a, b) => {
-      const aPinned = pinnedFolder === a.codename.toLowerCase();
-      const bPinned = pinnedFolder === b.codename.toLowerCase();
+      const aPinned = isFolderPinned(a.codename);
+      const bPinned = isFolderPinned(b.codename);
       if (aPinned !== bPinned) return aPinned ? -1 : 1;
       const timeA = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
       const timeB = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
@@ -88,7 +88,7 @@ export default function ReleaseFeed(): React.JSX.Element {
       const stampB = getBuildStamp(b.tagName);
       return stampB.localeCompare(stampA);
     });
-  }, [releases, pinnedFolder]);
+  }, [releases, isFolderPinned]);
 
   const totalDownloads = React.useMemo(() => {
     return releases.reduce((sum: number, r: Release) => sum + (r.downloads || 0), 0);
@@ -192,7 +192,7 @@ export default function ReleaseFeed(): React.JSX.Element {
               const devInfo = getDeviceNameInfo(release.codename);
               const isCmf = devInfo?.brand === 'CMF';
               const hasThumb = KNOWN_CODENAMES.has(codenameLower) && !imgErrors[codenameLower];
-              const isPinned = pinnedFolder === codenameLower;
+              const isPinned = isFolderPinned(codenameLower);
 
               return (
                 <div key={release.id} className={clsx(styles.consoleLine, isPinned && styles.consoleLinePinned)}>
@@ -241,10 +241,8 @@ export default function ReleaseFeed(): React.JSX.Element {
                     type="button"
                     className={clsx(styles.pinBtn, isPinned && styles.pinBtnActive)}
                     onClick={() => {
-                      if (isPinned) {
-                        setPinnedDevice(null);
-                      } else {
-                        setPinnedDevice(codenameLower);
+                      togglePinnedDevice(codenameLower);
+                      if (!isPinned) {
                         consoleBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
                       }
                     }}

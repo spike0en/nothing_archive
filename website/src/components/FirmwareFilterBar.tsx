@@ -2,7 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import firmwareRaw from '../data/firmware-index.json';
+import devicesRaw from '../data/devices-metadata.json';
 import { usePinnedDevice } from '../utils/usePinnedDevice';
+import CustomSelect, { type CustomSelectOption } from './CustomSelect';
 import styles from './FirmwareFilterBar.module.css';
 
 interface FirmwareLink {
@@ -33,11 +35,19 @@ interface FirmwareIndexPayload {
   devices: FirmwareDevice[];
 }
 
+interface DeviceBrandEntry {
+  codename: string;
+  folder?: string;
+  brand: string;
+}
+
 type RegionFilter = 'ALL' | 'GLO' | 'EEA' | 'IND';
 type ReleaseTypeFilter = 'all' | 'stable' | 'beta';
 
 // SAFETY: Generated and validated by scripts/parse-firmware.js before build.
 const firmwareIndex = firmwareRaw as FirmwareIndexPayload;
+// SAFETY: Generated and validated by scripts/parse-devices.js before build.
+const devicesMetadata = devicesRaw as DeviceBrandEntry[];
 
 const REGIONS: RegionFilter[] = ['ALL', 'GLO', 'EEA', 'IND'];
 
@@ -56,11 +66,27 @@ function compareOsMajorDesc(a: string, b: string): number {
 const TOTAL_BUILDS = firmwareIndex.devices.reduce((sum, d) => sum + d.builds.length, 0);
 const DEVICE_FOLDER_SET = new Set(firmwareIndex.devices.map((d) => d.folder));
 
-const SERIES_GROUPS = new Map<string, string[]>([
-  ['Nothing Phone Series', ['metroid', 'pong', 'spacewar']],
-  ['Nothing Phone (a) Series', ['froggerpro', 'frogger', 'asteroids', 'pacmanpro', 'pacman']],
-  ['Nothing Phone (b / Lite) Series', ['supercontra', 'galaxian']],
-  ['CMF by Nothing Phone Series', ['galaga', 'tetris']],
+const BRAND_GROUPS = new Map<string, string[]>([
+  [
+    'Nothing',
+    Array.from(
+      new Set(
+        devicesMetadata
+          .filter((d) => d.brand === 'Nothing')
+          .map((d) => (d.folder || d.codename).toLowerCase()),
+      ),
+    ),
+  ],
+  [
+    'CMF by Nothing',
+    Array.from(
+      new Set(
+        devicesMetadata
+          .filter((d) => d.brand === 'CMF')
+          .map((d) => (d.folder || d.codename).toLowerCase()),
+      ),
+    ),
+  ],
 ]);
 
 const HEADER_LABELS = ['OS', 'Build', 'Delta OTA', 'Full OTA', 'OTA Images'];
@@ -70,17 +96,18 @@ function isBetaBuild(osVersion: string): boolean {
 }
 
 export default function FirmwareFilterBar(): React.JSX.Element {
-  const { pinnedFolder, setPinnedDevice } = usePinnedDevice();
+  const { pinnedFolders, isFolderPinned, togglePinnedDevice, clearPinnedDevices } = usePinnedDevice();
   const [selectedDevice, setSelectedDevice] = useState<string>('all');
   const [selectedOs, setSelectedOs] = useState<string>('all');
   const [releaseType, setReleaseType] = useState<ReleaseTypeFilter>('all');
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>('ALL');
   const [fullOtaOnly, setFullOtaOnly] = useState<boolean>(false);
+  const [myDevicesOnly, setMyDevicesOnly] = useState<boolean>(false);
   const [query, setQuery] = useState<string>('');
 
-  const pinnedDeviceInfo = useMemo(
-    () => (pinnedFolder ? firmwareIndex.devices.find((d) => d.folder === pinnedFolder) ?? null : null),
-    [pinnedFolder],
+  const pinnedDevicesInfo = useMemo(
+    () => firmwareIndex.devices.filter((d) => isFolderPinned(d.folder)),
+    [isFolderPinned],
   );
 
   const osVersions = useMemo(() => {
@@ -120,12 +147,19 @@ export default function FirmwareFilterBar(): React.JSX.Element {
     }
   }, [availableRegions, selectedRegion]);
 
+  useEffect(() => {
+    if (pinnedDevicesInfo.length === 0 && myDevicesOnly) {
+      setMyDevicesOnly(false);
+    }
+  }, [pinnedDevicesInfo.length, myDevicesOnly]);
+
   const hasFilters =
     selectedDevice !== 'all' ||
     selectedOs !== 'all' ||
     releaseType !== 'all' ||
     selectedRegion !== 'ALL' ||
     fullOtaOnly ||
+    myDevicesOnly ||
     query.trim().length > 0;
 
   const { matchBuilds, matchDevices, deviceMatchMap } = useMemo(() => {
@@ -136,6 +170,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
 
     for (const dev of firmwareIndex.devices) {
       if (selectedDevice !== 'all' && dev.folder !== selectedDevice) continue;
+      if (myDevicesOnly && !isFolderPinned(dev.folder)) continue;
       const matchingIndices = new Set<number>();
 
       dev.builds.forEach((b, idx) => {
@@ -168,7 +203,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
     }
 
     return { matchBuilds: builds, matchDevices: devices, deviceMatchMap: map };
-  }, [selectedDevice, selectedOs, releaseType, selectedRegion, fullOtaOnly, query]);
+  }, [selectedDevice, selectedOs, releaseType, selectedRegion, fullOtaOnly, myDevicesOnly, isFolderPinned, query]);
 
   // Mutate DOM attributes instead of React children so MDX tables stay intact.
   useEffect(() => {
@@ -214,7 +249,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
         });
       }
 
-      const isPinned = pinnedFolder === folder;
+      const isPinned = isFolderPinned(folder);
       if (isPinned) {
         el.setAttribute('data-fw-pinned', 'true');
       } else {
@@ -245,7 +280,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
         }
       } else {
         el.removeAttribute('data-fw-hidden');
-        if (isPinned && !hashTargetsOtherDevice) {
+        if (isPinned && pinnedFolders.length === 1 && !hashTargetsOtherDevice) {
           setDetailsOpen(el, true);
         }
       }
@@ -254,13 +289,13 @@ export default function FirmwareFilterBar(): React.JSX.Element {
     const headings = Array.from(root.querySelectorAll('h3'));
     for (const h3 of headings) {
       const headingText = (h3.textContent || '').replace(/\u200b/g, '').trim();
-      const groupFolders = SERIES_GROUPS.get(headingText);
+      const groupFolders = BRAND_GROUPS.get(headingText);
       if (!groupFolders) continue;
       const anyVisible = !hasFilters || groupFolders.some((f) => deviceMatchMap.has(f));
       if (anyVisible) h3.removeAttribute('data-fw-hidden');
       else h3.setAttribute('data-fw-hidden', 'true');
     }
-  }, [deviceMatchMap, hasFilters, pinnedFolder]);
+  }, [deviceMatchMap, hasFilters, isFolderPinned, pinnedFolders.length]);
 
   const resetFilters = () => {
     setSelectedDevice('all');
@@ -268,11 +303,36 @@ export default function FirmwareFilterBar(): React.JSX.Element {
     setReleaseType('all');
     setSelectedRegion('ALL');
     setFullOtaOnly(false);
+    setMyDevicesOnly(false);
     setQuery('');
   };
 
-  const isSelectedDevicePinned = selectedDevice !== 'all' && pinnedFolder === selectedDevice;
+  const isSelectedDevicePinned = selectedDevice !== 'all' && isFolderPinned(selectedDevice);
   const compareHref = selectedDevice !== 'all' ? `/compare?device=${selectedDevice}` : '/compare';
+
+  const deviceOptions = useMemo<CustomSelectOption[]>(
+    () => [
+      { value: 'all', label: `All devices (${firmwareIndex.devices.length})` },
+      ...firmwareIndex.devices.map((dev) => ({
+        value: dev.folder,
+        label: dev.name,
+        meta: `${dev.builds.length} builds`,
+        badge: isFolderPinned(dev.folder) ? 'Pinned' : undefined,
+      })),
+    ],
+    [isFolderPinned],
+  );
+
+  const osOptions = useMemo<CustomSelectOption[]>(
+    () => [
+      { value: 'all', label: 'All OS versions' },
+      ...osVersions.map((ver) => ({
+        value: ver,
+        label: `Nothing OS ${ver}`,
+      })),
+    ],
+    [osVersions],
+  );
 
   return (
     <section className={styles.filterBar} aria-label="Filter firmware downloads">
@@ -303,33 +363,27 @@ export default function FirmwareFilterBar(): React.JSX.Element {
           />
         </div>
 
-        <select
+        <CustomSelect
           value={selectedDevice}
-          onChange={(e) => setSelectedDevice(e.target.value)}
-          className={styles.select}
-          aria-label="Filter by device"
-        >
-          <option value="all">All devices ({firmwareIndex.devices.length})</option>
-          {firmwareIndex.devices.map((dev) => (
-            <option key={dev.folder} value={dev.folder}>
-              {dev.name} ({dev.builds.length})
-            </option>
-          ))}
-        </select>
+          options={deviceOptions}
+          onChange={(val) => {
+            setSelectedDevice(val);
+            if (val !== 'all') setMyDevicesOnly(false);
+          }}
+          ariaLabel="Filter by device"
+          className={styles.selectWrap}
+          triggerClassName={styles.selectTrigger}
+        />
 
-        <select
+        <CustomSelect
           value={selectedOs}
-          onChange={(e) => setSelectedOs(e.target.value)}
-          className={styles.select}
-          aria-label="Filter by Nothing OS version"
-        >
-          <option value="all">All OS versions</option>
-          {osVersions.map((ver) => (
-            <option key={ver} value={ver}>
-              Nothing OS {ver}
-            </option>
-          ))}
-        </select>
+          options={osOptions}
+          onChange={setSelectedOs}
+          ariaLabel="Filter by Nothing OS version"
+          align="right"
+          className={styles.selectWrapOs}
+          triggerClassName={styles.selectTrigger}
+        />
 
       </div>
 
@@ -389,13 +443,41 @@ export default function FirmwareFilterBar(): React.JSX.Element {
           </div>
         )}
 
-        {pinnedDeviceInfo && selectedDevice !== pinnedDeviceInfo.folder && (
+        {pinnedDevicesInfo.length === 1 && selectedDevice !== pinnedDevicesInfo[0].folder && (
+          <span className={styles.pinnedSplitChip}>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedDevice(pinnedDevicesInfo[0].folder);
+                setMyDevicesOnly(false);
+              }}
+              className={styles.pinnedSplitMain}
+            >
+              My Device: {pinnedDevicesInfo[0].name}
+            </button>
+            <button
+              type="button"
+              onClick={() => togglePinnedDevice(pinnedDevicesInfo[0].folder)}
+              className={styles.pinnedSplitRemove}
+              aria-label={`Unpin ${pinnedDevicesInfo[0].name}`}
+              title={`Unpin ${pinnedDevicesInfo[0].name}`}
+            >
+              ×
+            </button>
+          </span>
+        )}
+
+        {pinnedDevicesInfo.length >= 2 && (
           <button
             type="button"
-            onClick={() => setSelectedDevice(pinnedDeviceInfo.folder)}
-            className={clsx(styles.chip, styles.pinnedShortcut)}
+            onClick={() => {
+              setSelectedDevice('all');
+              setMyDevicesOnly((prev) => !prev);
+            }}
+            className={clsx(styles.chip, myDevicesOnly ? styles.pinChipActive : styles.pinnedShortcut)}
+            aria-pressed={myDevicesOnly}
           >
-            My Device: {pinnedDeviceInfo.name}
+            My Devices ({pinnedDevicesInfo.length})
           </button>
         )}
 
@@ -403,7 +485,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
           <button
             type="button"
             className={clsx(styles.chip, isSelectedDevicePinned && styles.pinChipActive)}
-            onClick={() => (isSelectedDevicePinned ? setPinnedDevice(null) : setPinnedDevice(selectedDevice))}
+            onClick={() => togglePinnedDevice(selectedDevice)}
             aria-pressed={isSelectedDevicePinned}
             title={isSelectedDevicePinned ? 'Unpin device' : 'Pin as My Device'}
           >
@@ -428,6 +510,48 @@ export default function FirmwareFilterBar(): React.JSX.Element {
           Upgrade path &amp; changes
         </Link>
       </div>
+
+      {myDevicesOnly && pinnedDevicesInfo.length > 0 && (
+        <div className={styles.pinnedManageRow} role="region" aria-label="Pinned devices">
+          <span className={styles.pinnedManageLabel}>Pinned</span>
+          <div className={styles.pinnedManageList}>
+            {pinnedDevicesInfo.map((dev) => (
+              <span key={dev.folder} className={styles.pinnedItemPill}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDevice(dev.folder);
+                    setMyDevicesOnly(false);
+                  }}
+                  className={styles.pinnedItemName}
+                  title={`Filter to ${dev.name}`}
+                >
+                  {dev.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => togglePinnedDevice(dev.folder)}
+                  className={styles.pinnedItemRemove}
+                  aria-label={`Unpin ${dev.name}`}
+                  title={`Unpin ${dev.name}`}
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              clearPinnedDevices();
+              setMyDevicesOnly(false);
+            }}
+            className={styles.unpinAllBtn}
+          >
+            Unpin all
+          </button>
+        </div>
+      )}
 
       <div className={styles.metaRow}>
         <span className={styles.matchText} aria-live="polite">

@@ -5,6 +5,7 @@ import styles from './AudioFirmwareFeed.module.css';
 import rawData from '../data/accessories_updates.json';
 import { getTimeLag } from '../utils/time';
 import { useScrollLight } from '../utils/useScrollLight';
+import { usePinnedAccessories } from '../utils/usePinnedDevice';
 import type { AudioUpdateItem } from '../types/trackers';
 
 export default function AudioFirmwareFeed(): React.JSX.Element {
@@ -12,14 +13,18 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
   const { withBaseUrl } = useBaseUrlUtils();
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
+  const { isAccessoryPinned, togglePinnedAccessory } = usePinnedAccessories();
 
   const devices: AudioUpdateItem[] = useMemo(() => {
     // SAFETY: Static JSON file maps model IDs to AudioUpdateItem records.
     const recordMap = rawData as Record<string, AudioUpdateItem>;
-    return Object.values(recordMap).sort(
-      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-    );
-  }, []);
+    return Object.values(recordMap).sort((a, b) => {
+      const aPinned = isAccessoryPinned(a.modelId);
+      const bPinned = isAccessoryPinned(b.modelId);
+      if (aPinned !== bPinned) return aPinned ? -1 : 1;
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime();
+    });
+  }, [isAccessoryPinned]);
 
   const toggleAccordion = (id: string) => {
     setExpandedId((prev) => (prev === id ? null : id));
@@ -61,11 +66,16 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
           ) : (
             devices.map((dev, idx) => {
               const isExpanded = expandedId === dev.modelId;
+              const isPinned = isAccessoryPinned(dev.modelId);
 
               return (
                 <div
                   key={dev.modelId}
-                  className={clsx(styles.rowItem, isExpanded && styles.rowItemExpanded)}
+                  className={clsx(
+                    styles.rowItem,
+                    isPinned && styles.rowItemPinned,
+                    isExpanded && styles.rowItemExpanded,
+                  )}
                 >
                   <div className={styles.consoleLine}>
                     <button
@@ -109,6 +119,24 @@ export default function AudioFirmwareFeed(): React.JSX.Element {
                       </div>
                     </button>
                     <div className={styles.actionArea}>
+                      <button
+                        type="button"
+                        className={clsx(styles.pinBtn, isPinned && styles.pinBtnActive)}
+                        onClick={() => {
+                          togglePinnedAccessory(dev.modelId);
+                          if (!isPinned) {
+                            consoleBodyRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                          }
+                        }}
+                        aria-pressed={isPinned}
+                        aria-label={isPinned ? `Unpin ${dev.brand} ${dev.name}` : `Pin ${dev.brand} ${dev.name} as my device`}
+                        title={isPinned ? 'Unpin accessory' : 'Pin accessory'}
+                      >
+                        <svg viewBox="0 0 24 24" width={isPinned ? 13 : 12} height={isPinned ? 13 : 12} fill={isPinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M12 17v5" />
+                          <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                        </svg>
+                      </button>
                       {dev.downloadUrl && (
                         <a
                           href={dev.downloadUrl}

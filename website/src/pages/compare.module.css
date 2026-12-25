@@ -1,0 +1,36 @@
+.compareMain {
+  padding-top: 2rem;
+  padding-bottom: 4rem;
+}
+
+.pageHeader {
+  margin-bottom: 1.25rem;
+}
+
+.pageTitle {
+  font-family: var(--ifm-font-family-base);
+  font-weight: 700;
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.45rem;
+  color: var(--ifm-heading-color);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--ifm-color-emphasis-700);
+}
+
+[data-theme='dark'] .pageSubtitle {
+  color: rgba(255, 255, 255, 0.68);
+}
+
+@media (max-width: 640px) {
+  .compareMain {
+    padding-top: 1.25rem;
+    padding-bottom: 3rem;
+  }
+}

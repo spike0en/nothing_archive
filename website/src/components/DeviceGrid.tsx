@@ -29,11 +29,15 @@ function ModelCard({
   latestLink,
   isPinned,
   onTogglePin,
+  eager = false,
+  highPriority = false,
 }: {
   device: DeviceItem;
   latestLink: string;
   isPinned: boolean;
   onTogglePin: (codename: string) => void;
+  eager?: boolean;
+  highPriority?: boolean;
 }): React.JSX.Element {
   const resolvedLink = useBaseUrl(latestLink);
   const [selectedColor, setSelectedColor] = useState<ColorVariant | null>(
@@ -81,7 +85,8 @@ function ModelCard({
             className={styles.deviceImage}
             width={800}
             height={800}
-            loading="lazy"
+            loading={eager ? 'eager' : 'lazy'}
+            fetchPriority={highPriority ? 'high' : undefined}
             decoding="async"
           />
         ) : (
@@ -154,30 +159,70 @@ function ModelCard({
 export default function DeviceGrid(): React.JSX.Element {
   // SAFETY: Validated by Docusaurus plugin contract
   const { latestLinks } = usePluginData('changelogs-plugin') as { latestLinks: Record<string, string> };
-  const { pinnedDevice, togglePinnedDevice } = usePinnedDevice();
+  const { pinnedDevices, isDevicePinned, togglePinnedDevice, clearPinnedDevices } = usePinnedDevice();
+
+  const pinnedItems = devices.filter((d) => isDevicePinned(d.codename));
 
   const sections = [
-    { title: 'Nothing Phone Series', items: devices.filter(d => d.brand === 'Nothing' && d.series === 'number') },
-    { title: 'Nothing Phone (a) Series', items: devices.filter(d => d.brand === 'Nothing' && d.series === 'a') },
-    { title: 'Nothing Phone (b / Lite) Series', items: devices.filter(d => d.brand === 'Nothing' && d.series === 'b') },
-    { title: 'CMF by Nothing Phone Series', items: devices.filter(d => d.brand === 'CMF') },
+    { title: 'Nothing', items: devices.filter((d) => d.brand === 'Nothing') },
+    { title: 'CMF by Nothing', items: devices.filter((d) => d.brand === 'CMF') },
   ];
+
+  let globalIndex = 0;
 
   return (
     <div>
+      {pinnedDevices.length > 0 && pinnedItems.length > 0 && (
+        <div className={styles.pinnedBar} role="region" aria-label="Pinned devices">
+          <span className={styles.pinnedBarLabel}>My Devices</span>
+          <div className={styles.pinnedBarList}>
+            {pinnedItems.map((device) => {
+              const target = latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`;
+              const label = device.name.replace(/\s*\([^)]+\)$/, '');
+              const fullLabel = device.brand === 'CMF' && !label.startsWith('CMF ') ? `CMF ${label}` : label;
+              return (
+                <span key={device.codename} className={styles.pinnedBarPill}>
+                  <Link to={target} className={styles.pinnedBarLink}>
+                    {fullLabel}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => togglePinnedDevice(device.codename)}
+                    className={styles.pinnedBarRemove}
+                    aria-label={`Unpin ${fullLabel}`}
+                    title={`Unpin ${fullLabel}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              );
+            })}
+          </div>
+          {pinnedItems.length >= 2 && (
+            <button type="button" onClick={clearPinnedDevices} className={styles.pinnedBarClear}>
+              Unpin all
+            </button>
+          )}
+        </div>
+      )}
       {sections.map(section => section.items.length > 0 && (
         <React.Fragment key={section.title}>
           <h3 className={styles.sectionHeader}>{section.title}</h3>
           <div className={styles.grid}>
-            {section.items.map(device => (
-              <ModelCard
-                key={device.codename}
-                device={device}
-                latestLink={latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`}
-                isPinned={pinnedDevice === device.codename.toLowerCase()}
-                onTogglePin={togglePinnedDevice}
-              />
-            ))}
+            {section.items.map(device => {
+              const cardIndex = globalIndex++;
+              return (
+                <ModelCard
+                  key={device.codename}
+                  device={device}
+                  latestLink={latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`}
+                  isPinned={isDevicePinned(device.codename)}
+                  onTogglePin={togglePinnedDevice}
+                  eager={cardIndex < 4}
+                  highPriority={cardIndex === 0}
+                />
+              );
+            })}
           </div>
         </React.Fragment>
       ))}

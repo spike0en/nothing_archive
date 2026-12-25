@@ -249,6 +249,114 @@
   background-color: #361819;
 }
 
+.pinnedBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1rem 0 0.5rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: 16px;
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+}
+
+[data-theme='dark'] .pinnedBar {
+  background-color: #141414;
+}
+
+.pinnedBarLabel {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-accent-danger, #D71920);
+  flex-shrink: 0;
+}
+
+.pinnedBarList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.pinnedBarPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--secondary) / 0.5);
+  overflow: hidden;
+}
+
+.pinnedBarLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.2rem 0.5rem 0.2rem 0.65rem;
+  color: var(--ifm-heading-color) !important;
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none !important;
+  transition: color 0.15s ease;
+}
+
+.pinnedBarLink:hover {
+  color: var(--text-accent-danger, #D71920) !important;
+}
+
+.pinnedBarRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 28px;
+  padding: 0 0.45rem 0 0.25rem;
+  border: none;
+  border-left: 1px solid hsl(var(--border));
+  background: transparent;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.pinnedBarRemove:hover {
+  background-color: rgba(215, 25, 32, 0.1);
+  color: var(--text-accent-danger, #D71920);
+}
+
+.pinnedBarClear {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0.15rem 0.45rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-accent-danger, #D71920);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pinnedBarClear:hover {
+  background-color: rgba(215, 25, 32, 0.08);
+}
+
+.pinnedBarLink:focus-visible,
+.pinnedBarRemove:focus-visible,
+.pinnedBarClear:focus-visible {
+  outline: 2px solid var(--text-accent-danger, #D71920);
+  outline-offset: -2px;
+}
+
 .sectionHeader {
   font-family: var(--ifm-font-family-base);
   font-size: 1.02rem;
@@ -370,6 +478,38 @@
 
 [data-theme='dark'] .deviceImage {
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+}
+
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+    margin: 1rem 0 1.5rem;
+  }
+  .modelContainer {
+    height: 124px;
+  }
+  .infoContainer {
+    padding: 0.7rem 0.75rem 0.8rem;
+    gap: 0.45rem;
+  }
+  .deviceName {
+    font-size: 0.92rem !important;
+  }
+  .deviceBrand {
+    font-size: 0.62rem;
+  }
+  .pinBtn {
+    top: 0.45rem;
+    right: 0.45rem;
+    min-width: 28px;
+    min-height: 28px;
+  }
+  .colorPill {
+    min-height: 24px;
+    padding: 0.15rem 0.42rem;
+    font-size: 0.66rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,6 @@
 .filterBar {
+  position: relative;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
@@ -44,7 +46,6 @@
 }
 
 .searchInput:focus-visible,
-.select:focus-visible,
 .chip:focus-visible,
 .resetBtn:focus-visible,
 .compareLink:focus-visible {
@@ -52,18 +53,21 @@
   outline-offset: 2px;
 }
 
-.select {
+.selectWrap {
+  flex: 0 1 215px;
+  width: auto;
+  min-width: 170px;
+}
+
+.selectWrapOs {
+  flex: 0 1 165px;
+  width: auto;
+  min-width: 145px;
+}
+
+.selectTrigger {
   height: 36px;
-  min-width: 0;
-  max-width: 100%;
-  padding: 0 0.65rem;
-  border-radius: var(--radius-md, 10px);
-  border: 1px solid hsl(var(--input));
-  background: hsl(var(--secondary) / 0.5);
-  color: var(--ifm-font-color-base);
-  font-family: var(--ifm-font-family-base);
   font-size: 0.82rem;
-  cursor: pointer;
 }
 
 .controlsRow {
@@ -151,6 +155,155 @@
 .pinnedShortcut {
   border-color: var(--text-accent-danger, #d71920);
   color: var(--text-accent-danger, #d71920);
+}
+
+.pinnedSplitChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--text-accent-danger, #d71920);
+  overflow: hidden;
+}
+
+.pinnedSplitMain {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.2rem 0.45rem 0.2rem 0.65rem;
+  border: none;
+  background: transparent;
+  color: var(--text-accent-danger, #d71920);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pinnedSplitMain:hover {
+  background: rgba(215, 25, 32, 0.08);
+}
+
+.pinnedSplitRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 28px;
+  padding: 0 0.45rem 0 0.25rem;
+  border: none;
+  border-left: 1px solid rgba(215, 25, 32, 0.28);
+  background: transparent;
+  color: var(--text-accent-danger, #d71920);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pinnedSplitRemove:hover {
+  background: rgba(215, 25, 32, 0.14);
+}
+
+.pinnedSplitMain:focus-visible,
+.pinnedSplitRemove:focus-visible,
+.pinnedItemName:focus-visible,
+.pinnedItemRemove:focus-visible,
+.unpinAllBtn:focus-visible {
+  outline: 2px solid var(--nothing-red);
+  outline-offset: -2px;
+}
+
+.pinnedManageRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.pinnedManageLabel {
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.pinnedManageList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.pinnedItemPill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--secondary) / 0.5);
+  overflow: hidden;
+}
+
+.pinnedItemName {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0.15rem 0.45rem 0.15rem 0.6rem;
+  border: none;
+  background: transparent;
+  color: var(--ifm-color-content);
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pinnedItemName:hover {
+  color: var(--text-accent-danger, #d71920);
+}
+
+.pinnedItemRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 26px;
+  padding: 0 0.4rem 0 0.2rem;
+  border: none;
+  border-left: 1px solid hsl(var(--border));
+  background: transparent;
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.88rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pinnedItemRemove:hover {
+  background: rgba(215, 25, 32, 0.1);
+  color: var(--text-accent-danger, #d71920);
+}
+
+.unpinAllBtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0.15rem 0.45rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-accent-danger, #d71920);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.unpinAllBtn:hover {
+  background: rgba(215, 25, 32, 0.08);
 }
 
 .compareLink {
@@ -248,8 +401,10 @@
     grid-column: 1 / -1;
     min-width: 0;
   }
-  .select {
+  .selectWrap,
+  .selectWrapOs {
     width: 100%;
+    min-width: 0;
   }
 }
 
