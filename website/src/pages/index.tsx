@@ -24,10 +24,12 @@ import ReleaseFeed from '../components/ReleaseFeed';
 import AppUpdatesFeed from '../components/AppUpdatesFeed';
 import AudioFirmwareFeed from '../components/AudioFirmwareFeed';
 import AnnouncementBanner from '../components/AnnouncementBanner';
+import MyDevicesModal from '../components/MyDevicesModal';
 import StarMilestones from '../components/StarMilestones';
 import AnimatedHeroTitle from '../components/AnimatedHeroTitle';
 import { useGitHubContributors } from '../utils/github-cache';
 import type { Contributor } from '../utils/github-cache';
+import { usePinnedAccessories, usePinnedDevice } from '../utils/usePinnedDevice';
 import contributorMetadata from '../data/contributor-metadata.json';
 
 type BentoPill = {
@@ -197,8 +199,11 @@ const socialMediaLinks = [
   { label: 'YouTube', href: 'https://www.youtube.com/@NothingTechnology', icon: <FaYoutube size={22} /> },
 ];
 
-function HomepageHeader() {
+function HomepageHeader({ onOpenDevicePicker }: { onOpenDevicePicker: () => void }) {
   const { siteConfig } = useDocusaurusContext();
+  const { pinnedDevices } = usePinnedDevice();
+  const { pinnedAccessories } = usePinnedAccessories();
+  const totalPinned = pinnedDevices.length + pinnedAccessories.length;
 
   return (
     <header className={clsx('hero', styles.heroBanner)}>
@@ -216,6 +221,27 @@ function HomepageHeader() {
               <span>Get Started</span>
               <FaArrowRight className={styles.ctaArrowIcon} size={12} />
             </Link>
+            <button
+              type="button"
+              className={clsx('button', styles.ctaButtonSecondary)}
+              onClick={onOpenDevicePicker}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 17v5" />
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+              </svg>
+              <span>{totalPinned > 0 ? `My Devices (${totalPinned})` : 'Choose your device'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -843,6 +869,7 @@ function HomepageSocials() {
 
 export default function Home(): JSX.Element {
   const ndotFontUrl = useBaseUrl('/fonts/NDot-55.woff2');
+  const [isDevicePickerOpen, setIsDevicePickerOpen] = React.useState(false);
 
   return (
     <Layout
@@ -860,7 +887,7 @@ export default function Home(): JSX.Element {
       </Head>
       <div className={styles.homepageContainer}>
         <div className={styles.glyphGrid} aria-hidden="true" />
-        <HomepageHeader />
+        <HomepageHeader onOpenDevicePicker={() => setIsDevicePickerOpen(true)} />
         <main className={styles.main}>
           <HomepageFeatures />
           <HomepageActivity />
@@ -869,6 +896,7 @@ export default function Home(): JSX.Element {
           <HomepageSocials />
         </main>
       </div>
+      <MyDevicesModal isOpen={isDevicePickerOpen} onClose={() => setIsDevicePickerOpen(false)} />
     </Layout>
   );
 }

@@ -15,6 +15,7 @@
   border-radius: var(--radius-xl, 16px);
   overflow: hidden;
   color: inherit;
+  cursor: pointer;
   transition: border-color 0.2s ease, background-color 0.2s ease;
   box-sizing: border-box;
 }
@@ -49,6 +50,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 
 .modelContainer::before {
@@ -80,6 +82,7 @@
   transition: opacity 0.2s ease;
   position: relative;
   z-index: 2;
+  pointer-events: none;
 }
 
 .card:hover .fallbackContainer {
@@ -159,7 +162,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
 }
 
 .cardOverlayLink:focus-visible {
@@ -197,7 +200,7 @@
   position: absolute;
   top: 0.65rem;
   right: 0.65rem;
-  z-index: 3;
+  z-index: 4;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -330,8 +333,35 @@
   color: var(--text-accent-danger, #D71920);
 }
 
-.pinnedBarClear {
+.pinnedBarActions {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.pinnedBarToggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid hsl(var(--border));
+  background: transparent;
+  color: var(--ifm-color-content);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.pinnedBarToggle:hover {
+  background-color: hsl(var(--secondary) / 0.8);
+}
+
+.pinnedBarClear {
   display: inline-flex;
   align-items: center;
   min-height: 26px;
@@ -352,6 +382,7 @@
 
 .pinnedBarLink:focus-visible,
 .pinnedBarRemove:focus-visible,
+.pinnedBarToggle:focus-visible,
 .pinnedBarClear:focus-visible {
   outline: 2px solid var(--text-accent-danger, #D71920);
   outline-offset: -2px;
@@ -383,15 +414,17 @@
 
 .colorSelector {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   gap: 0.35rem;
   align-items: center;
   flex-wrap: wrap;
   margin-top: auto;
+  pointer-events: none;
 }
 
 .colorPill {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -467,6 +500,7 @@
   margin: 0 auto;
   position: relative;
   z-index: 2;
+  pointer-events: none;
   will-change: transform;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.08));

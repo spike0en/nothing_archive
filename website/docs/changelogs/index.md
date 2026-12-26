@@ -11,8 +11,8 @@ description: Official Nothing OS update changelogs, build number anatomy, update
 
 # Nothing OS Updates & Changelogs
 
-Official update history for Nothing and CMF phones.
-Select your device below, or [compare builds and find OTA upgrade paths](/compare).
+Browse official Nothing OS release notes by phone model, or [compare builds and find OTA upgrade paths](/compare).
+For full hardware specs, model numbers, audio, watches, and accessories, see the [Device Catalog](/docs/devices).
 
 ## Select Your Device
 

@@ -213,6 +213,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 0.875rem 2rem;
+  font-family: inherit;
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -221,12 +222,18 @@
   border: 2px solid var(--nothing-border-strong) !important;
   border-radius: 999px !important;
   text-decoration: none !important;
+  cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .ctaButtonSecondary:hover {
   border-color: var(--ifm-color-primary) !important;
   color: var(--ifm-color-primary) !important;
+}
+
+[data-theme='dark'] .ctaButtonSecondary:hover {
+  border-color: #FF4D52 !important;
+  color: #FF4D52 !important;
 }
 
 /* --- Bento Hub Grid --- */

@@ -6,7 +6,11 @@ description: Codenames, model numbers, release dates, factory firmware, and soft
 
 # Device Catalog
 
-Catalog of Nothing & CMF by Nothing products with model numbers, codenames, and release dates.
+Hardware reference for Nothing and CMF by Nothing products, including model numbers, codenames, release dates, factory firmware, and software support timelines.
+
+import DeviceCatalogFilter from '@site/src/components/DeviceCatalogFilter';
+
+<DeviceCatalogFilter />
 
 ## Nothing
 

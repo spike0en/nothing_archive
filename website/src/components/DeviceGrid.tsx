@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { usePluginData } from '@docusaurus/useGlobalData';
@@ -160,8 +160,17 @@ export default function DeviceGrid(): React.JSX.Element {
   // SAFETY: Validated by Docusaurus plugin contract
   const { latestLinks } = usePluginData('changelogs-plugin') as { latestLinks: Record<string, string> };
   const { pinnedDevices, isDevicePinned, togglePinnedDevice, clearPinnedDevices } = usePinnedDevice();
+  const [showAllDevices, setShowAllDevices] = useState(false);
 
   const pinnedItems = devices.filter((d) => isDevicePinned(d.codename));
+  const hasPinned = pinnedItems.length > 0;
+  const isFiltered = hasPinned && !showAllDevices;
+
+  useEffect(() => {
+    if (!hasPinned) {
+      setShowAllDevices(false);
+    }
+  }, [hasPinned]);
 
   const sections = [
     { title: 'Nothing', items: devices.filter((d) => d.brand === 'Nothing') },
@@ -198,34 +207,59 @@ export default function DeviceGrid(): React.JSX.Element {
               );
             })}
           </div>
-          {pinnedItems.length >= 2 && (
-            <button type="button" onClick={clearPinnedDevices} className={styles.pinnedBarClear}>
-              Unpin all
+          <div className={styles.pinnedBarActions}>
+            <button
+              type="button"
+              onClick={() => setShowAllDevices((prev) => !prev)}
+              className={styles.pinnedBarToggle}
+            >
+              {isFiltered ? `Show all (${devices.length})` : `Pinned only (${pinnedItems.length})`}
             </button>
-          )}
+            {pinnedItems.length >= 2 && (
+              <button type="button" onClick={clearPinnedDevices} className={styles.pinnedBarClear}>
+                Unpin all
+              </button>
+            )}
+          </div>
         </div>
       )}
-      {sections.map(section => section.items.length > 0 && (
-        <React.Fragment key={section.title}>
-          <h3 className={styles.sectionHeader}>{section.title}</h3>
-          <div className={styles.grid}>
-            {section.items.map(device => {
-              const cardIndex = globalIndex++;
-              return (
-                <ModelCard
-                  key={device.codename}
-                  device={device}
-                  latestLink={latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`}
-                  isPinned={isDevicePinned(device.codename)}
-                  onTogglePin={togglePinnedDevice}
-                  eager={cardIndex < 4}
-                  highPriority={cardIndex === 0}
-                />
-              );
-            })}
-          </div>
-        </React.Fragment>
-      ))}
+      {isFiltered ? (
+        <div className={styles.grid}>
+          {pinnedItems.map((device, idx) => (
+            <ModelCard
+              key={device.codename}
+              device={device}
+              latestLink={latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`}
+              isPinned
+              onTogglePin={togglePinnedDevice}
+              eager
+              highPriority={idx === 0}
+            />
+          ))}
+        </div>
+      ) : (
+        sections.map(section => section.items.length > 0 && (
+          <React.Fragment key={section.title}>
+            <h3 className={styles.sectionHeader}>{section.title}</h3>
+            <div className={styles.grid}>
+              {section.items.map(device => {
+                const cardIndex = globalIndex++;
+                return (
+                  <ModelCard
+                    key={device.codename}
+                    device={device}
+                    latestLink={latestLinks?.[device.codename] || `/docs/changelogs/${device.codename}`}
+                    isPinned={isDevicePinned(device.codename)}
+                    onTogglePin={togglePinnedDevice}
+                    eager={cardIndex < 4}
+                    highPriority={cardIndex === 0}
+                  />
+                );
+              })}
+            </div>
+          </React.Fragment>
+        ))
+      )}
     </div>
   );
 }
