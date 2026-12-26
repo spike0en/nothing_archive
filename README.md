@@ -24,8 +24,6 @@ It also lists community-made apps, tools, and developer resources.
 
 <p align="center">
   <a href="https://trendshift.io/repositories/26029" target="_blank"><img src="https://trendshift.io/api/badge/trendshift/repositories/26029/daily?language=CSS" alt="Trendshift: #1 CSS repository of the day" width="250" height="55"></a>
-  &nbsp;
-  <a href="https://trendshift.io/repositories/26029" target="_blank"><img src="https://trendshift.io/api/badge/trendshift/repositories/26029/yearly?language=CSS" alt="Trendshift: #19 CSS repository of the year" width="250" height="55"></a>
 </p>
 
 <a href="https://nothingarchive.tech/">
