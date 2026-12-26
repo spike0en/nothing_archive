@@ -141,12 +141,12 @@
   },
   "com.nothing.glyph": {
     "name": "Glyph",
-    "versionName": "Varies with device",
-    "publishedAt": "2026-12-26T11:31:19.599292+00:00",
-    "discoveredAt": "2026-12-26T11:31:19.599312+00:00",
+    "versionName": "1.0.0",
+    "publishedAt": "2026-11-17T14:57:26+00:00",
+    "discoveredAt": "2026-12-26T12:31:07.028103+00:00",
     "iconUrl": "https://play-lh.googleusercontent.com/7lzPdQLvZF48McNYAtnn1FHCD_MxXU26IvUBqmi0q1wUHSJGv8g42Fm7HKu7yXxEecaYKaPSNcttAglmTnLZOg",
     "playStoreUrl": "https://play.google.com/store/apps/details?id=com.nothing.glyph&hl=en&gl=us",
-    "changelog": "Bug fixes and stability improvements."
+    "changelog": "Manage and discover all your Glyph experiences in one app"
   },
   "com.nothing.napkin": {
     "name": "Essential",
