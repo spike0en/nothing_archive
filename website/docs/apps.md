@@ -179,6 +179,7 @@ Apps that integrate with the Glyph interface on Nothing phones.
 | [Glyph Studio](https://github.com/SyedAhkam/glyph-studio) | SyedAhkam | Playground for everything Glyphs |
 | [Glyph Studio](https://play.google.com/store/apps/details?id=tech.abra.glyphstudio) | AbraDev | Generate custom ringtones and real-time audio visualizations for both Glyph LEDs and the Glyph Matrix |
 | [GlyphGlow](https://github.com/fgiering/GlyphGlow) | fgiering | Minimal app to control Glyph interface |
+| [GlyphTorch](https://github.com/Earendel-lab/GlyphTorch) | Earendel-lab | A minimal, master toggle for Nothing device Glyph LEDs. |
 | [glyphTyping](https://github.com/JuanCarlosGP/glyphTyping) | JuanCarlosGP | Lights up the Glyph LEDs while typing with key flashes and typing speed meters for Nothing Phone (1) |
 | [OneGlyph](https://github.com/Jackson4Rocks/OneGlyph) | Jackson4Rocks | Controls the single rear Glyph dot on Nothing Phone (3a) Lite with music beat sync, blink patterns, an eight-step composer, and camera countdowns |
 
