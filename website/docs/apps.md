@@ -493,6 +493,7 @@ Personal finance, budget managers, and expense tracking tools.
 
 | App | Developer | Description |
 |-----|-----------|-------------|
+| [Axis](https://github.com/bedxnta/axis) | bedxnta | An offline compass and two-axis spirit level app inspired by Nothing's design language |
 | [Calories Are Nothing](https://play.google.com/store/apps/details?id=can.wearemobilefirst.com) | WeAreMobileFirst | Meal logging app |
 | [Compass](https://github.com/Earendel-lab/Compass) | Earendel | Simple compass |
 | [Conscious Smoking](https://github.com/puneetfsn/Conscious-Smoking) | puneetfsn | Offline habit tracker and cigarette counter with expense metrics and a Nothing OS styled home-screen widget |
