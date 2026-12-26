@@ -3,6 +3,9 @@ name: Showcase Submission PR
 on:
   repository_dispatch:
     types: [showcase-submission]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   open-pr:
+    if: github.event_name == 'repository_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -105,6 +109,12 @@ jobs:
           ROW=$(node -e "console.log(JSON.parse(process.env.RESULT_JSON).row)")
           TARGET_BRANCH="showcase/add-${SLUG}-${SHORT_ID}"
 
+          EXISTING_PR=$(gh pr list --state open --limit 100 --json number,headRefName --jq "[.[] | select(.headRefName | startswith(\"showcase/add-${SLUG}-\"))][0].number // empty")
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Open PR #${EXISTING_PR} already exists for slug '${SLUG}'. Skipping duplicate PR."
+            exit 0
+          fi
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -122,3 +132,78 @@ jobs:
 
           PR_BODY=$(printf "Automated showcase submission.\n\n- Target file: \`%s\`\n- Section: \`%s\`\n- Duplicate check: passed\n\n\`\`\`markdown\n%s\n\`\`\`\n" "$FILE" "$SECTION" "$ROW")
           gh pr create --base main --head "$TARGET_BRANCH" --title "$MSG" --body "$PR_BODY"
+
+  sync-open-prs:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.event.forced == true)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Find open showcase PRs
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRS_JSON=$(gh pr list --state open --limit 100 --json number,headRefName --jq '[.[] | select(.headRefName | startswith("showcase/add-"))]')
+          COUNT=$(printf '%s' "$PRS_JSON" | jq 'length')
+          echo "Open showcase PR count: $COUNT"
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          DELIM="EOF_$(openssl rand -hex 8)"
+          {
+            echo "prs<<$DELIM"
+            echo "$PRS_JSON"
+            echo "$DELIM"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        if: steps.find.outputs.count != '0'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node
+        if: steps.find.outputs.count != '0'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Rebase open showcase PRs onto main
+        if: steps.find.outputs.count != '0'
+        env:
+          PRS_JSON: ${{ steps.find.outputs.prs }}
+          BOT_EMAIL: '41898282+github-actions[bot]@users.noreply.github.com'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "$BOT_EMAIL"
+
+          printf '%s' "$PRS_JSON" | jq -r '.[] | "\(.number)\t\(.headRefName)"' | while IFS=$'\t' read -r NUM BRANCH; do
+            echo "Checking PR #${NUM} (${BRANCH})..."
+            git fetch origin "refs/heads/${BRANCH}:refs/remotes/origin/${BRANCH}"
+            TIP_SHA=$(git rev-parse "origin/${BRANCH}")
+            TIP_EMAIL=$(git show -s --format='%ae' "$TIP_SHA")
+            if [ "$TIP_EMAIL" != "$BOT_EMAIL" ]; then
+              echo "Skipping PR #${NUM}: tip commit authored by ${TIP_EMAIL}, not ${BOT_EMAIL}."
+              continue
+            fi
+
+            PARENT_SHA=$(git rev-parse "${TIP_SHA}^" 2>/dev/null || true)
+            AHEAD_COUNT=$(git rev-list --count "origin/main..origin/${BRANCH}")
+            if [ "$AHEAD_COUNT" = "1" ] && [ -n "$PARENT_SHA" ] && git merge-base --is-ancestor "$PARENT_SHA" origin/main; then
+              echo "PR #${NUM} is already cleanly based on origin/main."
+              continue
+            fi
+
+            git checkout -B "$BRANCH" origin/main
+            if ! git cherry-pick "$TIP_SHA"; then
+              git cherry-pick --abort
+              echo "::warning::Conflict rebasing PR #${NUM} (${BRANCH}); skipped."
+              continue
+            fi
+
+            if ! node website/scripts/parse-showcase.js --offline; then
+              echo "::warning::Validation failed after rebasing PR #${NUM} (${BRANCH}); skipped push."
+              continue
+            fi
+
+            git push --force-with-lease origin "$BRANCH"
+            echo "Rebased PR #${NUM} (${BRANCH}) onto origin/main."
+          done
