@@ -28,6 +28,17 @@
   color: rgba(255, 255, 255, 0.68);
 }
 
+.pageSubtitle a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.pageSubtitle a:hover {
+  text-decoration-color: currentColor;
+}
+
 @media (max-width: 640px) {
   .compareMain {
     padding-top: 1.25rem;

@@ -165,7 +165,7 @@ export function HierarchyView({
   return (
     <div>
       <div className={styles.tabIntro}>
-        <h4>Device Storage Architecture &amp; Partition Roles</h4>
+        <h3>Device Storage Architecture &amp; Partition Roles</h3>
         <p>
           Flash storage on your phone is divided into hardware and software zones. <strong>Firmware</strong> initializes the processor and hardware controllers at startup. The <strong>Kernel &amp; Security Stack</strong> loads the operating system core and verifies file integrity with Android Verified Boot (AVB 2.0). <strong>Dynamic Partitions</strong> hold Nothing OS interface components and system apps inside a shared container, while <strong>Persistent Data</strong> keeps your personal files (<code>userdata</code>) intact across updates.
         </p>

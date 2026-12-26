@@ -123,13 +123,14 @@
 .tabCtaBtnActive {
   background-color: rgba(215, 25, 32, 0.18) !important;
   border: 2px solid var(--ifm-color-primary) !important;
-  color: var(--ifm-color-primary) !important;
+  color: #ff7a7e !important;
   box-shadow: none !important;
 }
 
 [data-theme='light'] .tabCtaBtnActive {
   background-color: rgba(215, 25, 33, 0.1) !important;
   border: 2px solid var(--ifm-color-primary) !important;
+  color: var(--ifm-color-primary) !important;
   box-shadow: none !important;
 }
 
@@ -184,12 +185,13 @@
 .socFilterBtnActive {
   background: rgba(215, 25, 33, 0.16) !important;
   border: 2px solid var(--ifm-color-primary) !important;
-  color: var(--ifm-color-primary) !important;
+  color: #ff7a7e !important;
   font-weight: 600;
 }
 
 [data-theme='light'] .socFilterBtnActive {
   background: rgba(215, 25, 33, 0.08) !important;
+  color: var(--ifm-color-primary) !important;
 }
 
 .tierCardsGrid {
@@ -426,8 +428,12 @@
   font-family: var(--ifm-font-family-monospace);
   font-weight: 700;
   font-size: 0.95rem;
-  color: var(--ifm-color-primary);
+  color: #ff7a7e;
   white-space: nowrap;
+}
+
+[data-theme='light'] .tierActivePartName {
+  color: var(--ifm-color-primary);
 }
 
 .tierSlotSuffix {
@@ -859,12 +865,13 @@
 .commandSlotBtnActive {
   background: rgba(215, 25, 33, 0.18) !important;
   border: 2px solid var(--ifm-color-primary) !important;
-  color: var(--ifm-color-primary) !important;
+  color: #ff7a7e !important;
   font-weight: 600;
 }
 
 [data-theme='light'] .commandSlotBtnActive {
   background: rgba(215, 25, 33, 0.1) !important;
+  color: var(--ifm-color-primary) !important;
 }
 
 .commandSlotNote {
@@ -882,6 +889,10 @@
 .commandSlotNote code {
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.825rem;
+  color: #ff7a7e;
+}
+
+[data-theme='light'] .commandSlotNote code {
   color: var(--ifm-color-primary);
 }
 
@@ -910,10 +921,14 @@
   border-color: rgba(0, 0, 0, 0.12);
 }
 
+[data-theme='light'] .commandCodeWrapper code {
+  color: var(--ifm-color-primary);
+}
+
 .commandCodeWrapper code {
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.875rem;
-  color: var(--ifm-color-primary);
+  color: #ff7a7e;
   background: transparent !important;
   border: none !important;
   padding: 0 !important;
@@ -1064,8 +1079,12 @@
   padding: 0.2rem 0.6rem;
   border-radius: 4px;
   background: rgba(59, 130, 246, 0.15);
-  color: #3b82f6;
+  color: #60a5fa;
   border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+[data-theme='light'] .superEmptyBadge {
+  color: #1d4ed8;
 }
 
 .superEmptyDesc {
@@ -1455,8 +1474,8 @@
   margin-bottom: 1.15rem;
 }
 
-.tabIntro h4,
-.dynamicIntro h4 {
+.tabIntro h3,
+.dynamicIntro h3 {
   margin: 0 0 0.5rem 0;
   font-family: var(--ifm-font-family-base);
   font-size: 1.25rem;

@@ -378,10 +378,18 @@ export default function ShowcaseSubmitModal({
 
   useEffect(() => {
     if (!isOpen || globalThis.document === undefined) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    document.documentElement.dataset.modalOpen = 'true';
     document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     return () => {
+      delete document.documentElement.dataset.modalOpen;
       document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
     };
   }, [isOpen]);
 

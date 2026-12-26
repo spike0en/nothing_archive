@@ -14,7 +14,7 @@ export function DynamicPartitionsView({
   return (
     <div className={styles.dynamicContainer}>
       <div className={styles.dynamicIntro}>
-        <h4>Userspace Dynamic Partitioning Architecture</h4>
+        <h3>Userspace Dynamic Partitioning Architecture</h3>
         <p>
           Android 11+ pools system, vendor, and product sub-partitions inside a single physical <code>super</code> container. Linux device-mapper targets (<code>dm-linear</code>) map and size these block ranges dynamically.
         </p>

@@ -12,6 +12,11 @@ html {
   scrollbar-gutter: stable;
 }
 
+html[data-modal-open='true'] {
+  overflow: hidden;
+  scrollbar-gutter: auto;
+}
+
 ::selection {
   background-color: rgba(215, 25, 32, 0.22);
   color: inherit;
@@ -885,10 +890,15 @@ div[class*="tableWrapper"] table td,
 }
 
 .menu__list-item-collapsible > .menu__link--active,
-.menu__link--sublist.menu__link--active,
+.menu__link--sublist.menu__link--active {
+  color: var(--ifm-color-primary) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
 [data-theme='dark'] .menu__list-item-collapsible > .menu__link--active,
 [data-theme='dark'] .menu__link--sublist.menu__link--active {
-  color: var(--ifm-color-primary) !important;
+  color: #FF4D52 !important;
   font-weight: 600 !important;
   opacity: 1 !important;
 }
@@ -3074,15 +3084,27 @@ but disable pointer events so hover doesn't show browser URL status bar */
 .theme-last-updated {
   font-family: var(--ifm-font-family-base);
   font-size: 0.75rem;
-  color: var(--ifm-color-secondary-text, #666);
-  opacity: 0.7;
+  color: #595959;
   margin-top: 1.5rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 [data-theme='dark'] .theme-last-updated {
-  color: #888;
+  color: #9a9a9a;
+}
+
+.theme-doc-markdown p a:not([class*="button"]),
+.theme-doc-markdown li:not(.tabs__item) a:not([class*="button"]) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.theme-doc-markdown p a:not([class*="button"]):hover,
+.theme-doc-markdown li:not(.tabs__item) a:not([class*="button"]):hover {
+  text-decoration-color: currentColor;
 }
 
 /* Back to top button */
@@ -3473,6 +3495,11 @@ but disable pointer events so hover doesn't show browser URL status bar */
   border-left-color: var(--ifm-color-primary) !important;
 }
 
+[data-theme='dark'] .table-of-contents__link--active {
+  color: #FF4D52 !important;
+  border-left-color: #FF4D52 !important;
+}
+
 /* Nested list indentation */
 
 .table-of-contents ul {
@@ -3758,41 +3785,6 @@ but disable pointer events so hover doesn't show browser URL status bar */
 
 [data-theme='dark'] .card:hover {
   background-color: #262626 !important;
-}
-
-@media (max-width: 768px) {
-  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) th:first-child,
-  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) td:first-child {
-    position: sticky;
-    left: 0;
-    max-width: 150px;
-    white-space: normal;
-    box-shadow: inset -1px 0 0 var(--nothing-border);
-  }
-  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) td:first-child {
-    z-index: 2;
-    background-color: var(--ifm-card-background-color) !important;
-  }
-  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
-    z-index: 5;
-    background-color: #E8E8E3 !important;
-    box-shadow: inset -1px -1px 0 var(--nothing-border);
-  }
-  [data-theme='dark'] .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
-    background-color: #1D1D1F !important;
-  }
-  .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) tbody tr:hover td:first-child {
-    background-color: var(--nothing-hover-bg) !important;
-  }
-  details .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) td:first-child {
-    background-color: var(--ifm-background-color) !important;
-  }
-  details .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
-    background-color: #E3E3DE !important;
-  }
-  [data-theme='dark'] details .table-responsive-fallback table:not([data-fw-table='true']):has(thead th:nth-child(4)) thead th:first-child {
-    background-color: #1B1B1E !important;
-  }
 }
 
 @media screen and (max-width: 576px) {

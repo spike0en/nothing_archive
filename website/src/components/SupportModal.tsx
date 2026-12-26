@@ -55,14 +55,19 @@ export default function SupportModal({ isOpen, onClose }: SupportModalProps): Re
   }, [isOpen, isMounted]);
 
   useEffect(() => {
-    if (globalThis.document === undefined) return;
-    if (isMounted) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    if (!isMounted || globalThis.document === undefined) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    document.documentElement.dataset.modalOpen = 'true';
+    document.body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
     return () => {
-      document.body.style.overflow = '';
+      delete document.documentElement.dataset.modalOpen;
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
     };
   }, [isMounted]);
 

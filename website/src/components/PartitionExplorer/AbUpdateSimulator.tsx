@@ -63,7 +63,7 @@ export function AbUpdateSimulator({
   return (
     <div className={styles.abContainer}>
       <div className={styles.tabIntro}>
-        <h4>Dual-Slot A/B Background Update Flow</h4>
+        <h3>Dual-Slot A/B Background Update Flow</h3>
         <p>
           Android uses two matching partition sets (<strong>Slot A</strong> and <strong>Slot B</strong>) to install updates in the background while you continue using your phone. The update engine writes new files into the inactive slot without interrupting your current session.
         </p>

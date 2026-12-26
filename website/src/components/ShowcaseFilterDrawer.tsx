@@ -158,13 +158,19 @@ export default function ShowcaseFilterDrawer({
   }, [isOpen, isMounted]);
 
   useEffect(() => {
-    if (!isMounted) return;
-
+    if (!isMounted || globalThis.document === undefined) return;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     const originalOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    document.documentElement.dataset.modalOpen = 'true';
     document.body.style.overflow = 'hidden';
-
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     return () => {
+      delete document.documentElement.dataset.modalOpen;
       document.body.style.overflow = originalOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
     };
   }, [isMounted]);
 
