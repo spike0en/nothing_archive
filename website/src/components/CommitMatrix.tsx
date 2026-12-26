@@ -69,7 +69,13 @@ export default function CommitMatrix(): React.JSX.Element {
 
   const filteredCommits = useMemo(() => {
     const TARGET_COMMITS = 7;
-    const sorted = [...commits].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    const sorted = [...commits]
+      .filter((commit) => {
+        const login = (commit.authorLogin || '').toLowerCase();
+        const name = commit.author.toLowerCase();
+        return !login.endsWith('[bot]') && !name.endsWith('[bot]');
+      })
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const recent = sorted.filter(commit => new Date(commit.date).getTime() >= sevenDaysAgo);
 

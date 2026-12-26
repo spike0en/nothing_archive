@@ -67,13 +67,21 @@ const CACHE_TTL = 60 * 60 * 1000;
 const LS_KEYS = {
   releases: 'na_gh_releases_v3',
   releasesTime: 'na_gh_releases_time_v3',
-  commits: 'na_gh_commits_v3',
-  commitsTime: 'na_gh_commits_time_v3',
+  commits: 'na_gh_commits_v4',
+  commitsTime: 'na_gh_commits_time_v4',
   repoStats: 'na_gh_stats_v3',
   repoStatsTime: 'na_gh_stats_time_v3',
-  contributors: 'na_gh_contributors_v7',
-  contributorsTime: 'na_gh_contributors_time_v7',
+  contributors: 'na_gh_contributors_v8',
+  contributorsTime: 'na_gh_contributors_time_v8',
 } as const;
+
+function isBotAccount(login?: string, name?: string, type?: string): boolean {
+  return (
+    type === 'Bot' ||
+    (login || '').toLowerCase().endsWith('[bot]') ||
+    (name || '').toLowerCase().endsWith('[bot]')
+  );
+}
 
 const inflight = new Map<string, Promise<any>>();
 
@@ -225,7 +233,9 @@ async function fetchCommitsFromAPI(): Promise<Commit[]> {
   }
 
   const rawCommits = await response.json();
-  return rawCommits.map((item: any) => {
+  return rawCommits
+    .filter((item: any) => !isBotAccount(item.author?.login, item.commit?.author?.name, item.author?.type))
+    .map((item: any) => {
     const fullMessage = item.commit.message || '';
     const author = item.commit.author?.name || item.author?.login || 'Contributor';
     const authorLogin = item.author?.login || undefined;
@@ -275,7 +285,9 @@ async function fetchContributorsFromAPI(): Promise<Contributor[]> {
   }
 
   const raw = await response.json();
-  const apiContributors: Contributor[] = raw.map((item: any) => {
+  const apiContributors: Contributor[] = raw
+    .filter((item: any) => !isBotAccount(item.login, item.name, item.type))
+    .map((item: any) => {
     // SAFETY: Static contributors list array casting
     const staticMatch = (staticContributors as any[] || []).find((sc) => sc.login === item.login);
     return {
@@ -291,7 +303,7 @@ async function fetchContributorsFromAPI(): Promise<Contributor[]> {
   const apiLogins = new Set(apiContributors.map((c) => c.login));
   // SAFETY: Static contributors list array casting
   const missingStatic = (staticContributors as Contributor[] || []).filter(
-    (sc) => !apiLogins.has(sc.login),
+    (sc) => !apiLogins.has(sc.login) && !isBotAccount(sc.login, sc.name),
   );
 
   return [...apiContributors, ...missingStatic];
@@ -496,7 +508,9 @@ export function useGitHubReleases(): GitHubReleasesHookResult {
 /** Commit history data with stale-while-revalidate caching. */
 export function useGitHubCommits(): GitHubCommitsHookResult {
   // SAFETY: Static commits array fallback casting
-  const fallback = (staticCommits as any) || [];
+  const fallback = (staticCommits as Commit[] || []).filter(
+    (c) => !isBotAccount(c.authorLogin, c.author),
+  );
 
   const { data, status, error, loading } = useGitHubData<Commit[]>({
     cacheKey: 'commits',
@@ -533,7 +547,9 @@ export function useGitHubRepoStats(): GitHubRepoStatsHookResult {
 /** Contributor list with stale-while-revalidate caching. */
 export function useGitHubContributors(): GitHubContributorsHookResult {
   // SAFETY: Static contributors array fallback casting
-  const fallback = Array.isArray(staticContributors) ? (staticContributors as Contributor[]) : [];
+  const fallback = Array.isArray(staticContributors)
+    ? (staticContributors as Contributor[]).filter((c) => !isBotAccount(c.login, c.name))
+    : [];
 
   const { data, status, error, loading } = useGitHubData<Contributor[]>({
     cacheKey: 'contributors',

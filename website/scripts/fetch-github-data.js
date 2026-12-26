@@ -11,6 +11,14 @@ const OUT_DIR = path.join(__dirname, '..', 'src', 'data');
 // GitHub API auth: use token from environment if available (CI), otherwise unauthenticated
 const AUTH_TOKEN = process.env.GITHUB_TOKEN || '';
 
+function isBotAccount(login, name, type) {
+  return (
+    type === 'Bot' ||
+    String(login || '').toLowerCase().endsWith('[bot]') ||
+    String(name || '').toLowerCase().endsWith('[bot]')
+  );
+}
+
 /** Shared HTTPS GET with optional bearer auth and JSON parsing. */
 async function fetchJSON(urlPath) {
   const headers = { 'User-Agent': 'Nothing-Archive-Build' };
@@ -118,7 +126,7 @@ async function fetchContributors() {
     }
 
     for (const c of data) {
-      if (c && c.login) {
+      if (c && c.login && !isBotAccount(c.login, c.name, c.type)) {
         loginsToResolve.add(c.login);
       }
     }
@@ -238,7 +246,9 @@ async function fetchCommits() {
 
     const { data: rawCommits } = await fetchJSON('/repos/spike0en/nothing_archive/commits?per_page=100');
 
-    const commits = rawCommits.map((item) => {
+    const commits = rawCommits
+      .filter((item) => !isBotAccount(item.author?.login, item.commit?.author?.name, item.author?.type))
+      .map((item) => {
       const fullMessage = item.commit.message || '';
       const author = item.commit.author?.name || item.author?.login || 'Contributor';
       const authorLogin = item.author?.login || undefined;
