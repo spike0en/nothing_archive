@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 1.15rem;
-  margin: 1.25rem 0 2rem;
+  margin: 1rem 0 2rem;
 }
 
 .card {
@@ -256,9 +256,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin: 1rem 0 0.5rem;
-  padding: 0.65rem 0.9rem;
+  gap: 0.45rem 0.6rem;
+  margin: 1rem 0 0;
+  padding: 0.5rem 0.75rem;
   border-radius: 16px;
   background-color: hsl(var(--card));
   border: 1px solid hsl(var(--border));
@@ -269,6 +269,9 @@
 }
 
 .pinnedBarLabel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   font-family: var(--ifm-font-family-monospace);
   font-size: 0.68rem;
   font-weight: 600;
@@ -281,7 +284,9 @@
 .pinnedBarList {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
 .pinnedBarPill {
@@ -298,13 +303,14 @@
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0.2rem 0.5rem 0.2rem 0.65rem;
+  padding: 0.15rem 0.45rem 0.15rem 0.6rem;
   color: var(--ifm-heading-color) !important;
   font-family: var(--ifm-font-family-base);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   text-decoration: none !important;
   transition: color 0.15s ease;
+  white-space: nowrap;
 }
 
 .pinnedBarLink:hover {
@@ -315,16 +321,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
-  min-height: 28px;
-  padding: 0 0.45rem 0 0.25rem;
+  width: 26px;
+  height: 28px;
+  padding: 0;
   border: none;
   border-left: 1px solid hsl(var(--border));
   background: transparent;
   color: var(--ifm-color-emphasis-600);
-  font-size: 0.9rem;
-  line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
@@ -337,22 +342,24 @@
   margin-left: auto;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .pinnedBarToggle {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding: 0.2rem 0.65rem;
+  padding: 0.15rem 0.6rem;
   border-radius: 999px;
   border: 1px solid hsl(var(--border));
   background: transparent;
   color: var(--ifm-color-content);
   font-family: var(--ifm-font-family-monospace);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
@@ -515,20 +522,42 @@
 }
 
 @media (max-width: 600px) {
+  .pinnedBar {
+    align-items: flex-start;
+  }
+  .pinnedBarActions {
+    margin-left: 0;
+    width: 100%;
+    padding-top: 0.45rem;
+    border-top: 1px solid hsl(var(--border));
+    justify-content: space-between;
+  }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.7rem;
     margin: 1rem 0 1.5rem;
   }
   .modelContainer {
-    height: 124px;
+    height: 150px;
+    padding: 2.45rem 0.5rem 0.45rem;
+    box-sizing: border-box;
+  }
+  .deviceImage {
+    height: 100%;
+    max-width: 100%;
   }
   .infoContainer {
-    padding: 0.7rem 0.75rem 0.8rem;
+    padding: 0.65rem 0.65rem 0.75rem;
     gap: 0.45rem;
   }
+  .infoHeader {
+    gap: 0.35rem;
+  }
   .deviceName {
-    font-size: 0.92rem !important;
+    font-size: 0.88rem !important;
+    line-height: 1.25 !important;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .deviceBrand {
     font-size: 0.62rem;
@@ -543,6 +572,19 @@
     min-height: 24px;
     padding: 0.15rem 0.42rem;
     font-size: 0.66rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .infoContainer {
+    padding: 0.55rem 0.55rem 0.68rem;
+  }
+  .deviceName {
+    font-size: 0.82rem !important;
+  }
+  .cardArrow svg {
+    width: 13px;
+    height: 13px;
   }
 }
 

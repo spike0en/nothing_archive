@@ -3451,6 +3451,31 @@ but disable pointer events so hover doesn't show browser URL status bar */
   padding-top: 0.75rem;
 }
 
+@media (min-width: 997px) and (max-width: 1199px) {
+  main[class*="docMainContainer"] .col.col--3:has(.theme-doc-toc-desktop) {
+    display: none !important;
+  }
+
+  div[class*="docItemCol"] {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+  }
+
+  .theme-doc-toc-mobile {
+    display: block !important;
+  }
+}
+
+.theme-doc-sidebar-menu span[class*="linkLabel"],
+.theme-doc-sidebar-menu span[class*="categoryLinkLabel"] {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
 .theme-doc-toc-desktop .table-of-contents {
   padding-top: 0;
 }
@@ -3475,6 +3500,8 @@ but disable pointer events so hover doesn't show browser URL status bar */
   text-decoration: none !important;
   padding: 0.25rem 0.75rem;
   border-left: 2px solid transparent;
+  overflow-wrap: break-word;
+  hyphens: none;
   transition: color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
 }
 

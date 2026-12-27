@@ -122,3 +122,9 @@
 :global([data-theme='dark'] tr[data-cat-pinned='true'] > td:first-child) {
   box-shadow: inset 3px 0 0 #ff4d52;
 }
+
+@media (max-width: 520px) {
+  .searchWrap {
+    flex: 1 1 100%;
+  }
+}
