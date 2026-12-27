@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import firmwareRaw from '../data/firmware-index.json';
@@ -102,6 +102,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
   const [fullOtaOnly, setFullOtaOnly] = useState<boolean>(false);
   const [myDevicesOnly, setMyDevicesOnly] = useState<boolean>(false);
   const [query, setQuery] = useState<string>('');
+  const originalGroupsRef = useRef<Map<HTMLElement, HTMLDetailsElement[]>>(new Map());
 
   const pinnedDevicesInfo = useMemo(
     () => firmwareIndex.devices.filter((d) => isFolderPinned(d.folder)),
@@ -271,11 +272,54 @@ export default function FirmwareFilterBar(): React.JSX.Element {
       const headingText = (h3.textContent || '').replace(/\u200b/g, '').trim();
       const groupFolders = BRAND_GROUPS.get(headingText);
       if (!groupFolders) continue;
+
+      let originalList = originalGroupsRef.current.get(h3);
+      if (!originalList) {
+        originalList = [];
+        let sibling = h3.nextElementSibling;
+        while (sibling && sibling.tagName !== 'H2' && sibling.tagName !== 'H3') {
+          if (sibling instanceof HTMLDetailsElement && DEVICE_FOLDER_SET.has(sibling.id.toLowerCase())) {
+            originalList.push(sibling);
+          }
+          sibling = sibling.nextElementSibling;
+        }
+        originalGroupsRef.current.set(h3, originalList);
+      }
+
+      const pinnedInGroup = originalList.filter((d) => isFolderPinned(d.id.toLowerCase()));
+      const unpinnedInGroup = originalList.filter((d) => !isFolderPinned(d.id.toLowerCase()));
+      const orderedGroup = [...pinnedInGroup, ...unpinnedInGroup];
+
+      let anchor: Element = h3;
+      for (const detailEl of orderedGroup) {
+        if (anchor.nextElementSibling !== detailEl) {
+          anchor.after(detailEl);
+        }
+        anchor = detailEl;
+      }
+
       const anyVisible = !hasFilters || groupFolders.some((f) => deviceMatchMap.has(f));
       if (anyVisible) h3.removeAttribute('data-fw-hidden');
       else h3.setAttribute('data-fw-hidden', 'true');
     }
   }, [deviceMatchMap, hasFilters, isFolderPinned, pinnedFolders.length]);
+
+  useEffect(() => {
+    const savedGroups = originalGroupsRef.current;
+    return () => {
+      for (const [h3, originalList] of savedGroups.entries()) {
+        if (!h3.isConnected) continue;
+        let anchor: Element = h3;
+        for (const detailEl of originalList) {
+          if (detailEl.isConnected && anchor.nextElementSibling !== detailEl) {
+            anchor.after(detailEl);
+          }
+          anchor = detailEl;
+        }
+      }
+      savedGroups.clear();
+    };
+  }, []);
 
   const resetFilters = () => {
     setSelectedDevice('all');
