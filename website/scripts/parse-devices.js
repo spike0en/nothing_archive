@@ -9,6 +9,7 @@ const path = require('path');
 const DEVICES_MD_PATH = path.join(__dirname, '..', 'docs', 'devices.md');
 const COLORS_JSON_PATH = path.join(__dirname, '..', 'src', 'data', 'device-colors.json');
 const OUT_JSON_PATH = path.join(__dirname, '..', 'src', 'data', 'devices-metadata.json');
+const OUT_ACCESSORIES_JSON_PATH = path.join(__dirname, '..', 'src', 'data', 'accessories-metadata.json');
 const CHANGELOGS_DIR = path.join(__dirname, '..', 'docs', 'changelogs');
 
 /** Extracts device names from a markdown column (parses links or slash-separated names). */
@@ -99,24 +100,28 @@ function parseDevices() {
   const lines = content.split('\n');
 
   let currentBrand = 'Nothing';
-  let inPhones = false;
+  let currentSection = '';
   const parsedRows = [];
+  const accessoriesMetadata = {};
+  let accessoryOrder = 0;
 
   for (const line of lines) {
     const trimmed = line.trim();
     if (trimmed.startsWith('## Nothing')) {
       currentBrand = 'Nothing';
-      inPhones = false;
+      currentSection = '';
     } else if (trimmed.startsWith('## CMF by Nothing')) {
       currentBrand = 'CMF';
-      inPhones = false;
+      currentSection = '';
     } else if (trimmed.startsWith('### Phones')) {
-      inPhones = true;
+      currentSection = 'phones';
+    } else if (trimmed.startsWith('### Audio') || trimmed.startsWith('### Watches')) {
+      currentSection = 'accessories';
     } else if (trimmed.startsWith('##') || trimmed.startsWith('###')) {
-      inPhones = false;
+      currentSection = '';
     }
 
-    if (inPhones && trimmed.startsWith('|') && trimmed.split('|').length >= 6) {
+    if (currentSection === 'phones' && trimmed.startsWith('|') && trimmed.split('|').length >= 6) {
       const cols = trimmed.split('|').map(c => c.trim());
       if (cols[1].toLowerCase().includes('device') || cols[1].includes('---')) {
         continue;
@@ -139,6 +144,28 @@ function parseDevices() {
         brand: currentBrand,
         originalCodenamesList
       });
+    } else if (currentSection === 'accessories' && trimmed.startsWith('|') && trimmed.split('|').length >= 5) {
+      const cols = trimmed.split('|').map(c => c.trim());
+      if (cols[1].toLowerCase().includes('device') || cols[1].includes('---') || cols[2].toLowerCase() === 'model') {
+        continue;
+      }
+
+      const modelIds = cols[2]
+        .split('/')
+        .map(m => m.replace(/<\/?[^>]+(>|$)/g, '').trim().toUpperCase())
+        .filter(Boolean);
+      const releaseDate = cols[3].trim();
+      const parsedTimestamp = new Date(releaseDate).getTime();
+      const timestamp = Number.isNaN(parsedTimestamp) ? 0 : parsedTimestamp;
+      const order = accessoryOrder++;
+
+      for (const modelId of modelIds) {
+        accessoriesMetadata[modelId] = {
+          releaseDate,
+          timestamp,
+          order
+        };
+      }
     }
   }
 
@@ -276,7 +303,9 @@ function parseDevices() {
 
   fs.mkdirSync(path.dirname(OUT_JSON_PATH), { recursive: true });
   fs.writeFileSync(OUT_JSON_PATH, JSON.stringify(metadata, null, 2));
+  fs.writeFileSync(OUT_ACCESSORIES_JSON_PATH, JSON.stringify(accessoriesMetadata, null, 2));
   console.log(`[parse-devices] Success: Wrote ${metadata.length} device metadata entries to devices-metadata.json.`);
+  console.log(`[parse-devices] Success: Wrote ${Object.keys(accessoriesMetadata).length} accessory metadata entries to accessories-metadata.json.`);
 }
 
 parseDevices();

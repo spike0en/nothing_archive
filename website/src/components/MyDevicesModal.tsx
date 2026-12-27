@@ -7,6 +7,7 @@ import { usePinnedAccessories, usePinnedDevice } from '../utils/usePinnedDevice'
 import type { AudioUpdateItem } from '../types/trackers';
 import devicesRaw from '../data/devices-metadata.json';
 import accessoriesRaw from '../data/accessories_updates.json';
+import accessoriesMetaRaw from '../data/accessories-metadata.json';
 import styles from './MyDevicesModal.module.css';
 
 interface PhoneDeviceMeta {
@@ -14,6 +15,12 @@ interface PhoneDeviceMeta {
   codename: string;
   folder?: string;
   brand: 'Nothing' | 'CMF';
+}
+
+interface AccessoryReleaseMeta {
+  releaseDate: string;
+  timestamp: number;
+  order: number;
 }
 
 interface MyDevicesModalProps {
@@ -27,6 +34,8 @@ type PickerTab = 'phones' | 'accessories';
 const phoneDevices = devicesRaw as PhoneDeviceMeta[];
 // SAFETY: Static JSON file maps model IDs to AudioUpdateItem records.
 const accessoryRecordMap = accessoriesRaw as Record<string, AudioUpdateItem>;
+// SAFETY: Generated and validated by scripts/parse-devices.js before build.
+const accessoryReleaseMeta = accessoriesMetaRaw as Record<string, AccessoryReleaseMeta>;
 
 function formatPhoneName(device: PhoneDeviceMeta): string {
   const clean = device.name.replace(/\s*\([^)]+\)\s*$/, '').trim();
@@ -86,9 +95,19 @@ export default function MyDevicesModal({ isOpen, onClose }: MyDevicesModalProps)
   );
 
   const accessoryGroups = useMemo(() => {
-    const sorted = Object.values(accessoryRecordMap).sort(
-      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
-    );
+    const sorted = Object.values(accessoryRecordMap).sort((a, b) => {
+      const metaA = accessoryReleaseMeta[a.modelId.toUpperCase()];
+      const metaB = accessoryReleaseMeta[b.modelId.toUpperCase()];
+      const tsA = metaA?.timestamp ?? 0;
+      const tsB = metaB?.timestamp ?? 0;
+      if (tsA !== tsB) return tsB - tsA;
+      const orderA = metaA?.order ?? Number.MAX_SAFE_INTEGER;
+      const orderB = metaB?.order ?? Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
+      const nameDiff = a.name.localeCompare(b.name);
+      if (nameDiff !== 0) return nameDiff;
+      return a.modelId.localeCompare(b.modelId);
+    });
     return [
       { title: 'Nothing', items: sorted.filter((a) => a.brand === 'Nothing') },
       { title: 'CMF by Nothing', items: sorted.filter((a) => a.brand === 'CMF') },
@@ -274,7 +293,7 @@ export default function MyDevicesModal({ isOpen, onClose }: MyDevicesModalProps)
                               )}
                               <span className={styles.itemText}>
                                 <span className={styles.itemName}>{item.name}</span>
-                                <span className={styles.itemMeta}>v{item.version}</span>
+                                <span className={styles.itemMeta}>{item.modelId} · v{item.version}</span>
                               </span>
                               <span className={clsx(styles.checkCircle, isPinned && styles.checkCircleActive)} aria-hidden="true">
                                 {isPinned && (
