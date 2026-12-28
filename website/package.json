@@ -8,8 +8,8 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "sync:data": "node scripts/fetch-github-data.js",
-    "prebuild": "node scripts/fetch-github-data.js",
-    "prestart": "node scripts/fetch-github-data.js",
+    "prebuild": "node scripts/fetch-github-data.js --if-stale",
+    "prestart": "node scripts/fetch-github-data.js --if-stale",
     "start": "docusaurus start",
     "build": "docusaurus build",
     "swizzle": "docusaurus swizzle",

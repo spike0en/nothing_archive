@@ -3,10 +3,44 @@
  * commits, stats) and caching static fallback JSON files in src/data/.
  */
 
+const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
 const OUT_DIR = path.join(__dirname, '..', 'src', 'data');
+const GITHUB_CACHE_FILES = [
+  'contributors.json',
+  'releases.json',
+  'commits.json',
+  'repo-stats.json',
+];
+const SHOWCASE_ITEMS_FILE = path.join(OUT_DIR, 'showcase-items.json');
+const DEFAULT_PREFETCH_TTL_MS = 60 * 60 * 1000;
+
+function parsePrefetchTtlMs() {
+  const raw = process.env.PREFETCH_TTL_MS;
+  if (raw === undefined || raw.trim() === '') {
+    return DEFAULT_PREFETCH_TTL_MS;
+  }
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_PREFETCH_TTL_MS;
+}
+
+function isCacheFresh(ttlMs) {
+  if (!fs.existsSync(SHOWCASE_ITEMS_FILE)) {
+    return false;
+  }
+  const now = Date.now();
+  return GITHUB_CACHE_FILES.every((fileName) => {
+    const filePath = path.join(OUT_DIR, fileName);
+    try {
+      const stats = fs.statSync(filePath);
+      return now - stats.mtimeMs < ttlMs;
+    } catch {
+      return false;
+    }
+  });
+}
 
 // GitHub API auth: use token from environment if available (CI), otherwise unauthenticated
 const AUTH_TOKEN = process.env.GITHUB_TOKEN || '';
@@ -303,60 +337,85 @@ async function fetchRepoStats() {
 }
 
 async function main() {
-  if (!AUTH_TOKEN) {
-    console.warn('[prefetch] No GITHUB_TOKEN found: running unauthenticated (60 req/hour limit).');
-  } else {
-    console.log('[prefetch] Using GITHUB_TOKEN for authenticated requests.');
+  if (process.env.SKIP_PREFETCH === '1') {
+    console.log('[prefetch] SKIP_PREFETCH=1 set: skipping prefetch.');
+    return;
   }
 
-  await Promise.allSettled([
-    fetchContributors(),
-    fetchReleases(),
-    fetchCommits(),
-    fetchRepoStats(),
-  ]);
+  const args = new Set(process.argv.slice(2));
+  const offlineMode = args.has('--offline');
+  const ifStaleMode = args.has('--if-stale');
+  const isCI = Boolean(process.env.CI) && process.env.CI !== '0' && process.env.CI !== 'false';
+  const ttlMs = parsePrefetchTtlMs();
+  const useFreshCache = !offlineMode && ifStaleMode && !isCI && isCacheFresh(ttlMs);
+  const skipNetwork = offlineMode || useFreshCache;
+
+  if (offlineMode) {
+    console.log('[prefetch] Offline mode: skipping GitHub API calls and app icon downloads.');
+  } else if (useFreshCache) {
+    console.log(`[prefetch] Cache is fresh (TTL ${ttlMs}ms): skipping GitHub API calls and app icon downloads.`);
+  } else {
+    if (!AUTH_TOKEN) {
+      console.warn('[prefetch] No GITHUB_TOKEN found: running unauthenticated (60 req/hour limit).');
+    } else {
+      console.log('[prefetch] Using GITHUB_TOKEN for authenticated requests.');
+    }
+
+    await Promise.allSettled([
+      fetchContributors(),
+      fetchReleases(),
+      fetchCommits(),
+      fetchRepoStats(),
+    ]);
+  }
 
   try {
-    const { execSync } = require('child_process');
-    execSync(`node "${path.join(__dirname, 'parse-devices.js')}"`, { stdio: 'inherit' });
-    execSync(`node "${path.join(__dirname, 'parse-firmware.js')}"`, { stdio: 'inherit' });
-    execSync(`node "${path.join(__dirname, 'parse-changelogs.js')}"`, { stdio: 'inherit' });
-    execSync(`node "${path.join(__dirname, 'parse-showcase.js')}"`, { stdio: 'inherit' });
+    // Run pure local parsers in-process to avoid spawning three child Node runtimes.
+    require(path.join(__dirname, 'parse-devices.js'));
+    require(path.join(__dirname, 'parse-firmware.js'));
+    require(path.join(__dirname, 'parse-changelogs.js'));
+    const showcaseArgs = [path.join(__dirname, 'parse-showcase.js')];
+    if (skipNetwork) {
+      showcaseArgs.push('--offline');
+    }
+    execFileSync(process.execPath, showcaseArgs, { stdio: 'inherit' });
   } catch (e) {
     console.error(`[prefetch] local parsers failed: ${e.message}`);
     process.exit(1);
   }
 
   // Cache app update icons locally to avoid hotlinking and CORS/ORB blocking
-  try {
-    const appUpdatesPath = path.join(__dirname, '..', 'src', 'data', 'app_updates.json');
-    const iconsDir = path.join(__dirname, '..', 'static', 'img', 'apps');
-    if (fs.existsSync(appUpdatesPath)) {
-      fs.mkdirSync(iconsDir, { recursive: true });
-      const apps = JSON.parse(fs.readFileSync(appUpdatesPath, 'utf8'));
-      for (const [pkg, item] of Object.entries(apps)) {
-        const destWebp = path.join(iconsDir, `${pkg}.webp`);
-        const destPng = path.join(iconsDir, `${pkg}.png`);
-        if (!fs.existsSync(destWebp) && !fs.existsSync(destPng) && item.iconUrl) {
-          const res = await fetch(item.iconUrl, {
-            headers: { 'User-Agent': 'Mozilla/5.0' },
-            signal: AbortSignal.timeout(5000),
-          });
-          const contentType = (res.headers.get('content-type') || '').toLowerCase();
-          const ext = contentType.includes('image/webp')
-            ? '.webp'
-            : contentType.includes('image/png')
-              ? '.png'
-              : '';
-          if (res.ok && ext) {
-            const buf = Buffer.from(await res.arrayBuffer());
-            fs.writeFileSync(path.join(iconsDir, `${pkg}${ext}`), buf);
+  if (!skipNetwork) {
+    try {
+      const appUpdatesPath = path.join(__dirname, '..', 'src', 'data', 'app_updates.json');
+      const iconsDir = path.join(__dirname, '..', 'static', 'img', 'apps');
+      if (fs.existsSync(appUpdatesPath)) {
+        fs.mkdirSync(iconsDir, { recursive: true });
+        const apps = JSON.parse(fs.readFileSync(appUpdatesPath, 'utf8'));
+        for (const [pkg, item] of Object.entries(apps)) {
+          const destWebp = path.join(iconsDir, `${pkg}.webp`);
+          const destPng = path.join(iconsDir, `${pkg}.png`);
+          if (!fs.existsSync(destWebp) && !fs.existsSync(destPng) && item.iconUrl) {
+            const res = await fetch(item.iconUrl, {
+              headers: { 'User-Agent': 'Mozilla/5.0' },
+              signal: AbortSignal.timeout(5000),
+            });
+            const contentType = (res.headers.get('content-type') || '').toLowerCase();
+            const ext = contentType.includes('image/webp')
+              ? '.webp'
+              : contentType.includes('image/png')
+                ? '.png'
+                : '';
+            if (res.ok && ext) {
+              const buf = Buffer.from(await res.arrayBuffer());
+              fs.writeFileSync(path.join(iconsDir, `${pkg}${ext}`), buf);
+            }
           }
         }
       }
+    } catch {
+      // Non-fatal if offline; component falls back to iconUrl
     }
-  } catch {
-    // Non-fatal if offline; component falls back to iconUrl
   }
 
   // Auto-sync root CONTRIBUTING.md to website/docs/contributing.md with Docusaurus frontmatter
@@ -364,7 +423,11 @@ async function main() {
   const docContrib = path.join(__dirname, '..', 'docs', 'contributing.md');
   if (fs.existsSync(rootContrib)) {
     const frontmatter = `---\nsidebar_position: 2\ntitle: Contributing\ndescription: Guidelines for contributing documentation, showcase entries, and code maintenance.\n---\n\n`;
-    fs.writeFileSync(docContrib, frontmatter + fs.readFileSync(rootContrib, 'utf8'));
+    const nextContent = frontmatter + fs.readFileSync(rootContrib, 'utf8');
+    const prevContent = fs.existsSync(docContrib) ? fs.readFileSync(docContrib, 'utf8') : null;
+    if (prevContent !== nextContent) {
+      fs.writeFileSync(docContrib, nextContent);
+    }
   }
 
   console.log('[prefetch] Done.');
