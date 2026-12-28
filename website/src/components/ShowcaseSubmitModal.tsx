@@ -266,6 +266,56 @@ function joinNaturalList(items: string[]): string {
   return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 }
 
+interface DuplicateIndex {
+  byUrl: Map<string, number>;
+  byTitleAndDev: Map<string, number>;
+  byTitle: Map<string, number>;
+}
+
+let duplicateIndexCache: DuplicateIndex | null = null;
+
+function getDuplicateIndex(): DuplicateIndex {
+  if (duplicateIndexCache) return duplicateIndexCache;
+
+  const byUrl = new Map<string, number>();
+  const byTitleAndDev = new Map<string, number>();
+  const byTitle = new Map<string, number>();
+
+  for (let i = 0; i < ALL_SHOWCASE_ITEMS.length; i++) {
+    const item = ALL_SHOWCASE_ITEMS[i];
+    const links = [
+      item.links.playStore,
+      item.links.appStore,
+      item.links.github,
+      item.links.website,
+    ];
+    for (const link of links) {
+      if (!link) continue;
+      const normalized = normalizeUrl(link);
+      if (normalized && !byUrl.has(normalized)) {
+        byUrl.set(normalized, i);
+      }
+    }
+
+    const normTitle = normalizeName(item.title);
+    if (normTitle.length >= 2) {
+      if (!byTitle.has(normTitle)) {
+        byTitle.set(normTitle, i);
+      }
+      const normDev = normalizeName(item.developer);
+      if (normDev.length >= 2) {
+        const key = `${normTitle}\0${normDev}`;
+        if (!byTitleAndDev.has(key)) {
+          byTitleAndDev.set(key, i);
+        }
+      }
+    }
+  }
+
+  duplicateIndexCache = { byUrl, byTitleAndDev, byTitle };
+  return duplicateIndexCache;
+}
+
 function findDuplicates(
   name: string,
   developer: string,
@@ -279,38 +329,33 @@ function findDuplicates(
   const normRepo = normalizeUrl(repoUrl);
   const normIos = normalizeUrl(iosUrl);
 
-  let exact: ShowcaseItem | null = null;
+  const index = getDuplicateIndex();
+
+  let exactIdx = Infinity;
+  if (normPrimary) {
+    const idx = index.byUrl.get(normPrimary);
+    if (idx !== undefined && idx < exactIdx) exactIdx = idx;
+  }
+  if (normRepo) {
+    const idx = index.byUrl.get(normRepo);
+    if (idx !== undefined && idx < exactIdx) exactIdx = idx;
+  }
+  if (normIos) {
+    const idx = index.byUrl.get(normIos);
+    if (idx !== undefined && idx < exactIdx) exactIdx = idx;
+  }
+  if (normName.length >= 2 && normDev.length >= 2) {
+    const idx = index.byTitleAndDev.get(`${normName}\0${normDev}`);
+    if (idx !== undefined && idx < exactIdx) exactIdx = idx;
+  }
+
+  const exact = exactIdx < ALL_SHOWCASE_ITEMS.length ? ALL_SHOWCASE_ITEMS[exactIdx] : null;
+
   let similarName: ShowcaseItem | null = null;
-
-  for (const item of ALL_SHOWCASE_ITEMS) {
-    const itemUrls = [
-      normalizeUrl(item.links.playStore || ''),
-      normalizeUrl(item.links.appStore || ''),
-      normalizeUrl(item.links.github || ''),
-      normalizeUrl(item.links.website || ''),
-    ].filter(Boolean);
-
-    if (
-      (normPrimary && itemUrls.includes(normPrimary)) ||
-      (normRepo && itemUrls.includes(normRepo)) ||
-      (normIos && itemUrls.includes(normIos))
-    ) {
-      exact = item;
-      break;
-    }
-
-    if (
-      normName.length >= 2 &&
-      normDev.length >= 2 &&
-      normalizeName(item.title) === normName &&
-      normalizeName(item.developer) === normDev
-    ) {
-      exact = item;
-      break;
-    }
-
-    if (!similarName && normName.length >= 2 && normalizeName(item.title) === normName) {
-      similarName = item;
+  if (normName.length >= 2) {
+    const titleIdx = index.byTitle.get(normName);
+    if (titleIdx !== undefined && titleIdx < exactIdx) {
+      similarName = ALL_SHOWCASE_ITEMS[titleIdx];
     }
   }
 

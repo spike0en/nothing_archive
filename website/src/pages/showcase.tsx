@@ -32,7 +32,7 @@ const LazyShowcaseSubmitModal = React.lazy(() => import('../components/ShowcaseS
 import {
   ALL_SHOWCASE_ITEMS,
   FEATURED_COUNT,
-  SHOWCASE_SEARCH_INDEX,
+  getShowcaseSearchIndex,
   CATEGORIES_BY_SOURCE,
   PLATFORM_FILTERS,
   shuffleItems,
@@ -53,6 +53,14 @@ import styles from './showcase.module.css';
 
 // Batch pagination size cleanly divisible by 1, 2, 3, and 4 column grid layouts
 const PAGE_SIZE = 24;
+
+const BASE_COLLATOR = new Intl.Collator(undefined, { sensitivity: 'base' });
+const DEFAULT_COLLATOR = new Intl.Collator();
+
+interface ParsedSearchToken {
+  raw: string;
+  clean: string;
+}
 
 interface SortOption {
   id: SortMode;
@@ -204,30 +212,33 @@ function matchesCompoundWord(words: string[], token: string): boolean {
 /** Matches a precomputed search entry against normalized query tokens with word-boundary handling for 1-char tokens. */
 function matchesSearchEntry(
   entry: ShowcaseSearchEntry,
-  normalizedQuery: string,
-  searchTokens: string[]
+  cleanQuery: string,
+  parsedTokens: ParsedSearchToken[]
 ): boolean {
-  const matchesAllTokens = searchTokens.every((token) => {
-    const cleanToken = token.replace(/[^a-z0-9]/g, '');
-    if (cleanToken.length === 1) {
-      return entry.words.some((w) => w.startsWith(cleanToken));
+  const matchesAllTokens = parsedTokens.every(({ raw, clean }) => {
+    if (clean.length === 1) {
+      return entry.words.some((w) => w.startsWith(clean));
     }
-    if (cleanToken.length === 0) {
-      return entry.fullText.includes(token);
+    if (clean.length === 0) {
+      return entry.fullText.includes(raw);
     }
     return (
-      entry.fullText.includes(token) ||
-      entry.fullText.includes(cleanToken) ||
-      matchesCompoundWord(entry.words, cleanToken)
+      entry.fullText.includes(raw) ||
+      (clean !== raw && entry.fullText.includes(clean)) ||
+      (entry.compactText.includes(clean) && matchesCompoundWord(entry.words, clean))
     );
   });
 
   if (matchesAllTokens) return true;
 
-  const cleanQuery = normalizedQuery.replace(/[^a-z0-9]/g, '');
+  if (parsedTokens.length === 1 && parsedTokens[0].clean === cleanQuery) {
+    return false;
+  }
+
   return (
     cleanQuery.length >= 2 &&
-    (entry.fullText.includes(cleanQuery) || matchesCompoundWord(entry.words, cleanQuery))
+    (entry.fullText.includes(cleanQuery) ||
+      (entry.compactText.includes(cleanQuery) && matchesCompoundWord(entry.words, cleanQuery)))
   );
 }
 
@@ -235,18 +246,17 @@ function matchesSearchEntry(
 function getSearchRelevanceScore(
   entry: ShowcaseSearchEntry,
   normalizedQuery: string,
-  searchTokens: string[]
+  parsedTokens: ParsedSearchToken[]
 ): number {
   if (entry.title === normalizedQuery) return 100;
   if (entry.title.startsWith(normalizedQuery)) return 80;
   if (entry.title.includes(normalizedQuery)) return 65;
 
-  const titleWords = entry.title.split(/[^a-z0-9]+/).filter(Boolean);
-  const allInTitle = searchTokens.every((token) => {
-    const clean = token.replace(/[^a-z0-9]/g, '');
+  const { titleWords } = entry;
+  const allInTitle = parsedTokens.every(({ raw, clean }) => {
     if (clean.length === 1) return titleWords.some((w) => w.startsWith(clean));
-    if (clean.length === 0) return entry.title.includes(token);
-    return entry.title.includes(token) || entry.title.includes(clean) || matchesCompoundWord(titleWords, clean);
+    if (clean.length === 0) return entry.title.includes(raw);
+    return entry.title.includes(raw) || entry.title.includes(clean) || matchesCompoundWord(titleWords, clean);
   });
   if (allInTitle) return 50;
 
@@ -641,11 +651,12 @@ export default function ShowcasePage(): React.JSX.Element {
 
     if (sortMode === 'newest') {
       return list.sort((a, b) => {
-        const cmp = (b.addedAt || '').localeCompare(a.addedAt || '');
-        if (cmp !== 0) return cmp;
+        const addedA = a.addedAt || '';
+        const addedB = b.addedAt || '';
+        if (addedA !== addedB) return addedB > addedA ? 1 : -1;
         if (a.featured && !b.featured) return -1;
         if (!a.featured && b.featured) return 1;
-        return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+        return BASE_COLLATOR.compare(a.title, b.title);
       });
     }
     if (sortMode === 'stars') {
@@ -655,21 +666,21 @@ export default function ShowcasePage(): React.JSX.Element {
         if (sb !== sa) return sb - sa;
         if (a.featured && !b.featured) return -1;
         if (!a.featured && b.featured) return 1;
-        return a.title.localeCompare(b.title, undefined, { sensitivity: 'base' });
+        return BASE_COLLATOR.compare(a.title, b.title);
       });
     }
     if (sortMode === 'az') {
-      return list.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: 'base' }));
+      return list.sort((a, b) => BASE_COLLATOR.compare(a.title, b.title));
     }
     if (sortMode === 'za') {
-      return list.sort((a, b) => b.title.localeCompare(a.title, undefined, { sensitivity: 'base' }));
+      return list.sort((a, b) => BASE_COLLATOR.compare(b.title, a.title));
     }
     if (sortMode === 'category') {
       return list.sort((a, b) =>
-        a.category.localeCompare(b.category) ||
-        (a.subCategory || '').localeCompare(b.subCategory || '') ||
+        DEFAULT_COLLATOR.compare(a.category, b.category) ||
+        DEFAULT_COLLATOR.compare(a.subCategory || '', b.subCategory || '') ||
         (a.featured === b.featured ? 0 : a.featured ? -1 : 1) ||
-        a.title.localeCompare(b.title, undefined, { sensitivity: 'base' })
+        BASE_COLLATOR.compare(a.title, b.title)
       );
     }
     return shuffleItems(list, shuffleSeed);
@@ -874,7 +885,14 @@ export default function ShowcasePage(): React.JSX.Element {
   // Multi-dimensional filtering logic with relevance ranking for search and Editor's Choice boost
   const filteredItems = useMemo(() => {
     const normalizedQuery = normalizeSearchText(deferredSearchQuery.trim());
-    const searchTokens = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : [];
+    const searchIndex = normalizedQuery ? getShowcaseSearchIndex() : null;
+    const parsedTokens: ParsedSearchToken[] = normalizedQuery
+      ? normalizedQuery
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((raw) => ({ raw, clean: raw.replace(/[^a-z0-9]/g, '') }))
+      : [];
+    const cleanQuery = normalizedQuery ? normalizedQuery.replace(/[^a-z0-9]/g, '') : '';
 
     const savedSlugSet = savedSlugs.length > 0 ? new Set(savedSlugs) : null;
 
@@ -907,9 +925,9 @@ export default function ShowcasePage(): React.JSX.Element {
         if (!rawMatch && !devMatch) return false;
       }
 
-      if (normalizedQuery) {
-        const searchEntry = SHOWCASE_SEARCH_INDEX.get(item.id);
-        if (!searchEntry || !matchesSearchEntry(searchEntry, normalizedQuery, searchTokens)) {
+      if (searchIndex) {
+        const searchEntry = searchIndex.get(item.id);
+        if (!searchEntry || !matchesSearchEntry(searchEntry, cleanQuery, parsedTokens)) {
           return false;
         }
       }
@@ -929,17 +947,21 @@ export default function ShowcasePage(): React.JSX.Element {
       normalizedQuery.length > 0;
 
     // Rank by search relevance only for default/featured sorts so explicit sorts are preserved.
-    if (normalizedQuery && (sortMode === 'random' || sortMode === 'featured')) {
-      return [...matched].sort((a, b) => {
-        const entryA = SHOWCASE_SEARCH_INDEX.get(a.id);
-        const entryB = SHOWCASE_SEARCH_INDEX.get(b.id);
-        const scoreA = entryA ? getSearchRelevanceScore(entryA, normalizedQuery, searchTokens) : 0;
-        const scoreB = entryB ? getSearchRelevanceScore(entryB, normalizedQuery, searchTokens) : 0;
-        if (scoreA !== scoreB) return scoreB - scoreA;
-        if (a.featured && !b.featured) return -1;
-        if (!a.featured && b.featured) return 1;
+    if (searchIndex && (sortMode === 'random' || sortMode === 'featured')) {
+      const scored = matched.map((item) => {
+        const entry = searchIndex.get(item.id);
+        return {
+          item,
+          score: entry ? getSearchRelevanceScore(entry, normalizedQuery, parsedTokens) : 0,
+        };
+      });
+      scored.sort((a, b) => {
+        if (a.score !== b.score) return b.score - a.score;
+        if (a.item.featured && !b.item.featured) return -1;
+        if (!a.item.featured && b.item.featured) return 1;
         return 0;
       });
+      return scored.map((entry) => entry.item);
     }
 
     // Boost Editor's Choice items to the top only for default/featured sorts when filters are active.

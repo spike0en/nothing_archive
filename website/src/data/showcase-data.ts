@@ -101,8 +101,10 @@ export const FEATURED_COUNT = ALL_SHOWCASE_ITEMS.filter((i) => i.featured).lengt
 
 export interface ShowcaseSearchEntry {
   fullText: string;
+  compactText: string;
   words: string[];
   title: string;
+  titleWords: string[];
   developer: string;
   categoryText: string;
 }
@@ -126,10 +128,15 @@ function extractRepoSlug(url?: string): string {
   return `${slug} ${slug.replace(/[-_]+/g, ' ')}`;
 }
 
-/** Precomputed search records keyed by item ID to avoid per-keystroke allocations. */
-export const SHOWCASE_SEARCH_INDEX: Map<string, ShowcaseSearchEntry> = new Map(
-  ALL_SHOWCASE_ITEMS.map((item) => {
+let showcaseSearchIndexCache: Map<string, ShowcaseSearchEntry> | null = null;
+
+export function getShowcaseSearchIndex(): Map<string, ShowcaseSearchEntry> {
+  if (showcaseSearchIndexCache) return showcaseSearchIndexCache;
+
+  const index = new Map<string, ShowcaseSearchEntry>();
+  for (const item of ALL_SHOWCASE_ITEMS) {
     const title = normalizeSearchText(item.title);
+    const titleWords = title.split(/[^a-z0-9]+/).filter(Boolean);
     const developer = normalizeSearchText(item.developer);
     const categoryText = normalizeSearchText(
       [
@@ -156,19 +163,22 @@ export const SHOWCASE_SEARCH_INDEX: Map<string, ShowcaseSearchEntry> = new Map(
       [item.title, item.developer, item.description, categoryText, ...metadataParts].join(' ')
     );
     const words = fullText.split(/[^a-z0-9]+/).filter(Boolean);
+    const compactText = words.join('');
 
-    return [
-      item.id,
-      {
-        fullText,
-        words,
-        title,
-        developer,
-        categoryText,
-      },
-    ];
-  })
-);
+    index.set(item.id, {
+      fullText,
+      compactText,
+      words,
+      title,
+      titleWords,
+      developer,
+      categoryText,
+    });
+  }
+
+  showcaseSearchIndexCache = index;
+  return index;
+}
 
 // SAFETY: categories mapping is generated and validated at prebuild by scripts/parse-showcase.js.
 const rawCategories = (
