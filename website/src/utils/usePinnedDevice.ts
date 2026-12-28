@@ -114,6 +114,35 @@ function notifyAccessoryListeners(values: string[]): void {
   accessoryListeners.forEach((cb) => cb(values));
 }
 
+let storageListenerAttached = false;
+
+function handleSharedStorage(e: StorageEvent): void {
+  if (e.key === null || e.key === PINNED_DEVICES_KEY || e.key === LEGACY_PINNED_DEVICE_KEY) {
+    currentPinnedDevices = readPinnedDevices();
+    notifyDeviceListeners(currentPinnedDevices);
+  }
+  if (e.key === null || e.key === PINNED_ACCESSORIES_KEY) {
+    currentPinnedAccessories = readPinnedAccessories();
+    notifyAccessoryListeners(currentPinnedAccessories);
+  }
+}
+
+function attachSharedStorageListener(): void {
+  if (globalThis.window === undefined) return;
+  if (!storageListenerAttached && deviceListeners.size + accessoryListeners.size > 0) {
+    window.addEventListener('storage', handleSharedStorage);
+    storageListenerAttached = true;
+  }
+}
+
+function detachSharedStorageListenerIfIdle(): void {
+  if (globalThis.window === undefined) return;
+  if (storageListenerAttached && deviceListeners.size + accessoryListeners.size === 0) {
+    window.removeEventListener('storage', handleSharedStorage);
+    storageListenerAttached = false;
+  }
+}
+
 export function usePinnedDevice() {
   const [pinnedDevices, setPinnedDevicesState] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState<boolean>(false);
@@ -127,17 +156,10 @@ export function usePinnedDevice() {
     sync(currentPinnedDevices);
     setHydrated(true);
     deviceListeners.add(sync);
-
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === null || e.key === PINNED_DEVICES_KEY || e.key === LEGACY_PINNED_DEVICE_KEY) {
-        currentPinnedDevices = readPinnedDevices();
-        notifyDeviceListeners(currentPinnedDevices);
-      }
-    };
-    window.addEventListener('storage', onStorage);
+    attachSharedStorageListener();
     return () => {
       deviceListeners.delete(sync);
-      window.removeEventListener('storage', onStorage);
+      detachSharedStorageListenerIfIdle();
     };
   }, []);
 
@@ -248,17 +270,10 @@ export function usePinnedAccessories() {
     sync(currentPinnedAccessories);
     setHydrated(true);
     accessoryListeners.add(sync);
-
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === null || e.key === PINNED_ACCESSORIES_KEY) {
-        currentPinnedAccessories = readPinnedAccessories();
-        notifyAccessoryListeners(currentPinnedAccessories);
-      }
-    };
-    window.addEventListener('storage', onStorage);
+    attachSharedStorageListener();
     return () => {
       accessoryListeners.delete(sync);
-      window.removeEventListener('storage', onStorage);
+      detachSharedStorageListenerIfIdle();
     };
   }, []);
 

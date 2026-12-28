@@ -11,7 +11,7 @@ import { getDeviceHashAliases } from '../utils/deviceGrouping';
 import { useFocusTrap } from '../utils/useFocusTrap';
 
 const LazySupportModal = React.lazy(() => import('../components/SupportModal'));
-const LazyPwaReloadPopup = React.lazy(() => import('./PwaReloadPopup'));
+const LazyPwaReloadPopup = React.lazy(() => import('@theme/PwaReloadPopup'));
 
 const FIRMWARE_HASH_ALIASES = getDeviceHashAliases(devicesData);
 
@@ -144,6 +144,16 @@ export default function Root({ children }: RootProps): React.JSX.Element {
     rafId = window.requestAnimationFrame(checkHash);
     window.addEventListener('hashchange', checkHash);
 
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (detailsTimer) clearTimeout(detailsTimer);
+      window.removeEventListener('hashchange', checkHash);
+    };
+  }, [routerHistory, firmwarePath, location.pathname, location.hash]);
+
+  useEffect(() => {
+    if (globalThis.window === undefined) return;
+
     const handleOpenSupport = () => setShowSupport(true);
     const handleOpenShortcuts = () => setShowShortcuts(true);
     const handleDocumentClick = (e: MouseEvent) => {
@@ -160,14 +170,11 @@ export default function Root({ children }: RootProps): React.JSX.Element {
     document.addEventListener('click', handleDocumentClick);
 
     return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (detailsTimer) clearTimeout(detailsTimer);
-      window.removeEventListener('hashchange', checkHash);
       window.removeEventListener('open-support-modal', handleOpenSupport);
       window.removeEventListener('open-shortcuts-modal', handleOpenShortcuts);
       document.removeEventListener('click', handleDocumentClick);
     };
-  }, [routerHistory, firmwarePath, location.pathname, location.hash]);
+  }, []);
 
   // Keyboard shortcut map event listener
   useEffect(() => {
