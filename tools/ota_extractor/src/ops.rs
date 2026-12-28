@@ -15,6 +15,7 @@ use std::io::{Read, Write};
 
 const SCRATCH_COPY_BYTES: usize = 512 * 1024;
 const MAX_DIFF_ALLOC_BYTES: u64 = 512 * 1024 * 1024;
+const MAX_RETAINED_DIFF_BUF_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CopySpan {
@@ -252,6 +253,7 @@ pub fn execute_operation_with_snapshot(
         }
     }
     writer.zero_pad_remaining()?;
+    scratch.shrink_diff_bufs();
     Ok(())
 }
 
@@ -267,6 +269,17 @@ impl OpScratch {
             copy_buf: vec![0u8; SCRATCH_COPY_BYTES],
             src_buf: Vec::new(),
             dst_buf: Vec::new(),
+        }
+    }
+
+    fn shrink_diff_bufs(&mut self) {
+        if self.src_buf.capacity() > MAX_RETAINED_DIFF_BUF_BYTES {
+            self.src_buf.clear();
+            self.src_buf.shrink_to(MAX_RETAINED_DIFF_BUF_BYTES);
+        }
+        if self.dst_buf.capacity() > MAX_RETAINED_DIFF_BUF_BYTES {
+            self.dst_buf.clear();
+            self.dst_buf.shrink_to(MAX_RETAINED_DIFF_BUF_BYTES);
         }
     }
 }
@@ -518,6 +531,7 @@ pub fn execute_operation(
                 _ => unreachable!(),
             }
             writer.zero_pad_remaining()?;
+            scratch.shrink_diff_bufs();
         }
         other => {
             bail!("Unsupported AOSP operation {other:?} in partition {partition_name} op #{op_idx}")

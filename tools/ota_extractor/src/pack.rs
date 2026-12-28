@@ -225,7 +225,7 @@ pub fn run_pack(cfg: PackConfig) -> Result<()> {
     let sink = SplitWriter::new(cfg.output.clone(), split_bytes)?;
     let mut encoder = Encoder::new(sink, cfg.level)?;
     // Cap multithread workers when LDM window is large to avoid multi-GB RSS spikes on high-core nodes.
-    let zstd_threads = if cfg.window_log >= 26 {
+    let zstd_threads = if cfg.window_log >= 25 {
         cfg.threads.min(16)
     } else {
         cfg.threads.min(32)

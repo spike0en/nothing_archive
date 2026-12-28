@@ -1024,6 +1024,7 @@ fn run(cfg: Config) -> Result<()> {
     if cfg.carry_unlisted
         && let Some(in_dir) = &cfg.input_dir
     {
+        let mut to_hash: Vec<(String, PathBuf)> = Vec::new();
         for entry in fs::read_dir(in_dir)? {
             let entry = entry?;
             let path = entry.path();
@@ -1056,11 +1057,24 @@ fn run(cfg: Config) -> Result<()> {
                 fs::copy(&path, &dst)?;
             }
             if cfg.hash_out.is_some() {
-                let f = File::open(&dst)?;
-                let digest = hash_file_sha256(&f, None)?;
-                verified_hashes.insert(file_name.to_string(), hex_encode(&digest));
+                to_hash.push((file_name.to_string(), dst));
             }
             println!("Carried unlisted: {file_name}");
+        }
+        if !to_hash.is_empty() {
+            let carried_hashes: Vec<(String, String)> = pool.install(|| {
+                to_hash
+                    .par_iter()
+                    .map(|(file_name, dst)| -> Result<(String, String)> {
+                        let f = File::open(dst)?;
+                        let digest = hash_file_sha256(&f, None)?;
+                        Ok((file_name.clone(), hex_encode(&digest)))
+                    })
+                    .collect::<Result<Vec<_>>>()
+            })?;
+            for (file_name, hex) in carried_hashes {
+                verified_hashes.insert(file_name, hex);
+            }
         }
     }
 

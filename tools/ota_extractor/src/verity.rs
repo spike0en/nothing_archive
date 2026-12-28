@@ -600,13 +600,13 @@ impl PlanarFecAccumulator {
     }
 }
 
-fn finish_merkle_tree(
+fn build_merkle_levels(
     leaf: Vec<u8>,
     expected_tree_blocks: u64,
     block_size: usize,
     hash_size: usize,
     hasher: &PreSaltedHasher,
-) -> Result<Vec<u8>> {
+) -> Result<Vec<Vec<u8>>> {
     let mut levels = vec![leaf];
     while levels.last().is_some_and(|lvl| lvl.len() / block_size > 1) {
         let prev = levels.last().expect("non-empty levels");
@@ -637,22 +637,20 @@ fn finish_merkle_tree(
         );
     }
 
-    let mut tree = Vec::with_capacity(total_bytes);
-    for level in levels.into_iter().rev() {
-        tree.extend_from_slice(&level);
-    }
-    Ok(tree)
+    Ok(levels)
 }
 
-fn build_hash_tree_standalone(
+#[allow(clippy::too_many_arguments)]
+fn write_hash_tree_standalone(
     file: &File,
     data_offset: u64,
     data_blocks: u64,
+    tree_offset: u64,
     expected_tree_blocks: u64,
     block_size: usize,
     alg: HashAlg,
     salt: &[u8],
-) -> Result<Vec<u8>> {
+) -> Result<()> {
     let hash_size = alg.digest_len().next_power_of_two();
     if block_size / hash_size < 2 || !block_size.is_power_of_two() {
         bail!("Invalid hash tree block_size={block_size} for hash_size={hash_size}");
@@ -681,7 +679,13 @@ fn build_hash_tree_standalone(
         done_blocks += count;
     }
 
-    finish_merkle_tree(leaf, expected_tree_blocks, block_size, hash_size, &hasher)
+    let levels = build_merkle_levels(leaf, expected_tree_blocks, block_size, hash_size, &hasher)?;
+    let mut write_off = tree_offset;
+    for level in levels.into_iter().rev() {
+        write_all_at(file, &level, write_off)?;
+        write_off += level.len() as u64;
+    }
+    Ok(())
 }
 
 fn write_fec_batched_fallback(
@@ -784,7 +788,7 @@ fn stream_range_to_hasher_and_fec(
             .unwrap_or(chunk_buf.len());
         let slice = &mut chunk_buf[..take];
         read_exact_at(file, slice, off)?;
-        part_hasher.update(&*slice);
+        let chunk_ro: &[u8] = slice;
         if let Some((ref mut acc, fec_data_start, fec_data_end)) = fec {
             let ov_start = off.max(fec_data_start);
             let ov_end = (off + take as u64).min(fec_data_end);
@@ -792,8 +796,15 @@ fn stream_range_to_hasher_and_fec(
                 let rel_s = (ov_start - off) as usize;
                 let rel_e = (ov_end - off) as usize;
                 debug_assert_eq!((rel_e - rel_s) % block_size, 0);
-                acc.feed_blocks(&slice[rel_s..rel_e]);
+                rayon::join(
+                    || part_hasher.update(chunk_ro),
+                    || acc.feed_blocks(&chunk_ro[rel_s..rel_e]),
+                );
+            } else {
+                part_hasher.update(chunk_ro);
             }
+        } else {
+            part_hasher.update(chunk_ro);
         }
         off += take as u64;
     }
@@ -917,16 +928,16 @@ pub fn finalize_verity_and_hash(
             run_fused_verity_and_hash(file, part_size, bs, tree_cfg, fec_cfg)?
         } else {
             if let Some((t_ext, t_data, alg, salt)) = tree_cfg {
-                let tree = build_hash_tree_standalone(
+                write_hash_tree_standalone(
                     file,
                     t_data.start_block.unwrap_or(0) * block_size,
                     t_data.num_blocks.unwrap_or(0),
+                    t_ext.start_block.unwrap_or(0) * block_size,
                     t_ext.num_blocks.unwrap_or(0),
                     bs,
                     alg,
                     salt,
                 )?;
-                write_all_at(file, &tree, t_ext.start_block.unwrap_or(0) * block_size)?;
             }
             if let Some((f_ext, f_data, roots, _, _)) = fec_cfg {
                 write_fec_batched_fallback(file, f_data, f_ext, roots, bs)?;
@@ -1026,16 +1037,22 @@ fn run_fused_verity_and_hash(
                         });
                 },
                 || {
-                    part_hasher.update(chunk_ro);
                     if let Some((ref mut acc, fec_s, fec_e)) = fec_acc {
                         let ov_s = cursor.max(fec_s);
                         let ov_e = (cursor + byte_len as u64).min(fec_e);
                         if ov_s < ov_e {
-                            acc.feed_blocks(
-                                &chunk_ro[(ov_s - cursor) as usize..(ov_e - cursor) as usize],
+                            rayon::join(
+                                || part_hasher.update(chunk_ro),
+                                || {
+                                    acc.feed_blocks(
+                                        &chunk_ro[(ov_s - cursor) as usize..(ov_e - cursor) as usize],
+                                    );
+                                },
                             );
+                            return;
                         }
                     }
+                    part_hasher.update(chunk_ro);
                 },
             );
 
@@ -1056,22 +1073,30 @@ fn run_fused_verity_and_hash(
             )?;
         }
 
-        let tree = finish_merkle_tree(
+        let levels = build_merkle_levels(
             leaf,
             t_ext.num_blocks.unwrap_or(0),
             bs,
             hash_size,
             &pre_hasher,
         )?;
-        write_all_at(file, &tree, t_start)?;
-        part_hasher.update(&tree);
-        if let Some((ref mut acc, fec_s, fec_e)) = fec_acc {
-            let ov_s = t_start.max(fec_s);
-            let ov_e = t_end.min(fec_e);
-            if ov_s < ov_e {
-                acc.feed_blocks(&tree[(ov_s - t_start) as usize..(ov_e - t_start) as usize]);
+        let mut write_off = t_start;
+        for level in levels.into_iter().rev() {
+            let level_end = write_off + level.len() as u64;
+            write_all_at(file, &level, write_off)?;
+            part_hasher.update(&level);
+            if let Some((ref mut acc, fec_s, fec_e)) = fec_acc {
+                let ov_s = write_off.max(fec_s);
+                let ov_e = level_end.min(fec_e);
+                if ov_s < ov_e {
+                    acc.feed_blocks(
+                        &level[(ov_s - write_off) as usize..(ov_e - write_off) as usize],
+                    );
+                }
             }
+            write_off = level_end;
         }
+        debug_assert_eq!(write_off, t_end);
         cursor = t_end;
     }
 
