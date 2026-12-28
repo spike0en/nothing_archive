@@ -4,7 +4,10 @@ import type * as Preset from '@docusaurus/preset-classic';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as child_process from 'node:child_process';
+import { promisify } from 'node:util';
 import { formatMergedDeviceLabel } from './src/utils/deviceGrouping';
+
+const execFileAsync = promisify(child_process.execFile);
 
 /**
  * Maps Android dessert version letters to chronological release ranks.
@@ -353,16 +356,40 @@ const config: Config = {
           }
         };
 
-        const cssForChunkNames = (chunkNames: Set<string>): string[] => {
+        // Pre-index chunks with CSS so shared route CSS signatures hit cache in original link order.
+        const cssByChunk = new Map<string, string[]>();
+        for (const [name, assetIds] of Object.entries(origins)) {
           const cssSet = new Set<string>();
+          for (const assetId of assetIds) {
+            for (const css of assets[assetId]?.css || []) {
+              cssSet.add(css.publicPath);
+            }
+          }
+          if (cssSet.size > 0) cssByChunk.set(name, Array.from(cssSet));
+        }
+
+        const cssCache = new Map<string, string[]>();
+        const cssForChunkNames = (chunkNames: Set<string>): string[] => {
+          const cssChunkKeys: string[] = [];
           for (const name of chunkNames) {
-            for (const assetId of origins[name] || []) {
-              for (const css of assets[assetId]?.css || []) {
-                cssSet.add(css.publicPath);
+            if (cssByChunk.has(name)) cssChunkKeys.push(name);
+          }
+          if (cssChunkKeys.length === 0) return [];
+          const cacheKey = cssChunkKeys.join('\0');
+          const cached = cssCache.get(cacheKey);
+          if (cached !== undefined) return cached;
+          const cssSet = new Set<string>();
+          for (const name of cssChunkKeys) {
+            const hrefs = cssByChunk.get(name);
+            if (hrefs) {
+              for (const href of hrefs) {
+                cssSet.add(href);
               }
             }
           }
-          return Array.from(cssSet);
+          const result = Array.from(cssSet);
+          cssCache.set(cacheKey, result);
+          return result;
         };
 
         const chunkNamesByPath = new Map<string, Set<string>>();
@@ -381,20 +408,28 @@ const config: Config = {
           return path.join(outDir, `${clean.replace(/\/+$/, '')}.html`);
         };
 
-        // Precompute non-leaf layout routes (those without their own HTML file) so leaf pages do not leak CSS.
+        // Stat each route HTML path once and precompute non-leaf layout routes so leaf pages do not leak CSS.
+        const existingHtmlByRoute = new Map<string, string | null>();
         const layoutRoutes: Array<[string, Set<string>]> = [];
         for (const [otherPath, otherChunks] of chunkNamesByPath.entries()) {
-          const normOther = otherPath.replace(/\/+$/, '');
-          if (normOther && !fs.existsSync(routeToHtmlPath(otherPath))) {
-            layoutRoutes.push([normOther, otherChunks]);
+          const htmlFile = routeToHtmlPath(otherPath);
+          if (fs.existsSync(htmlFile)) {
+            existingHtmlByRoute.set(otherPath, htmlFile);
+          } else {
+            existingHtmlByRoute.set(otherPath, null);
+            const normOther = otherPath.replace(/\/+$/, '');
+            if (normOther) {
+              layoutRoutes.push([normOther, otherChunks]);
+            }
           }
         }
         layoutRoutes.sort((a, b) => a[0].length - b[0].length);
 
-        let injected = 0;
+        const mainCssRegex = /<link\s+rel=["']?stylesheet["']?\s+href=["']?[^"'\s>]*assets\/css\/main\.[^"'\s>]+\.css["']?\s*\/?>/i;
+        const tasks: Array<{ htmlFile: string; extraCss: string[] }> = [];
         for (const [routePath, ownChunks] of chunkNamesByPath.entries()) {
-          const htmlFile = routeToHtmlPath(routePath);
-          if (!fs.existsSync(htmlFile)) continue;
+          const htmlFile = existingHtmlByRoute.get(routePath);
+          if (!htmlFile) continue;
 
           // Add ancestor layout route chunks shortest-to-longest before own chunks so leaf CSS overrides layout CSS.
           const allChunks = new Set<string>();
@@ -408,23 +443,40 @@ const config: Config = {
 
           const extraCss = cssForChunkNames(allChunks);
           if (extraCss.length === 0) continue;
-
-          let html = fs.readFileSync(htmlFile, 'utf8');
-          const linksToAdd = extraCss
-            .filter((href) => !html.includes(href))
-            .map((href) => `<link rel="stylesheet" href="${href}">`)
-            .join('');
-          if (!linksToAdd) continue;
-
-          const mainCssMatch = html.match(/<link\s+rel=["']?stylesheet["']?\s+href=["']?[^"'\s>]*assets\/css\/main\.[^"'\s>]+\.css["']?\s*\/?>/i);
-          if (mainCssMatch) {
-            html = html.replace(mainCssMatch[0], `${mainCssMatch[0]}${linksToAdd}`);
-          } else {
-            html = html.replace('</head>', `${linksToAdd}</head>`);
-          }
-          fs.writeFileSync(htmlFile, html);
-          injected++;
+          tasks.push({ htmlFile, extraCss });
         }
+
+        let injected = 0;
+        let nextIdx = 0;
+        const concurrency = 24;
+        const worker = async () => {
+          while (nextIdx < tasks.length) {
+            const task = tasks[nextIdx++];
+            let html = await fs.promises.readFile(task.htmlFile, 'utf8');
+            const headEndIdx = html.indexOf('</head>');
+            const headSection = headEndIdx === -1 ? html : html.slice(0, headEndIdx);
+            const linksToAdd = task.extraCss
+              .filter((href) => !headSection.includes(href))
+              .map((href) => `<link rel="stylesheet" href="${href}">`)
+              .join('');
+            if (!linksToAdd) continue;
+
+            const mainCssMatch = headSection.match(mainCssRegex);
+            if (mainCssMatch && mainCssMatch.index !== undefined) {
+              const insertAt = mainCssMatch.index + mainCssMatch[0].length;
+              html = html.slice(0, insertAt) + linksToAdd + html.slice(insertAt);
+            } else if (headEndIdx !== -1) {
+              html = html.slice(0, headEndIdx) + linksToAdd + html.slice(headEndIdx);
+            } else {
+              continue;
+            }
+            await fs.promises.writeFile(task.htmlFile, html);
+            injected++;
+          }
+        };
+        await Promise.all(
+          Array.from({ length: Math.min(concurrency, tasks.length) }, () => worker())
+        );
         console.log(`[split-module-css] Injected route-scoped CSS links into ${injected} HTML pages.`);
       },
     }),
@@ -445,9 +497,10 @@ const config: Config = {
         // Batch query git commit timestamps for changelog files to determine repository availability date
         const fileCommitDates = new Map<string, string>();
         try {
-          const logOutput = child_process.execSync(
-            'git log --name-only --format=COMMIT:%cI -- docs/changelogs',
-            { cwd: __dirname, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+          const { stdout: logOutput } = await execFileAsync(
+            'git',
+            ['--no-pager', '-c', 'log.showSignature=false', 'log', '--name-only', '--format=COMMIT:%cI', '--', 'docs/changelogs'],
+            { cwd: __dirname, encoding: 'utf8' }
           );
           let currentCommitDate = '';
           for (const line of logOutput.split(/\r?\n/)) {
@@ -578,7 +631,24 @@ const config: Config = {
           'queryString',
         ],
         injectManifestConfig: {
-          // plugin-pwa overrides globPatterns, so filter the precache to the app shell via manifestTransforms.
+          // Skip reading and MD5-hashing non-shell build assets before manifestTransforms runs.
+          globIgnores: [
+            'docs/**',
+            'search/**',
+            '*/**/*.{html,json}',
+            '**/!(index).html',
+            '!(manifest).json',
+            '*.js',
+            'assets/!(js|css)/**',
+            'assets/js/!(main|runtime~main).*.js',
+            'assets/css/!(styles|main).*.css',
+            'img/!(brand)/**',
+            'img/brand/!(icon-192|icon-512).png',
+            'img/brand/*.!(png)',
+            'fonts/!(Geist-Variable|GeistMono-Variable|NType82-Headline|NDot-55).woff2',
+            'fonts/*.!(woff2)',
+          ],
+          // plugin-pwa overrides globPatterns, so keep manifestTransforms as the final app-shell allowlist.
           manifestTransforms: [
             (entries: Array<{ url: string; revision: string | null; size: number }>) => {
               const keep = (url: string) =>
