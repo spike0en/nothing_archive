@@ -62,7 +62,7 @@ interface DocSearchV4Props extends Omit<DocSearchProps, 'askAi'> {
 let DocSearchModal: typeof DocSearchModalType | null = null;
 
 /**
- * Lazy loads DocSearch modal scripts and styles on first user interaction or focus.
+ * Lazy loads DocSearch modal scripts and styles when the user opens search.
  */
 function importDocSearchModalIfNeeded(): Promise<void> {
   if (DocSearchModal) {
@@ -226,16 +226,20 @@ function useSearchParameters({
   ...props
 }: DocSearchProps): DocSearchProps['searchParameters'] {
   const contextualSearchFacetFilters = useAlgoliaContextualFacetFilters();
-  const configFacetFilters: FacetFilters =
-    props.searchParameters?.facetFilters ?? [];
-  const facetFilters: FacetFilters = contextualSearch
-    ? mergeFacetFilters(contextualSearchFacetFilters, configFacetFilters)
-    : configFacetFilters;
+  const searchParameters = props.searchParameters;
 
-  return {
-    ...props.searchParameters,
-    facetFilters,
-  };
+  return useMemo(() => {
+    const configFacetFilters: FacetFilters =
+      searchParameters?.facetFilters ?? [];
+    const facetFilters: FacetFilters = contextualSearch
+      ? mergeFacetFilters(contextualSearchFacetFilters, configFacetFilters)
+      : configFacetFilters;
+
+    return {
+      ...searchParameters,
+      facetFilters,
+    };
+  }, [contextualSearch, contextualSearchFacetFilters, searchParameters]);
 }
 
 function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
@@ -250,7 +254,12 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
   const searchContainer = useRef<HTMLDivElement | null>(null);
   const searchButtonRef = useRef<HTMLButtonElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const [shouldPreconnect, setShouldPreconnect] = useState(false);
   const [initialQuery, setInitialQuery] = useState<string | undefined>(undefined);
+
+  const enablePreconnect = useCallback(() => {
+    setShouldPreconnect(true);
+  }, []);
 
   const {isAskAiActive, currentPlaceholder, onAskAiToggle, extraAskAiProps} =
     useAlgoliaAskAi(props);
@@ -273,6 +282,7 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
   }, []);
 
   const openModal = useCallback(() => {
+    setShouldPreconnect(true);
     prepareSearchContainer();
     importDocSearchModalIfNeeded()
       .then(() => setIsOpen(true))
@@ -326,22 +336,23 @@ function DocSearch({externalUrlRegex, ...props}: DocSearchV4Props) {
 
   return (
     <>
-      <Head>
-        <link
-          rel="preconnect"
-          href={`https://${props.appId}-dsn.algolia.net`}
-          crossOrigin="anonymous"
-        />
-      </Head>
+      {shouldPreconnect && (
+        <Head>
+          <link
+            rel="preconnect"
+            href={`https://${props.appId}-dsn.algolia.net`}
+            crossOrigin="anonymous"
+          />
+        </Head>
+      )}
 
       <button
         type="button"
         className="DocSearch DocSearch-Button"
         aria-label="Search"
         title="Search"
-        onTouchStart={importDocSearchModalIfNeeded}
-        onFocus={importDocSearchModalIfNeeded}
-        onMouseOver={importDocSearchModalIfNeeded}
+        onFocus={enablePreconnect}
+        onMouseOver={enablePreconnect}
         onClick={openModal}
         ref={searchButtonRef}
       >
