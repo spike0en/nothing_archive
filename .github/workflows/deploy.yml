@@ -16,19 +16,17 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
   group: "pages"
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
+  build:
     runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.use_self_hosted) || (github.event_name != 'workflow_dispatch' && vars.USE_SELF_HOSTED == 'true')) && fromJSON('["self-hosted", "Linux", "ARM64"]') || 'ubuntu-latest' }}
     defaults:
       run:
@@ -38,6 +36,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          clean: ${{ runner.environment == 'github-hosted' }}
+
+      - name: Clean stale untracked files on self-hosted runner
+        if: runner.environment == 'self-hosted'
+        working-directory: .
+        run: git clean -fd --exclude=website/node_modules --exclude=website/.docusaurus --exclude=website/src/data/showcase-icons-cache.json --exclude=website/src/data/showcase-pricing-cache.json --exclude=website/src/data/showcase-repos-cache.json
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -61,6 +65,27 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-bun-
 
+      - name: Cache showcase fetch data
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: |
+            website/src/data/showcase-icons-cache.json
+            website/src/data/showcase-pricing-cache.json
+            website/src/data/showcase-repos-cache.json
+          key: ${{ runner.os }}-showcase-cache-${{ hashFiles('website/docs/apps.md', 'website/docs/projects.md') }}
+          restore-keys: |
+            ${{ runner.os }}-showcase-cache-
+
+      - name: Cache Docusaurus build cache
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: website/.docusaurus
+          key: ${{ runner.os }}-docusaurus-${{ hashFiles('website/bun.lock', 'website/docusaurus.config.ts') }}
+          restore-keys: |
+            ${{ runner.os }}-docusaurus-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -69,15 +94,30 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Validate & Type check
+      - name: Validate, type check, and build
         run: |
-          bun run test:performance
-          bun run typecheck
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          set +e
+          bun run test:performance > /tmp/perf.log 2>&1 &
+          pid_perf=$!
+          bun run typecheck > /tmp/tsc.log 2>&1 &
+          pid_tsc=$!
+          bun run docusaurus build > /tmp/build.log 2>&1 &
+          pid_build=$!
 
-      - name: Build website
-        run: npx docusaurus build
+          wait "$pid_perf"; rc_perf=$?
+          wait "$pid_tsc"; rc_tsc=$?
+          wait "$pid_build"; rc_build=$?
+
+          echo "=== Performance smoke test (exit $rc_perf) ==="
+          cat /tmp/perf.log
+          echo "=== TypeScript type check (exit $rc_tsc) ==="
+          cat /tmp/tsc.log
+          echo "=== Docusaurus build (exit $rc_build) ==="
+          cat /tmp/build.log
+
+          if [ "$rc_perf" -ne 0 ] || [ "$rc_tsc" -ne 0 ] || [ "$rc_build" -ne 0 ]; then
+            exit 1
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SITE_URL: ${{ vars.SITE_URL }}
@@ -90,6 +130,14 @@ jobs:
         with:
           path: website/build
 
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Wait for artifact propagation
         run: sleep 10
 
