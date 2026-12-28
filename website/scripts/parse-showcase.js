@@ -15,7 +15,10 @@ const PRICING_CACHE_FILE = path.join(__dirname, '..', 'src', 'data', 'showcase-p
 const REPOS_CACHE_FILE = path.join(__dirname, '..', 'src', 'data', 'showcase-repos-cache.json');
 const CONFIG_FILE = path.join(__dirname, '..', 'src', 'data', 'showcase-config.json');
 const REPO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const GH_AVATAR_RECHECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const STALE_THRESHOLD_MS = 18 * 30 * 24 * 60 * 60 * 1000;
+const FETCH_CONCURRENCY = 12;
+const REPO_META_BATCH_SIZE = 25;
 
 function loadReposCache() {
   if (!fs.existsSync(REPOS_CACHE_FILE)) return {};
@@ -128,10 +131,28 @@ function savePricingCache(cache) {
   fs.writeFileSync(PRICING_CACHE_FILE, JSON.stringify(cache, null, 2));
 }
 
+function parsePlayStorePriceFromHtml(data) {
+  const priceMatch = data.match(/itemprop="price"\s+content="([^"]+)"/);
+  const schemaPrice = data.match(/"@type":"Offer","price":"([^"]+)"/);
+  const jsonPrice = data.match(/"price":"([\d.]+)"/);
+  let val = priceMatch ? priceMatch[1] : (schemaPrice ? schemaPrice[1] : (jsonPrice ? jsonPrice[1] : null));
+
+  if (!val || val === '0' || val.toLowerCase() === 'free') {
+    const buyMatch = data.match(/aria-label="[^"]*Buy[^"]*([^\s"]+[\d.,]+|[\d.,]+\s*[^\s"]+)/);
+    if (buyMatch) {
+      val = buyMatch[1];
+    }
+  }
+
+  if (val && val !== '0' && val.toLowerCase() !== 'free') {
+    return { found: true, priceInfo: { isPaid: true, price: val } };
+  }
+  return { found: Boolean(val), priceInfo: { isPaid: false, price: 'Free' } };
+}
+
 /** Fetches pricing metadata from Google Play with regional fallbacks. */
-function fetchPlayStorePrice(packageId) {
+function fetchPlayStorePrice(packageId, regions = ['', 'GB', 'IN', 'DE', 'US']) {
   return new Promise((resolve) => {
-    const regions = ['', 'GB', 'IN', 'DE', 'US'];
     let idx = 0;
 
     function tryNextRegion() {
@@ -150,28 +171,14 @@ function fetchPlayStorePrice(packageId) {
         },
         (res) => {
           if (res.statusCode === 404) {
+            // Drain the 404 body so the socket returns to the pool immediately.
+            res.resume();
             return tryNextRegion();
           }
           let data = '';
           res.on('data', (chunk) => (data += chunk));
           res.on('end', () => {
-            const priceMatch = data.match(/itemprop="price"\s+content="([^"]+)"/);
-            const schemaPrice = data.match(/"@type":"Offer","price":"([^"]+)"/);
-            const jsonPrice = data.match(/"price":"([\d.]+)"/);
-            let val = priceMatch ? priceMatch[1] : (schemaPrice ? schemaPrice[1] : (jsonPrice ? jsonPrice[1] : null));
-
-            if (!val || val === '0' || val.toLowerCase() === 'free') {
-              const buyMatch = data.match(/aria-label="[^"]*Buy[^"]*([^\s"]+[\d.,]+|[\d.,]+\s*[^\s"]+)/);
-              if (buyMatch) {
-                val = buyMatch[1];
-              }
-            }
-
-            if (val && val !== '0' && val.toLowerCase() !== 'free') {
-              resolve({ isPaid: true, price: val });
-            } else {
-              resolve({ isPaid: false, price: 'Free' });
-            }
+            resolve(parsePlayStorePriceFromHtml(data).priceInfo);
           });
         }
       );
@@ -211,8 +218,23 @@ function normalizePlayStoreIconUrl(rawUrl) {
   return `${base}=s128`;
 }
 
-/** Scrapes the Play Store application icon URL directly from Google Play listing markup. */
-async function fetchPlayStoreIcon(packageId) {
+function parsePlayStoreIconFromHtml(data) {
+  const iconImg = data.match(/<img[^>]+alt=["']Icon image["'][^>]+src=["']([^"']+)["']/i)
+    || data.match(/<img[^>]+src=["']([^"']+)["'][^>]+alt=["']Icon image["']/i);
+  if (iconImg && iconImg[1]) {
+    return normalizePlayStoreIconUrl(iconImg[1]);
+  }
+  const ogImg = data.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+    || data.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+  if (ogImg && ogImg[1] && ogImg[1].includes('play-lh.googleusercontent.com')) {
+    return normalizePlayStoreIconUrl(ogImg[1]);
+  }
+  const fallbackMatch = data.match(/https:\/\/play-lh\.googleusercontent\.com\/(?:pcsb\/)?[A-Za-z0-9_-]+/);
+  return fallbackMatch ? normalizePlayStoreIconUrl(fallbackMatch[0]) : null;
+}
+
+// Share one Play Store GET between icon and price parsers.
+async function fetchPlayStoreListing(packageId) {
   const url = `https://play.google.com/store/apps/details?id=${packageId}&hl=en`;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -224,26 +246,15 @@ async function fetchPlayStoreIcon(packageId) {
         signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) {
+        await res.body?.cancel().catch(() => {});
         if (res.status === 429 || res.status >= 500) continue;
-        return null;
+        return { status: res.status, html: null };
       }
-      const data = await res.text();
-      const iconImg = data.match(/<img[^>]+alt=["']Icon image["'][^>]+src=["']([^"']+)["']/i)
-        || data.match(/<img[^>]+src=["']([^"']+)["'][^>]+alt=["']Icon image["']/i);
-      if (iconImg && iconImg[1]) {
-        return normalizePlayStoreIconUrl(iconImg[1]);
-      }
-      const ogImg = data.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-        || data.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-      if (ogImg && ogImg[1] && ogImg[1].includes('play-lh.googleusercontent.com')) {
-        return normalizePlayStoreIconUrl(ogImg[1]);
-      }
-      const fallbackMatch = data.match(/https:\/\/play-lh\.googleusercontent\.com\/(?:pcsb\/)?[A-Za-z0-9_-]+/);
-      return fallbackMatch ? normalizePlayStoreIconUrl(fallbackMatch[0]) : null;
+      return { status: res.status, html: await res.text() };
     } catch {
     }
   }
-  return null;
+  return { status: 0, html: null };
 }
 
 /** Scrapes the primary extension icon image URL from a Chrome Web Store listing. */
@@ -659,22 +670,15 @@ function buildDynamicCategoryHierarchy(items) {
   };
 }
 
-/** Resolves and caches a website icon URL, returning true if a new cache entry was written. */
-async function resolveCachedWebIcon(item, webUrl, iconsCache, offlineMode) {
-  const cacheKey = `web_${item.slug}`;
-  if (Object.hasOwn(iconsCache, cacheKey)) {
-    if (iconsCache[cacheKey]) {
-      item.iconUrl = iconsCache[cacheKey];
+async function runWithConcurrency(items, limit, worker) {
+  let nextIndex = 0;
+  const workerCount = Math.min(limit, items.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (nextIndex < items.length) {
+      const idx = nextIndex++;
+      await worker(items[idx], idx);
     }
-    return false;
-  }
-  if (offlineMode) return false;
-  const fetchedIcon = await fetchWebIcon(webUrl);
-  iconsCache[cacheKey] = fetchedIcon || null;
-  if (fetchedIcon) {
-    item.iconUrl = fetchedIcon;
-  }
-  return true;
+  }));
 }
 
 async function main() {
@@ -699,9 +703,14 @@ async function main() {
       if (!item.links.playStore && !item.links.appStore && githubUrl && !ICON_OVERRIDES[item.slug]) {
         const m = githubUrl.match(/github\.com\/([a-zA-Z0-9_-]+)/);
         if (m && m[1]) {
-          const ghKey = `gh_${m[1].toLowerCase()}`;
+          const ownerLower = m[1].toLowerCase();
+          const ghKey = `gh_${ownerLower}`;
+          const ghCheckedKey = `gh_checked_${ownerLower}`;
           const cachedVal = iconsCache[ghKey];
-          if (!Object.hasOwn(iconsCache, ghKey) || (typeof cachedVal === 'string' && cachedVal.includes('github.com/'))) {
+          const checkedAt = iconsCache[ghCheckedKey];
+          const isUnresolvedGhUrl = typeof cachedVal === 'string' && cachedVal.includes('github.com/');
+          const checkedRecently = typeof checkedAt === 'number' && Date.now() - checkedAt < GH_AVATAR_RECHECK_TTL_MS;
+          if (!Object.hasOwn(iconsCache, ghKey) || (isUnresolvedGhUrl && !checkedRecently)) {
             uncachedOwners.add(m[1]);
           }
         }
@@ -710,18 +719,32 @@ async function main() {
     const ownersList = [...uncachedOwners];
     for (let i = 0; i < ownersList.length; i += 20) {
       await Promise.all(ownersList.slice(i, i + 20).map(async (owner) => {
-        const ghKey = `gh_${owner.toLowerCase()}`;
+        const ownerLower = owner.toLowerCase();
+        const ghKey = `gh_${ownerLower}`;
+        const ghCheckedKey = `gh_checked_${ownerLower}`;
         const resolved = await resolveCanonicalGithubAvatar(owner);
         if (resolved.status === 'ok') {
           iconsCache[ghKey] = resolved.url;
+          // Track checked time so github.com URLs that do not redirect avoid re-HEADing every build.
+          if (resolved.url.includes('github.com/')) {
+            iconsCache[ghCheckedKey] = Date.now();
+          } else {
+            delete iconsCache[ghCheckedKey];
+          }
           iconsFetchedCount++;
         } else if (resolved.status === 'missing' && !Object.hasOwn(iconsCache, ghKey)) {
           iconsCache[ghKey] = null;
+          delete iconsCache[ghCheckedKey];
           iconsFetchedCount++;
         }
       }));
     }
   }
+
+  const playStoreTasks = new Map();
+  const cwsTasks = new Map();
+  const webTasks = new Map();
+  const itemFetchRefs = [];
 
   for (const item of allParsedItems) {
     const playStoreUrl = item.links.playStore;
@@ -735,6 +758,9 @@ async function main() {
       const match = playStoreUrl.match(/id=([a-zA-Z0-9._]+)/);
       if (match && match[1]) {
         const pkgId = match[1];
+        let needIcon = false;
+        let needPrice = false;
+
         if (iconsCache[pkgId]) {
           // Normalize stale cached URLs too, not only freshly fetched icons.
           const normalized = normalizePlayStoreIconUrl(iconsCache[pkgId]);
@@ -744,23 +770,25 @@ async function main() {
           }
           item.iconUrl = normalized || iconsCache[pkgId];
         } else if (!offlineMode) {
-          const fetchedIcon = await fetchPlayStoreIcon(pkgId);
-          if (fetchedIcon) {
-            iconsCache[pkgId] = fetchedIcon;
-            item.iconUrl = fetchedIcon;
-            iconsFetchedCount++;
-          }
+          needIcon = true;
         }
 
         if (pricingCache[pkgId]) {
           item.isPaid = pricingCache[pkgId].isPaid || false;
           if (pricingCache[pkgId].price) item.price = pricingCache[pkgId].price;
         } else if (!offlineMode) {
-          const priceInfo = await fetchPlayStorePrice(pkgId);
-          pricingCache[pkgId] = { isPaid: priceInfo.isPaid, price: priceInfo.price, store: 'Google Play', title: item.title };
-          item.isPaid = priceInfo.isPaid;
-          if (priceInfo.price) item.price = priceInfo.price;
-          pricingFetchedCount++;
+          needPrice = true;
+        }
+
+        if (needIcon || needPrice) {
+          let task = playStoreTasks.get(pkgId);
+          if (!task) {
+            task = { pkgId, needIcon: false, needPrice: false, iconUrl: null, priceInfo: null };
+            playStoreTasks.set(pkgId, task);
+          }
+          if (needIcon) task.needIcon = true;
+          if (needPrice) task.needPrice = true;
+          itemFetchRefs.push({ type: 'playStore', item, task, needIcon, needPrice });
         }
       }
     } else if (appStoreUrl) {
@@ -778,14 +806,12 @@ async function main() {
       if (iconsCache[extKey]) {
         item.iconUrl = iconsCache[extKey];
       } else if (!offlineMode) {
-        const fetchedIcon = await fetchChromeWebStoreIcon(webUrl);
-        if (fetchedIcon) {
-          iconsCache[extKey] = fetchedIcon;
-          item.iconUrl = fetchedIcon;
-          iconsFetchedCount++;
-        } else {
-          item.iconUrl = 'https://www.google.com/s2/favicons?domain=chromewebstore.google.com&sz=128';
+        let task = cwsTasks.get(extKey);
+        if (!task) {
+          task = { extKey, url: webUrl, iconUrl: null };
+          cwsTasks.set(extKey, task);
         }
+        itemFetchRefs.push({ type: 'cws', item, task });
       } else {
         item.iconUrl = 'https://www.google.com/s2/favicons?domain=chromewebstore.google.com&sz=128';
       }
@@ -803,13 +829,109 @@ async function main() {
         }
       }
       if (!item.iconUrl && webUrl) {
-        if (await resolveCachedWebIcon(item, webUrl, iconsCache, offlineMode)) {
-          iconsFetchedCount++;
+        const cacheKey = `web_${item.slug}`;
+        if (Object.hasOwn(iconsCache, cacheKey)) {
+          if (iconsCache[cacheKey]) {
+            item.iconUrl = iconsCache[cacheKey];
+          }
+        } else if (!offlineMode) {
+          let task = webTasks.get(cacheKey);
+          if (!task) {
+            task = { cacheKey, url: webUrl, iconUrl: null };
+            webTasks.set(cacheKey, task);
+          }
+          itemFetchRefs.push({ type: 'web', item, task });
         }
       }
     } else if (webUrl) {
-      if (await resolveCachedWebIcon(item, webUrl, iconsCache, offlineMode)) {
+      const cacheKey = `web_${item.slug}`;
+      if (Object.hasOwn(iconsCache, cacheKey)) {
+        if (iconsCache[cacheKey]) {
+          item.iconUrl = iconsCache[cacheKey];
+        }
+      } else if (!offlineMode) {
+        let task = webTasks.get(cacheKey);
+        if (!task) {
+          task = { cacheKey, url: webUrl, iconUrl: null };
+          webTasks.set(cacheKey, task);
+        }
+        itemFetchRefs.push({ type: 'web', item, task });
+      }
+    }
+  }
+
+  const fetchJobs = [
+    ...Array.from(playStoreTasks.values(), (task) => async () => {
+      const listing = await fetchPlayStoreListing(task.pkgId);
+      if (task.needIcon && listing.html) {
+        task.iconUrl = parsePlayStoreIconFromHtml(listing.html);
+      }
+      if (task.needPrice) {
+        if (listing.html) {
+          const parsed = parsePlayStorePriceFromHtml(listing.html);
+          if (parsed.found) {
+            task.priceInfo = parsed.priceInfo;
+            return;
+          }
+        }
+        task.priceInfo = await fetchPlayStorePrice(task.pkgId, ['GB', 'IN', 'DE', 'US']);
+      }
+    }),
+    ...Array.from(cwsTasks.values(), (task) => async () => {
+      task.iconUrl = await fetchChromeWebStoreIcon(task.url);
+    }),
+    ...Array.from(webTasks.values(), (task) => async () => {
+      task.iconUrl = await fetchWebIcon(task.url);
+    }),
+  ];
+
+  if (fetchJobs.length > 0) {
+    await runWithConcurrency(fetchJobs, FETCH_CONCURRENCY, (job) => job());
+  }
+
+  // Apply cache writes in original item order to keep JSON output deterministic.
+  for (const ref of itemFetchRefs) {
+    if (ref.type === 'playStore') {
+      const { item, task, needIcon, needPrice } = ref;
+      if (needIcon && task.iconUrl) {
+        if (!iconsCache[task.pkgId]) {
+          iconsCache[task.pkgId] = task.iconUrl;
+          iconsFetchedCount++;
+        }
+        item.iconUrl = iconsCache[task.pkgId];
+      }
+      if (needPrice && task.priceInfo) {
+        if (!pricingCache[task.pkgId]) {
+          pricingCache[task.pkgId] = {
+            isPaid: task.priceInfo.isPaid,
+            price: task.priceInfo.price,
+            store: 'Google Play',
+            title: item.title,
+          };
+          pricingFetchedCount++;
+        }
+        item.isPaid = pricingCache[task.pkgId].isPaid || false;
+        if (pricingCache[task.pkgId].price) item.price = pricingCache[task.pkgId].price;
+      }
+    } else if (ref.type === 'cws') {
+      const { item, task } = ref;
+      if (task.iconUrl) {
+        if (!iconsCache[task.extKey]) {
+          iconsCache[task.extKey] = task.iconUrl;
+          iconsFetchedCount++;
+        }
+        item.iconUrl = iconsCache[task.extKey];
+      } else {
+        item.iconUrl = 'https://www.google.com/s2/favicons?domain=chromewebstore.google.com&sz=128';
+      }
+    } else if (ref.type === 'web') {
+      const { item, task } = ref;
+      if (!Object.hasOwn(iconsCache, task.cacheKey)) {
+        iconsCache[task.cacheKey] = task.iconUrl || null;
         iconsFetchedCount++;
+      }
+      if (iconsCache[task.cacheKey]) {
+        item.iconUrl = iconsCache[task.cacheKey];
       }
     }
   }
@@ -868,7 +990,7 @@ async function main() {
     }
   }
 
-  const addedDates = collectAddedDates();
+  const addedDates = offlineMode ? new Map() : collectAddedDates();
   const reposCache = loadReposCache();
   const ghToken = process.env.GITHUB_TOKEN || '';
   let reposFetched = 0;
@@ -884,8 +1006,8 @@ async function main() {
       }
     }
     const slugList = [...repoSlugs];
-    for (let i = 0; i < slugList.length; i += 10) {
-      await Promise.all(slugList.slice(i, i + 10).map(async (slug) => {
+    for (let i = 0; i < slugList.length; i += REPO_META_BATCH_SIZE) {
+      await Promise.all(slugList.slice(i, i + REPO_META_BATCH_SIZE).map(async (slug) => {
         try {
           const meta = await fetchGithubRepoMeta(slug, ghToken);
           if (meta) {
