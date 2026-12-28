@@ -15,6 +15,7 @@ interface HitsState {
 const HITS_CACHE_KEY = 'nothing_archive_hits_v1';
 const HITS_CACHE_TIME_KEY = 'nothing_archive_hits_time_v1';
 const HITS_CACHE_TIMEOUT = 15 * 60 * 1000;
+const HITS_FETCH_TIMEOUT_MS = 8000;
 
 function AuthorAvatar({
   name,
@@ -86,42 +87,51 @@ export default function CommitMatrix(): React.JSX.Element {
   }, [commits]);
 
   useEffect(() => {
+    try {
+      const cachedData = localStorage.getItem(HITS_CACHE_KEY);
+      const cachedTime = localStorage.getItem(HITS_CACHE_TIME_KEY);
+      if (cachedData) {
+        setHitsData(JSON.parse(cachedData));
+        setHitsLoading(false);
+        if (cachedTime && Date.now() - parseInt(cachedTime, 10) < HITS_CACHE_TIMEOUT) {
+          return;
+        }
+      }
+    } catch {
+      // Ignore storage access errors in restricted browsing modes.
+    }
+
     let cancelled = false;
     let idleId: number | null = null;
     let timerId: ReturnType<typeof setTimeout> | null = null;
+    let fetchController: AbortController | null = null;
 
     const loadHits = async () => {
+      const controller = new AbortController();
+      fetchController = controller;
+      const timeoutId = setTimeout(() => controller.abort(), HITS_FETCH_TIMEOUT_MS);
+
       try {
-        const cachedData = localStorage.getItem(HITS_CACHE_KEY);
-        const cachedTime = localStorage.getItem(HITS_CACHE_TIME_KEY);
-        const now = Date.now();
-
-        if (cachedData) {
-          if (!cancelled) {
-            setHitsData(JSON.parse(cachedData));
-            setHitsLoading(false);
-          }
-          if (cachedTime && now - parseInt(cachedTime, 10) < HITS_CACHE_TIMEOUT) {
-            return;
-          }
-        }
-
         const hitsRes = await fetch(
-          'https://hitscounter.dev/api/hit?output=json&url=https%3A%2F%2Fgithub.com%2Fspike0en%2Fnothing_archive'
+          'https://hitscounter.dev/api/hit?output=json&url=https%3A%2F%2Fgithub.com%2Fspike0en%2Fnothing_archive',
+          { signal: controller.signal }
         );
 
-        let hits = 0;
-        if (hitsRes.ok) {
-          const data = await hitsRes.json();
-          hits = data.total_hits || 0;
-        } else {
-          const old = cachedData ? JSON.parse(cachedData) : null;
-          hits = old ? old.hits : 0;
+        if (!hitsRes.ok) {
+          if (!cancelled) {
+            setHitsLoading(false);
+          }
+          return;
         }
 
-        const newHits = { hits };
-        localStorage.setItem(HITS_CACHE_KEY, JSON.stringify(newHits));
-        localStorage.setItem(HITS_CACHE_TIME_KEY, now.toString());
+        const data = await hitsRes.json();
+        const newHits: HitsState = { hits: data.total_hits || 0 };
+        try {
+          localStorage.setItem(HITS_CACHE_KEY, JSON.stringify(newHits));
+          localStorage.setItem(HITS_CACHE_TIME_KEY, Date.now().toString());
+        } catch {
+          // Ignore storage write errors in restricted browsing modes.
+        }
         if (!cancelled) {
           setHitsData(newHits);
           setHitsLoading(false);
@@ -130,18 +140,13 @@ export default function CommitMatrix(): React.JSX.Element {
         if (!cancelled) {
           setHitsLoading(false);
         }
+      } finally {
+        clearTimeout(timeoutId);
+        if (fetchController === controller) {
+          fetchController = null;
+        }
       }
     };
-
-    try {
-      const cachedData = localStorage.getItem(HITS_CACHE_KEY);
-      if (cachedData) {
-        setHitsData(JSON.parse(cachedData));
-        setHitsLoading(false);
-      }
-    } catch {
-      // Ignore storage access errors in restricted browsing modes.
-    }
 
     if ('requestIdleCallback' in window) {
       idleId = window.requestIdleCallback(() => {
@@ -155,6 +160,7 @@ export default function CommitMatrix(): React.JSX.Element {
 
     return () => {
       cancelled = true;
+      fetchController?.abort();
       if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
       if (timerId !== null) clearTimeout(timerId);
     };
