@@ -176,8 +176,6 @@ function isTransientStatus(entry) {
 }
 
 async function recheckTransientUrl(url, token) {
-  await sleep(2000);
-
   const release = parseGithubReleaseTagUrl(url);
   if (release) {
     const headers = {
@@ -213,18 +211,25 @@ async function recheckTransientUrl(url, token) {
 }
 
 async function filterResolvedTransientErrors(reviewItems, token) {
-  const remaining = [];
-  for (const item of reviewItems) {
-    if (item.transient) {
-      const ok = await recheckTransientUrl(item.url, token);
-      if (ok) {
-        console.error(`[recheck] Transient error recovered (${item.url})`);
-        continue;
-      }
-    }
-    remaining.push(item);
+  const transientIndices = [];
+  for (let i = 0; i < reviewItems.length; i++) {
+    if (reviewItems[i].transient) transientIndices.push(i);
   }
-  return remaining;
+  if (transientIndices.length === 0) return reviewItems;
+
+  await sleep(2000);
+  const recovered = await runPool(transientIndices, 4, (idx) =>
+    recheckTransientUrl(reviewItems[idx].url, token),
+  );
+  const recoveredIndices = new Set();
+  for (let i = 0; i < transientIndices.length; i++) {
+    const idx = transientIndices[i];
+    if (recovered[i]) {
+      console.error(`[recheck] Transient error recovered (${reviewItems[idx].url})`);
+      recoveredIndices.add(idx);
+    }
+  }
+  return reviewItems.filter((_, idx) => !recoveredIndices.has(idx));
 }
 
 async function fetchWithTimeout(url, init = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
@@ -292,7 +297,7 @@ function formatErrorStatus(entry) {
 function createGithubChecker(token) {
   const cache = new Map();
 
-  return async function checkGithubRepo(owner, repo) {
+  return function checkGithubRepo(owner, repo) {
     const key = `${owner.toLowerCase()}/${repo.toLowerCase()}`;
     if (cache.has(key)) return cache.get(key);
 
@@ -304,36 +309,37 @@ function createGithubChecker(token) {
       headers.Authorization = `Bearer ${token}`;
     }
 
-    let result;
-    try {
-      const { resp, cleanup } = await fetchWithTimeout(
-        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
-        { headers, redirect: 'follow' },
-      );
+    const promise = (async () => {
       try {
-        if (resp.status === 200) {
-          const data = await resp.json();
-          result = {
-            status: 'ok',
-            htmlUrl: data.html_url,
-            archived: Boolean(data.archived),
-          };
-        } else if (resp.status === 404) {
-          await resp.body?.cancel().catch(() => {});
-          result = { status: 'not_found', code: 404 };
-        } else {
-          await resp.body?.cancel().catch(() => {});
-          result = { status: 'error', code: resp.status };
+        const { resp, cleanup } = await fetchWithTimeout(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`,
+          { headers, redirect: 'follow' },
+        );
+        try {
+          if (resp.status === 200) {
+            const data = await resp.json();
+            return {
+              status: 'ok',
+              htmlUrl: data.html_url,
+              archived: Boolean(data.archived),
+            };
+          } else if (resp.status === 404) {
+            await resp.body?.cancel().catch(() => {});
+            return { status: 'not_found', code: 404 };
+          } else {
+            await resp.body?.cancel().catch(() => {});
+            return { status: 'error', code: resp.status };
+          }
+        } finally {
+          cleanup();
         }
-      } finally {
-        cleanup();
+      } catch (err) {
+        return { status: 'error', message: String(err?.message ?? err) };
       }
-    } catch (err) {
-      result = { status: 'error', message: String(err?.message ?? err) };
-    }
+    })();
 
-    cache.set(key, result);
-    return result;
+    cache.set(key, promise);
+    return promise;
   };
 }
 
@@ -632,56 +638,97 @@ async function processCatalogFile(
   const rowPrimaryRe = /^\|\s*\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)\s*\|/;
   const repoTagRe = /\s*\(?\[Repo\]\((https:\/\/github\.com\/[^)\s]+)\)\)?/i;
 
-  for (const line of lines) {
+  const targets = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const primaryMatch = line.match(rowPrimaryRe);
-    if (!primaryMatch) {
-      nextLines.push(line);
-      continue;
-    }
+    if (!primaryMatch) continue;
 
     const entryName = primaryMatch[1].trim();
     const primaryUrl = primaryMatch[2].trim();
     const err = errorByUrl.get(primaryUrl);
+    if (!err) continue;
 
-    if (!err) {
+    const repoTagMatch = line.match(repoTagRe);
+    const repoUrl = repoTagMatch && isDeadLycheeError(err) ? repoTagMatch[1] : null;
+    const repoGh = repoUrl ? parseGithubRepoUrl(repoUrl) : null;
+    const primaryGh = parseGithubRepoUrl(primaryUrl);
+    const checkPlay = isPlayStoreUrl(primaryUrl) && err?.status?.code === 404;
+
+    if (repoGh || primaryGh || checkPlay) {
+      targets.push({
+        lineIndex: i,
+        entryName,
+        primaryUrl,
+        err,
+        repoUrl,
+        repoGh,
+        primaryGh,
+        checkPlay,
+      });
+    }
+  }
+
+  const checked = await runPool(targets, 4, async (target) => {
+    if (target.repoGh) {
+      const repoGhCheck = await checkGithubRepo(target.repoGh.owner, target.repoGh.repo);
+      if (repoGhCheck.status === 'ok') {
+        return { ...target, action: 'switch_to_repo', ghCheck: repoGhCheck };
+      }
+    }
+    if (target.primaryGh) {
+      const primaryGhCheck = await checkGithubRepo(target.primaryGh.owner, target.primaryGh.repo);
+      return { ...target, action: 'primary_github', ghCheck: primaryGhCheck };
+    }
+    if (target.checkPlay) {
+      const playStatus = await checkPlayStoreUrl(target.primaryUrl);
+      return { ...target, action: 'play_store', playStatus };
+    }
+    return { ...target, action: 'none' };
+  });
+
+  const resultByLine = new Map();
+  for (const item of checked) {
+    resultByLine.set(item.lineIndex, item);
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const target = resultByLine.get(i);
+    if (!target) {
       nextLines.push(line);
       continue;
     }
 
+    const { entryName, primaryUrl, err, repoUrl, repoGh, primaryGh } = target;
+
     // Case 1: Dead live site with a working [Repo](https://github.com/...) link in the same row.
-    const repoTagMatch = line.match(repoTagRe);
-    if (repoTagMatch && isDeadLycheeError(err)) {
-      const repoUrl = repoTagMatch[1];
-      const gh = parseGithubRepoUrl(repoUrl);
-      if (gh) {
-        const ghCheck = await checkGithubRepo(gh.owner, gh.repo);
-        if (ghCheck.status === 'ok') {
-          const targetUrl = gh.isRepoRoot ? ghCheck.htmlUrl : repoUrl;
-          let updatedLine = line.replace(`(${primaryUrl})`, `(${targetUrl})`);
-          updatedLine = updatedLine.replace(repoTagRe, '');
-          updatedLine = updatedLine.replace(/\s+\|\s*$/, ' |');
-          nextLines.push(updatedLine);
-          changed = true;
-          handledUrls.add(primaryUrl);
-          state.replaced.push({
-            file: relPath,
-            entry: entryName,
-            oldUrl: primaryUrl,
-            newUrl: targetUrl,
-            reason: `${formatErrorStatus(err)}; switched to working GitHub repo`,
-          });
-          continue;
-        }
-      }
+    if (target.action === 'switch_to_repo') {
+      const targetUrl = repoGh.isRepoRoot ? target.ghCheck.htmlUrl : repoUrl;
+      let updatedLine = line.replace(`(${primaryUrl})`, `(${targetUrl})`);
+      updatedLine = updatedLine.replace(repoTagRe, '');
+      updatedLine = updatedLine.replace(/\s+\|\s*$/, ' |');
+      nextLines.push(updatedLine);
+      changed = true;
+      handledUrls.add(primaryUrl);
+      state.replaced.push({
+        file: relPath,
+        entry: entryName,
+        oldUrl: primaryUrl,
+        newUrl: targetUrl,
+        reason: `${formatErrorStatus(err)}; switched to working GitHub repo`,
+      });
+      continue;
     }
 
     // Case 2: Primary link is a GitHub repository.
-    const primaryGh = parseGithubRepoUrl(primaryUrl);
-    if (primaryGh) {
-      const ghCheck = await checkGithubRepo(primaryGh.owner, primaryGh.repo);
-      if (ghCheck.status === 'ok') {
-        if (primaryGh.isRepoRoot && ghCheck.htmlUrl.toLowerCase() !== primaryGh.canonicalRoot.toLowerCase()) {
-          const updatedLine = line.replace(`(${primaryUrl})`, `(${ghCheck.htmlUrl})`);
+    if (target.action === 'primary_github') {
+      if (target.ghCheck.status === 'ok') {
+        if (
+          primaryGh.isRepoRoot &&
+          target.ghCheck.htmlUrl.toLowerCase() !== primaryGh.canonicalRoot.toLowerCase()
+        ) {
+          const updatedLine = line.replace(`(${primaryUrl})`, `(${target.ghCheck.htmlUrl})`);
           nextLines.push(updatedLine);
           changed = true;
           handledUrls.add(primaryUrl);
@@ -689,7 +736,7 @@ async function processCatalogFile(
             file: relPath,
             entry: entryName,
             oldUrl: primaryUrl,
-            newUrl: ghCheck.htmlUrl,
+            newUrl: target.ghCheck.htmlUrl,
             reason:
               'Repository moved or renamed (check Display Name, Developer, and alphabetical sort)',
           });
@@ -699,7 +746,7 @@ async function processCatalogFile(
         continue;
       }
 
-      if (ghCheck.status === 'not_found') {
+      if (target.ghCheck.status === 'not_found') {
         changed = true;
         handledUrls.add(primaryUrl);
         state.removed.push({
@@ -717,23 +764,20 @@ async function processCatalogFile(
     }
 
     // Case 3: Primary link is a Google Play listing with confirmed 404.
-    if (isPlayStoreUrl(primaryUrl) && err?.status?.code === 404) {
-      const playStatus = await checkPlayStoreUrl(primaryUrl);
-      if (playStatus === 'not_found') {
-        changed = true;
-        handledUrls.add(primaryUrl);
-        state.removed.push({
-          file: relPath,
-          entry: entryName,
-          url: primaryUrl,
-          reason: 'Google Play confirmed 404',
-        });
-        const slug = slugify(entryName);
-        if (showcaseSlugs.has(slug)) {
-          state.configWarnings.push({ file: relPath, entry: entryName, slug });
-        }
-        continue;
+    if (target.action === 'play_store' && target.playStatus === 'not_found') {
+      changed = true;
+      handledUrls.add(primaryUrl);
+      state.removed.push({
+        file: relPath,
+        entry: entryName,
+        url: primaryUrl,
+        reason: 'Google Play confirmed 404',
+      });
+      const slug = slugify(entryName);
+      if (showcaseSlugs.has(slug)) {
+        state.configWarnings.push({ file: relPath, entry: entryName, slug });
       }
+      continue;
     }
 
     nextLines.push(line);
@@ -780,27 +824,40 @@ async function processGuidesFile(rootDir, lycheeErrors, checkGithubRepo, state, 
   // Match standalone resource bullets so prose paragraphs are never broken.
   const bulletRe = /^-\s+\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)(?:\s+by\s+[^|\r\n]+)?\s*$/;
 
-  for (const line of lines) {
-    const match = line.match(bulletRe);
-    if (!match) {
-      nextLines.push(line);
-      continue;
-    }
+  const targets = [];
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(bulletRe);
+    if (!match) continue;
 
     const label = match[1].trim();
     const url = match[2].trim();
-    if (!errorByUrl.has(url)) {
-      nextLines.push(line);
-      continue;
-    }
+    if (!errorByUrl.has(url)) continue;
 
     const gh = parseGithubRepoUrl(url);
-    if (!gh) {
+    if (!gh) continue;
+
+    targets.push({ lineIndex: i, label, url, gh });
+  }
+
+  const checked = await runPool(targets, 4, async (target) => {
+    const ghCheck = await checkGithubRepo(target.gh.owner, target.gh.repo);
+    return { ...target, ghCheck };
+  });
+
+  const resultByLine = new Map();
+  for (const item of checked) {
+    resultByLine.set(item.lineIndex, item);
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const target = resultByLine.get(i);
+    if (!target) {
       nextLines.push(line);
       continue;
     }
 
-    const ghCheck = await checkGithubRepo(gh.owner, gh.repo);
+    const { label, url, gh, ghCheck } = target;
     if (ghCheck.status === 'not_found') {
       changed = true;
       handledUrls.add(url);
@@ -813,7 +870,11 @@ async function processGuidesFile(rootDir, lycheeErrors, checkGithubRepo, state, 
       continue;
     }
 
-    if (ghCheck.status === 'ok' && gh.isRepoRoot && ghCheck.htmlUrl.toLowerCase() !== gh.canonicalRoot.toLowerCase()) {
+    if (
+      ghCheck.status === 'ok' &&
+      gh.isRepoRoot &&
+      ghCheck.htmlUrl.toLowerCase() !== gh.canonicalRoot.toLowerCase()
+    ) {
       nextLines.push(line.replace(`(${url})`, `(${ghCheck.htmlUrl})`));
       changed = true;
       handledUrls.add(url);
