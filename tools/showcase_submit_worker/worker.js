@@ -3,6 +3,7 @@ const MAX_OPEN_SHOWCASE_PRS = 15;
 const SUBMIT_RATE_LIMIT = 3;
 const LOOKUP_RATE_LIMIT = 30;
 const RATE_WINDOW_SECONDS = 900;
+const CATALOG_CACHE_SECONDS = 60;
 const TURNSTILE_MAX_AGE_MS = 300_000;
 const ALLOWED_PLATFORMS = new Set(['Android', 'iOS', 'Windows', 'Linux', 'macOS', 'Web']);
 const PLACEHOLDER_RE = /^(n\/?a|tbd|todo|none|null|test|testing|demo|sample|placeholder|app name|developer|desc|description|string)$/i;
@@ -53,7 +54,21 @@ async function sha256Hex(input) {
     .join('');
 }
 
-async function checkRateLimit(request, bucketName, maxRequests, windowSeconds) {
+function putCache(cache, key, response, ctx) {
+  let task;
+  try {
+    task = Promise.resolve(cache.put(key, response)).catch(() => {});
+  } catch {
+    return null;
+  }
+  if (ctx && typeof ctx.waitUntil === 'function') {
+    ctx.waitUntil(task);
+    return null;
+  }
+  return task;
+}
+
+async function checkRateLimit(request, bucketName, maxRequests, windowSeconds, ctx) {
   try {
     const cache = globalThis.caches?.default;
     if (!cache) return { allowed: true };
@@ -66,12 +81,15 @@ async function checkRateLimit(request, bucketName, maxRequests, windowSeconds) {
     if (count >= maxRequests) {
       return { allowed: false, retryAfter: windowSeconds };
     }
-    await cache.put(
+    const putTask = putCache(
+      cache,
       key,
       new Response(String(count + 1), {
         headers: { 'Cache-Control': `public, max-age=${windowSeconds}` },
       }),
+      ctx,
     );
+    if (putTask) await putTask;
     return { allowed: true };
   } catch {
     return { allowed: true };
@@ -300,7 +318,21 @@ async function verifyTurnstile(secret, token, remoteIp, allowedHostnames) {
   return true;
 }
 
-async function fetchCatalogFile(repo, path, token) {
+async function fetchCatalogFile(repo, path, token, ctx) {
+  const cache = globalThis.caches?.default;
+  const cacheKey = cache
+    ? new Request(`https://catalog-cache.internal/file/${encodeURIComponent(repo)}/${encodeURIComponent(path)}`)
+    : null;
+  if (cache && cacheKey) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached && cached.ok) {
+        return await cached.text();
+      }
+    } catch {
+      // Fall through to GitHub fetch if edge cache lookup fails.
+    }
+  }
   const res = await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=main`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -311,10 +343,40 @@ async function fetchCatalogFile(repo, path, token) {
   if (!res.ok) {
     throw new Error(`Failed to fetch ${path}: HTTP ${res.status}`);
   }
-  return res.text();
+  const text = await res.text();
+  if (cache && cacheKey) {
+    const putTask = putCache(
+      cache,
+      cacheKey,
+      new Response(text, {
+        headers: {
+          'Content-Type': 'text/markdown; charset=utf-8',
+          'Cache-Control': `public, max-age=${CATALOG_CACHE_SECONDS}`,
+        },
+      }),
+      ctx,
+    );
+    if (putTask) await putTask;
+  }
+  return text;
 }
 
-async function fetchOpenShowcasePrs(repo, token) {
+async function fetchOpenShowcasePrs(repo, token, ctx) {
+  const cache = globalThis.caches?.default;
+  const cacheKey = cache
+    ? new Request(`https://catalog-cache.internal/pulls/${encodeURIComponent(repo)}`)
+    : null;
+  if (cache && cacheKey) {
+    try {
+      const cached = await cache.match(cacheKey);
+      if (cached && cached.ok) {
+        const cachedPrs = await cached.json();
+        if (Array.isArray(cachedPrs)) return cachedPrs;
+      }
+    } catch {
+      // Fall through to GitHub fetch if edge cache lookup fails.
+    }
+  }
   const res = await fetch(`https://api.github.com/repos/${repo}/pulls?state=open&per_page=100`, {
     headers: {
       Authorization: `Bearer ${token}`,
@@ -324,9 +386,30 @@ async function fetchOpenShowcasePrs(repo, token) {
   });
   if (!res.ok) return [];
   const prs = await res.json();
-  return Array.isArray(prs)
-    ? prs.filter((pr) => typeof pr.head?.ref === 'string' && pr.head.ref.startsWith('showcase/add-'))
+  const filtered = Array.isArray(prs)
+    ? prs
+        .filter((pr) => typeof pr.head?.ref === 'string' && pr.head.ref.startsWith('showcase/add-'))
+        .map((pr) => ({
+          number: pr.number,
+          title: typeof pr.title === 'string' ? pr.title : '',
+          body: typeof pr.body === 'string' ? pr.body : '',
+        }))
     : [];
+  if (cache && cacheKey) {
+    const putTask = putCache(
+      cache,
+      cacheKey,
+      new Response(JSON.stringify(filtered), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': `public, max-age=${CATALOG_CACHE_SECONDS}`,
+        },
+      }),
+      ctx,
+    );
+    if (putTask) await putTask;
+  }
+  return filtered;
 }
 
 function hasSectionTable(markdown, category, subCategory) {
@@ -450,7 +533,7 @@ function findDuplicateInOpenPrs(prs, targets, targetName, targetDev) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin') || '';
     const allowedOrigins = getAllowedOrigins(env);
     const cors = corsHeaders(env, origin);
@@ -465,7 +548,7 @@ export default {
 
     const url = new URL(request.url);
     if (request.method === 'GET' && url.pathname === '/lookup') {
-      const rate = await checkRateLimit(request, 'lookup', LOOKUP_RATE_LIMIT, RATE_WINDOW_SECONDS);
+      const rate = await checkRateLimit(request, 'lookup', LOOKUP_RATE_LIMIT, RATE_WINDOW_SECONDS, ctx);
       if (!rate.allowed) {
         return jsonResponse(
           { ok: false, error: 'Lookup rate limit reached. Try again later.' },
@@ -483,17 +566,38 @@ export default {
         if (cache) {
           const cached = await cache.match(cacheKey);
           if (cached) {
-            return jsonResponse(await cached.json(), 200, cors);
+            const headers = new Headers(cached.headers);
+            for (const [name, value] of Object.entries(cors)) {
+              headers.set(name, value);
+            }
+            if (!headers.has('Content-Type')) {
+              headers.set('Content-Type', 'application/json; charset=utf-8');
+            }
+            return new Response(cached.body, { status: 200, headers });
           }
         }
         const result = await lookupMetadata(targetUrl);
         if (result.status === 200 && cache) {
-          await cache.put(
+          const payload = JSON.stringify(result.body);
+          const putTask = putCache(
+            cache,
             cacheKey,
-            new Response(JSON.stringify(result.body), {
-              headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' },
+            new Response(payload, {
+              headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600',
+              },
             }),
+            ctx,
           );
+          if (putTask) await putTask;
+          return new Response(payload, {
+            status: result.status,
+            headers: {
+              'Content-Type': 'application/json; charset=utf-8',
+              ...cors,
+            },
+          });
         }
         return jsonResponse(result.body, result.status, cors);
       } catch {
@@ -505,7 +609,7 @@ export default {
       return jsonResponse({ ok: false, error: 'Not found.' }, 404, cors);
     }
 
-    const submitRate = await checkRateLimit(request, 'submit', SUBMIT_RATE_LIMIT, RATE_WINDOW_SECONDS);
+    const submitRate = await checkRateLimit(request, 'submit', SUBMIT_RATE_LIMIT, RATE_WINDOW_SECONDS, ctx);
     if (!submitRate.allowed) {
       return jsonResponse(
         { ok: false, error: 'Too many submissions. Wait 15 minutes or use Edit on GitHub.' },
@@ -620,9 +724,9 @@ export default {
     let openPrs;
     try {
       [appsMd, projectsMd, openPrs] = await Promise.all([
-        fetchCatalogFile(repo, 'website/docs/apps.md', env.GITHUB_TOKEN),
-        fetchCatalogFile(repo, 'website/docs/projects.md', env.GITHUB_TOKEN),
-        fetchOpenShowcasePrs(repo, env.GITHUB_TOKEN),
+        fetchCatalogFile(repo, 'website/docs/apps.md', env.GITHUB_TOKEN, ctx),
+        fetchCatalogFile(repo, 'website/docs/projects.md', env.GITHUB_TOKEN, ctx),
+        fetchOpenShowcasePrs(repo, env.GITHUB_TOKEN, ctx),
       ]);
     } catch {
       return jsonResponse({ ok: false, error: 'Catalog service unavailable. Retry shortly.' }, 502, cors);
