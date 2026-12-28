@@ -62,6 +62,12 @@ type ErrorState = 'RATE_LIMITED' | 'FAILED' | null;
 
 // 60-minute cache TTL balances fresh activity feeds with GitHub's 60 req/hr unauthenticated rate limit.
 const CACHE_TTL = 60 * 60 * 1000;
+// 8-second cap prevents stalled mobile or captive-portal connections from hanging background refreshes.
+const FETCH_TIMEOUT_MS = 8_000;
+// Rate-limit backoff bounds keep cooldowns sane even when headers are missing or skewed.
+const RATE_LIMIT_MIN_MS = 60 * 1000;
+const RATE_LIMIT_DEFAULT_MS = 15 * 60 * 1000;
+const RATE_LIMIT_MAX_MS = 60 * 60 * 1000;
 
 /** localStorage key prefixes, versioned to allow safe cache invalidation. */
 const LS_KEYS = {
@@ -73,6 +79,7 @@ const LS_KEYS = {
   repoStatsTime: 'na_gh_stats_time_v3',
   contributors: 'na_gh_contributors_v8',
   contributorsTime: 'na_gh_contributors_time_v8',
+  rateLimitUntil: 'na_gh_ratelimit_until_v1',
 } as const;
 
 function isBotAccount(login?: string, name?: string, type?: string): boolean {
@@ -88,19 +95,119 @@ const inflight = new Map<string, Promise<any>>();
 /** In-memory data cache surviving across re-renders within a single page session. */
 const memoryCache = new Map<string, { data: any; timestamp: number }>();
 
+let rateLimitUntil = 0;
+
+function getRateLimitUntil(): number {
+  const now = Date.now();
+  if (rateLimitUntil > now) {
+    return rateLimitUntil;
+  }
+  if (globalThis.window !== undefined) {
+    try {
+      const raw = localStorage.getItem(LS_KEYS.rateLimitUntil);
+      if (raw) {
+        const parsed = parseInt(raw, 10);
+        if (Number.isFinite(parsed) && parsed > now) {
+          rateLimitUntil = parsed;
+          return parsed;
+        }
+        localStorage.removeItem(LS_KEYS.rateLimitUntil);
+      }
+    } catch {
+      // Fall back to in-memory cooldown when localStorage throws.
+    }
+  }
+  rateLimitUntil = 0;
+  return 0;
+}
+
+function isRateLimited(): boolean {
+  return getRateLimitUntil() > Date.now();
+}
+
+function computeRateLimitCooldownMs(headers: Headers): number {
+  const now = Date.now();
+  const retryAfter = headers.get('Retry-After');
+  if (retryAfter) {
+    const seconds = Number(retryAfter.trim());
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return Math.min(RATE_LIMIT_MAX_MS, Math.max(RATE_LIMIT_MIN_MS, seconds * 1000));
+    }
+    const dateMs = Date.parse(retryAfter);
+    if (Number.isFinite(dateMs) && dateMs > now) {
+      return Math.min(RATE_LIMIT_MAX_MS, Math.max(RATE_LIMIT_MIN_MS, dateMs - now));
+    }
+  }
+
+  const resetHeader = headers.get('X-RateLimit-Reset');
+  if (resetHeader) {
+    const resetSeconds = Number(resetHeader.trim());
+    if (Number.isFinite(resetSeconds) && resetSeconds > 0) {
+      const deltaMs = resetSeconds * 1000 - now;
+      return Math.min(RATE_LIMIT_MAX_MS, Math.max(RATE_LIMIT_MIN_MS, deltaMs));
+    }
+  }
+
+  return RATE_LIMIT_DEFAULT_MS;
+}
+
+function recordRateLimit(headers: Headers): void {
+  const until = Date.now() + computeRateLimitCooldownMs(headers);
+  if (until > rateLimitUntil) {
+    rateLimitUntil = until;
+  }
+  if (globalThis.window !== undefined) {
+    try {
+      localStorage.setItem(LS_KEYS.rateLimitUntil, String(rateLimitUntil));
+    } catch {
+      // Keep in-memory cooldown when localStorage write fails.
+    }
+  }
+}
+
+async function fetchGitHub(url: string): Promise<Response> {
+  if (isRateLimited()) {
+    throw new Error('RATE_LIMITED');
+  }
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => {
+    controller.abort();
+  }, FETCH_TIMEOUT_MS);
+
+  let response: Response;
+  try {
+    response = await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  if (!response.ok) {
+    if (response.status === 403 || response.status === 429) {
+      recordRateLimit(response.headers);
+      throw new Error('RATE_LIMITED');
+    }
+    throw new Error('FAILED');
+  }
+
+  return response;
+}
+
 /**
  * Reads cached payload and timestamp from localStorage.
  * Returns null on cache miss, parse error, or when storage is unavailable.
  */
-function readLocalStorage<T>(key: string, timeKey: string): { data: T; fresh: boolean } | null {
+function readLocalStorage<T>(key: string, timeKey: string): { data: T; fresh: boolean; timestamp: number } | null {
   try {
     const raw = localStorage.getItem(key);
     const time = localStorage.getItem(timeKey);
     if (!raw || !time) return null;
+    const timestamp = parseInt(time, 10);
+    if (!Number.isFinite(timestamp)) return null;
     // SAFETY: Generic JSON parse casting
     const data = JSON.parse(raw) as T;
-    const fresh = Date.now() - parseInt(time, 10) < CACHE_TTL;
-    return { data, fresh };
+    const fresh = Date.now() - timestamp < CACHE_TTL;
+    return { data, fresh, timestamp };
   } catch {
     return null;
   }
@@ -140,16 +247,9 @@ async function deduplicatedFetch<T>(
 }
 
 async function fetchReleasesFromAPI(): Promise<ReleasesPayload> {
-  const response = await fetch(
+  const response = await fetchGitHub(
     'https://api.github.com/repos/spike0en/nothing_archive/releases?per_page=100',
   );
-
-  if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error('RATE_LIMITED');
-    }
-    throw new Error('FAILED');
-  }
 
   const rawReleases = await response.json();
   let totalCount = rawReleases.length;
@@ -162,13 +262,11 @@ async function fetchReleasesFromAPI(): Promise<ReleasesPayload> {
       const lastPage = parseInt(lastPageMatch[1], 10);
       if (lastPage > 1) {
         try {
-          const lastPageResponse = await fetch(
+          const lastPageResponse = await fetchGitHub(
             `https://api.github.com/repos/spike0en/nothing_archive/releases?per_page=100&page=${lastPage}`,
           );
-          if (lastPageResponse.ok) {
-            const lastPageReleases = await lastPageResponse.json();
-            totalCount = (lastPage - 1) * 100 + lastPageReleases.length;
-          }
+          const lastPageReleases = await lastPageResponse.json();
+          totalCount = (lastPage - 1) * 100 + lastPageReleases.length;
         } catch {
           // Use first-page count as fallback
         }
@@ -221,16 +319,9 @@ function parseCoAuthors(fullMessage: string, primaryAuthor: string): string[] {
 }
 
 async function fetchCommitsFromAPI(): Promise<Commit[]> {
-  const response = await fetch(
+  const response = await fetchGitHub(
     'https://api.github.com/repos/spike0en/nothing_archive/commits?per_page=100',
   );
-
-  if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error('RATE_LIMITED');
-    }
-    throw new Error('FAILED');
-  }
 
   const rawCommits = await response.json();
   return rawCommits
@@ -254,16 +345,9 @@ async function fetchCommitsFromAPI(): Promise<Commit[]> {
 }
 
 async function fetchRepoStatsFromAPI(): Promise<RepoStats> {
-  const response = await fetch(
+  const response = await fetchGitHub(
     'https://api.github.com/repos/spike0en/nothing_archive',
   );
-
-  if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error('RATE_LIMITED');
-    }
-    throw new Error('FAILED');
-  }
 
   const data = await response.json();
   return {
@@ -273,16 +357,9 @@ async function fetchRepoStatsFromAPI(): Promise<RepoStats> {
 }
 
 async function fetchContributorsFromAPI(): Promise<Contributor[]> {
-  const response = await fetch(
+  const response = await fetchGitHub(
     'https://api.github.com/repos/spike0en/nothing_archive/contributors?per_page=100',
   );
-
-  if (!response.ok) {
-    if (response.status === 403 || response.status === 429) {
-      throw new Error('RATE_LIMITED');
-    }
-    throw new Error('FAILED');
-  }
 
   const raw = await response.json();
   const apiContributors: Contributor[] = raw
@@ -382,6 +459,16 @@ function useGitHubData<T>(config: {
     let timerId: ReturnType<typeof setTimeout> | null = null;
 
     const refreshFromApi = async () => {
+      if (isRateLimited()) {
+        if (!cancelled) {
+          setLoading(false);
+          if (!hasDataRef.current) {
+            setError('RATE_LIMITED');
+            setStatus('OFFLINE');
+          }
+        }
+        return;
+      }
       try {
         const freshData = await deduplicatedFetch(config.cacheKey, config.fetcher);
         if (!cancelled && config.isValid(freshData)) {
@@ -409,6 +496,14 @@ function useGitHubData<T>(config: {
 
     const scheduleRefresh = () => {
       if (globalThis.window === undefined) return;
+      if (isRateLimited()) {
+        if (!hasDataRef.current) {
+          setError('RATE_LIMITED');
+          setStatus('OFFLINE');
+          setLoading(false);
+        }
+        return;
+      }
       const runIdle = () => {
         if ('requestIdleCallback' in window) {
           idleId = window.requestIdleCallback(() => {
@@ -462,7 +557,7 @@ function useGitHubData<T>(config: {
         setLoading(false);
         memoryCache.set(config.cacheKey, {
           data: ls.data,
-          timestamp: parseInt(localStorage.getItem(config.lsTimeKey) || '0', 10),
+          timestamp: ls.timestamp,
         });
         if (ls.fresh) return;
       }
