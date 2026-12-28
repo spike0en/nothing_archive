@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
 import firmwareRaw from '../data/firmware-index.json';
@@ -89,6 +89,83 @@ const BRAND_GROUPS = new Map<string, string[]>([
   ],
 ]);
 
+interface CachedDeviceDom {
+  folder: string;
+  details: HTMLDetailsElement;
+  summary: HTMLElement | null;
+  rows: Element[];
+}
+
+interface CachedBrandGroupDom {
+  heading: HTMLHeadingElement;
+  groupFolders: string[];
+  originalList: HTMLDetailsElement[];
+}
+
+interface FirmwareDomCache {
+  root: Element;
+  devices: CachedDeviceDom[];
+  brandGroups: CachedBrandGroupDom[];
+}
+
+function setBooleanAttribute(el: Element, attr: string, enabled: boolean): void {
+  if (enabled) {
+    if (el.getAttribute(attr) !== 'true') {
+      el.setAttribute(attr, 'true');
+    }
+  } else if (el.hasAttribute(attr)) {
+    el.removeAttribute(attr);
+  }
+}
+
+function setDetailsOpen(detailsEl: HTMLDetailsElement, summary: HTMLElement | null, shouldOpen: boolean): void {
+  const isOpen = detailsEl.open && detailsEl.getAttribute('data-collapsed') !== 'true';
+  if (isOpen === shouldOpen) return;
+  if (summary) {
+    summary.click();
+  } else {
+    detailsEl.open = shouldOpen;
+  }
+}
+
+function buildFirmwareDomCache(root: Element): FirmwareDomCache {
+  const devices: CachedDeviceDom[] = [];
+  const detailsList = Array.from(root.querySelectorAll('details[id]'));
+  for (const el of detailsList) {
+    if (!(el instanceof HTMLDetailsElement)) continue;
+    const folder = el.id.toLowerCase();
+    if (!DEVICE_FOLDER_SET.has(folder)) continue;
+
+    const table = el.querySelector('table');
+    if (table) {
+      setBooleanAttribute(table, 'data-fw-table', true);
+    }
+    const rows = table ? Array.from(table.querySelectorAll('tbody tr')) : [];
+    const summary = el.querySelector('summary');
+    devices.push({ folder, details: el, summary, rows });
+  }
+
+  const brandGroups: CachedBrandGroupDom[] = [];
+  const headings = Array.from(root.querySelectorAll('h3'));
+  for (const h3 of headings) {
+    const headingText = (h3.textContent || '').replace(/\u200b/g, '').trim();
+    const groupFolders = BRAND_GROUPS.get(headingText);
+    if (!groupFolders) continue;
+
+    const originalList: HTMLDetailsElement[] = [];
+    let sibling = h3.nextElementSibling;
+    while (sibling && sibling.tagName !== 'H2' && sibling.tagName !== 'H3') {
+      if (sibling instanceof HTMLDetailsElement && DEVICE_FOLDER_SET.has(sibling.id.toLowerCase())) {
+        originalList.push(sibling);
+      }
+      sibling = sibling.nextElementSibling;
+    }
+    brandGroups.push({ heading: h3, groupFolders, originalList });
+  }
+
+  return { root, devices, brandGroups };
+}
+
 function isBetaBuild(osVersion: string): boolean {
   return /\b(obt|beta|dev|preview)\b/i.test(osVersion);
 }
@@ -102,7 +179,30 @@ export default function FirmwareFilterBar(): React.JSX.Element {
   const [fullOtaOnly, setFullOtaOnly] = useState<boolean>(false);
   const [myDevicesOnly, setMyDevicesOnly] = useState<boolean>(false);
   const [query, setQuery] = useState<string>('');
-  const originalGroupsRef = useRef<Map<HTMLElement, HTMLDetailsElement[]>>(new Map());
+  const deferredQuery = useDeferredValue(query);
+  const domCacheRef = useRef<FirmwareDomCache | null>(null);
+
+  const buildHaystacks = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const dev of firmwareIndex.devices) {
+      map.set(
+        dev.folder,
+        dev.builds.map((b) =>
+          [
+            dev.name,
+            dev.folder,
+            b.osVersion,
+            b.buildTag,
+            b.regions.join(' '),
+            b.fullLinks.map((l) => l.label).join(' '),
+          ]
+            .join(' ')
+            .toLowerCase(),
+        ),
+      );
+    }
+    return map;
+  }, []);
 
   const pinnedDevicesInfo = useMemo(
     () => firmwareIndex.devices.filter((d) => isFolderPinned(d.folder)),
@@ -159,10 +259,10 @@ export default function FirmwareFilterBar(): React.JSX.Element {
     selectedRegion !== 'ALL' ||
     fullOtaOnly ||
     myDevicesOnly ||
-    query.trim().length > 0;
+    deferredQuery.trim().length > 0;
 
   const { matchBuilds, matchDevices, deviceMatchMap } = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = deferredQuery.trim().toLowerCase();
     const map = new Map<string, Set<number>>();
     let builds = 0;
     let devices = 0;
@@ -171,6 +271,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
       if (selectedDevice !== 'all' && dev.folder !== selectedDevice) continue;
       if (myDevicesOnly && !isFolderPinned(dev.folder)) continue;
       const matchingIndices = new Set<number>();
+      const devHaystacks = normalizedQuery ? buildHaystacks.get(dev.folder) : undefined;
 
       dev.builds.forEach((b, idx) => {
         if (selectedOs !== 'all' && b.osMajor !== selectedOs) return;
@@ -179,16 +280,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
         if (selectedRegion !== 'ALL' && !b.regions.includes(selectedRegion)) return;
         if (fullOtaOnly && !b.hasFullOta) return;
         if (normalizedQuery) {
-          const haystack = [
-            dev.name,
-            dev.folder,
-            b.osVersion,
-            b.buildTag,
-            b.regions.join(' '),
-            b.fullLinks.map((l) => l.label).join(' '),
-          ]
-            .join(' ')
-            .toLowerCase();
+          const haystack = devHaystacks?.[idx] ?? '';
           if (!haystack.includes(normalizedQuery)) return;
         }
         matchingIndices.add(idx);
@@ -202,95 +294,63 @@ export default function FirmwareFilterBar(): React.JSX.Element {
     }
 
     return { matchBuilds: builds, matchDevices: devices, deviceMatchMap: map };
-  }, [selectedDevice, selectedOs, releaseType, selectedRegion, fullOtaOnly, myDevicesOnly, isFolderPinned, query]);
+  }, [
+    selectedDevice,
+    selectedOs,
+    releaseType,
+    selectedRegion,
+    fullOtaOnly,
+    myDevicesOnly,
+    isFolderPinned,
+    deferredQuery,
+    buildHaystacks,
+  ]);
 
   // Mutate DOM attributes instead of React children so MDX tables stay intact.
   useEffect(() => {
-    const root = document.querySelector('.theme-doc-markdown');
-    if (!root) return;
+    let cache = domCacheRef.current;
+    if (!cache || !cache.root.isConnected) {
+      const root = document.querySelector('.theme-doc-markdown');
+      if (!root) return;
+      cache = buildFirmwareDomCache(root);
+      domCacheRef.current = cache;
+    }
 
-    const detailsList = Array.from(root.querySelectorAll('details[id]'));
-    for (const el of detailsList) {
-      if (!(el instanceof HTMLDetailsElement)) continue;
-      const folder = el.id.toLowerCase();
-      if (!DEVICE_FOLDER_SET.has(folder)) continue;
+    const rawHash = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)).toLowerCase() : '';
+    const hasHashDevice = Boolean(rawHash && DEVICE_FOLDER_SET.has(rawHash));
 
-      const table = el.querySelector('table');
-      if (table) {
-        table.setAttribute('data-fw-table', 'true');
-        const rows = Array.from(table.querySelectorAll('tbody tr'));
-        const allowedRows = deviceMatchMap.get(folder);
+    for (const entry of cache.devices) {
+      const { folder, details, summary, rows } = entry;
+      const allowedRows = deviceMatchMap.get(folder);
 
-        rows.forEach((tr, rowIndex) => {
-          if (!hasFilters || allowedRows?.has(rowIndex)) {
-            tr.removeAttribute('data-fw-hidden');
-          } else {
-            tr.setAttribute('data-fw-hidden', 'true');
-          }
-        });
+      for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+        setBooleanAttribute(rows[rowIndex], 'data-fw-hidden', hasFilters && !allowedRows?.has(rowIndex));
       }
 
       const isPinned = isFolderPinned(folder);
-      if (isPinned) {
-        el.setAttribute('data-fw-pinned', 'true');
-      } else {
-        el.removeAttribute('data-fw-pinned');
-      }
+      setBooleanAttribute(details, 'data-fw-pinned', isPinned);
 
-      const setDetailsOpen = (detailsEl: HTMLDetailsElement, shouldOpen: boolean) => {
-        const isOpen = detailsEl.open && detailsEl.getAttribute('data-collapsed') !== 'true';
-        if (isOpen === shouldOpen) return;
-        const summary = detailsEl.querySelector('summary');
-        if (summary) {
-          summary.click();
-        } else {
-          detailsEl.open = shouldOpen;
-        }
-      };
-
-      const rawHash = window.location.hash ? decodeURIComponent(window.location.hash.slice(1)).toLowerCase() : '';
-      const hashTargetsOtherDevice = Boolean(rawHash && DEVICE_FOLDER_SET.has(rawHash) && rawHash !== folder);
+      const hashTargetsOtherDevice = hasHashDevice && rawHash !== folder;
 
       if (hasFilters) {
-        if (deviceMatchMap.has(folder)) {
-          el.removeAttribute('data-fw-hidden');
-          setDetailsOpen(el, true);
-        } else {
-          el.setAttribute('data-fw-hidden', 'true');
-          setDetailsOpen(el, false);
-        }
+        const isMatched = deviceMatchMap.has(folder);
+        setBooleanAttribute(details, 'data-fw-hidden', !isMatched);
+        setDetailsOpen(details, summary, isMatched);
       } else {
-        el.removeAttribute('data-fw-hidden');
+        setBooleanAttribute(details, 'data-fw-hidden', false);
         if (isPinned && pinnedFolders.length === 1 && !hashTargetsOtherDevice) {
-          setDetailsOpen(el, true);
+          setDetailsOpen(details, summary, true);
         }
       }
     }
 
-    const headings = Array.from(root.querySelectorAll('h3'));
-    for (const h3 of headings) {
-      const headingText = (h3.textContent || '').replace(/\u200b/g, '').trim();
-      const groupFolders = BRAND_GROUPS.get(headingText);
-      if (!groupFolders) continue;
-
-      let originalList = originalGroupsRef.current.get(h3);
-      if (!originalList) {
-        originalList = [];
-        let sibling = h3.nextElementSibling;
-        while (sibling && sibling.tagName !== 'H2' && sibling.tagName !== 'H3') {
-          if (sibling instanceof HTMLDetailsElement && DEVICE_FOLDER_SET.has(sibling.id.toLowerCase())) {
-            originalList.push(sibling);
-          }
-          sibling = sibling.nextElementSibling;
-        }
-        originalGroupsRef.current.set(h3, originalList);
-      }
-
+    for (const group of cache.brandGroups) {
+      const { heading, groupFolders, originalList } = group;
       const pinnedInGroup = originalList.filter((d) => isFolderPinned(d.id.toLowerCase()));
       const unpinnedInGroup = originalList.filter((d) => !isFolderPinned(d.id.toLowerCase()));
       const orderedGroup = [...pinnedInGroup, ...unpinnedInGroup];
 
-      let anchor: Element = h3;
+      let anchor: Element = heading;
       for (const detailEl of orderedGroup) {
         if (anchor.nextElementSibling !== detailEl) {
           anchor.after(detailEl);
@@ -299,17 +359,17 @@ export default function FirmwareFilterBar(): React.JSX.Element {
       }
 
       const anyVisible = !hasFilters || groupFolders.some((f) => deviceMatchMap.has(f));
-      if (anyVisible) h3.removeAttribute('data-fw-hidden');
-      else h3.setAttribute('data-fw-hidden', 'true');
+      setBooleanAttribute(heading, 'data-fw-hidden', !anyVisible);
     }
   }, [deviceMatchMap, hasFilters, isFolderPinned, pinnedFolders.length]);
 
   useEffect(() => {
-    const savedGroups = originalGroupsRef.current;
     return () => {
-      for (const [h3, originalList] of savedGroups.entries()) {
-        if (!h3.isConnected) continue;
-        let anchor: Element = h3;
+      const cache = domCacheRef.current;
+      if (!cache) return;
+      for (const { heading, originalList } of cache.brandGroups) {
+        if (!heading.isConnected) continue;
+        let anchor: Element = heading;
         for (const detailEl of originalList) {
           if (detailEl.isConnected && anchor.nextElementSibling !== detailEl) {
             anchor.after(detailEl);
@@ -317,7 +377,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
           anchor = detailEl;
         }
       }
-      savedGroups.clear();
+      domCacheRef.current = null;
     };
   }, []);
 

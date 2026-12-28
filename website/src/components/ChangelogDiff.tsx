@@ -139,6 +139,41 @@ function buildDeltaGraph(fwDevice: FirmwareDevice | null): Map<string, DeltaEdge
   return graph;
 }
 
+interface ReverseDeltaGraph {
+  byToKey: Map<string, DeltaEdge[]>;
+  byToBase: Map<string, DeltaEdge[]>;
+}
+
+interface ForwardBfsStep {
+  prevKey: string | null;
+  edge: DeltaEdge;
+}
+
+interface ReverseBfsStep {
+  edge: DeltaEdge;
+  nextKey: string | null;
+}
+
+function buildReverseDeltaGraph(fwDevice: FirmwareDevice | null): ReverseDeltaGraph {
+  const byToKey = new Map<string, DeltaEdge[]>();
+  const byToBase = new Map<string, DeltaEdge[]>();
+  if (!fwDevice) return { byToKey, byToBase };
+  for (const build of fwDevice.builds) {
+    for (const edge of build.deltas || []) {
+      const toKey = normalizeTag(edge.to);
+      const keyList = byToKey.get(toKey) ?? [];
+      keyList.push(edge);
+      byToKey.set(toKey, keyList);
+
+      const toBase = stripRegionSuffix(edge.to);
+      const baseList = byToBase.get(toBase) ?? [];
+      baseList.push(edge);
+      byToBase.set(toBase, baseList);
+    }
+  }
+  return { byToKey, byToBase };
+}
+
 function findShortestDeltaPath(
   fromTag: string,
   toTag: string,
@@ -151,28 +186,39 @@ function findShortestDeltaPath(
 
   if (startKey === targetKey || startBase === targetBase) return [];
 
-  const queue: Array<{ key: string; path: DeltaEdge[] }> = [{ key: startKey, path: [] }];
+  const queue: Array<{ key: string; depth: number }> = [{ key: startKey, depth: 0 }];
   const visited = new Set<string>([startKey]);
+  const parent = new Map<string, ForwardBfsStep>();
   if (startBase !== startKey) {
-    queue.push({ key: startBase, path: [] });
+    queue.push({ key: startBase, depth: 0 });
     visited.add(startBase);
   }
 
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (!current || current.path.length >= MAX_BFS_DEPTH) continue;
+  let qi = 0;
+  while (qi < queue.length) {
+    const current = queue[qi++];
+    if (!current || current.depth >= MAX_BFS_DEPTH) continue;
 
     const edges = graph.get(current.key) || [];
     for (const edge of edges) {
       const nextKey = normalizeTag(edge.to);
       const nextBase = stripRegionSuffix(edge.to);
-      const nextPath = [...current.path, edge];
       if (nextKey === targetKey || nextBase === targetBase) {
-        return nextPath;
+        const path: DeltaEdge[] = [edge];
+        let cursor: string | null = current.key;
+        while (cursor !== null) {
+          const step = parent.get(cursor);
+          if (!step) break;
+          path.push(step.edge);
+          cursor = step.prevKey;
+        }
+        path.reverse();
+        return path;
       }
       if (!visited.has(nextKey)) {
         visited.add(nextKey);
-        queue.push({ key: nextKey, path: nextPath });
+        parent.set(nextKey, { prevKey: current.key, edge });
+        queue.push({ key: nextKey, depth: current.depth + 1 });
       }
     }
   }
@@ -182,7 +228,7 @@ function findShortestDeltaPath(
 function findFastestFullPlusDeltaPath(
   toTag: string,
   fwDevice: FirmwareDevice | null,
-  graph: Map<string, DeltaEdge[]>,
+  reverseGraph: ReverseDeltaGraph,
 ): FullPlusDeltaPlan | null {
   if (!fwDevice) return null;
   const targetBuild = findFirmwareBuild(fwDevice, toTag);
@@ -190,16 +236,90 @@ function findFastestFullPlusDeltaPath(
     return { baseFull: targetBuild, deltas: [] };
   }
 
-  let best: FullPlusDeltaPlan | null = null;
-  for (const candidate of fwDevice.builds) {
+  const targetKey = normalizeTag(toTag);
+  const targetBase = stripRegionSuffix(toTag);
+
+  const fullByKey = new Map<string, { build: FirmwareBuild; order: number }>();
+  for (let i = 0; i < fwDevice.builds.length; i++) {
+    const candidate = fwDevice.builds[i];
     if (candidate.fullLinks.length === 0) continue;
-    const hops = findShortestDeltaPath(candidate.buildTag, toTag, graph);
-    if (!hops) continue;
-    if (!best || hops.length < best.deltas.length) {
-      best = { baseFull: candidate, deltas: hops };
+    const cKey = normalizeTag(candidate.buildTag);
+    const cBase = stripRegionSuffix(candidate.buildTag);
+    if (cKey === targetKey || cBase === targetBase) {
+      return { baseFull: candidate, deltas: [] };
+    }
+    if (!fullByKey.has(cKey)) fullByKey.set(cKey, { build: candidate, order: i });
+    if (cBase !== cKey && !fullByKey.has(cBase)) fullByKey.set(cBase, { build: candidate, order: i });
+  }
+  if (fullByKey.size === 0) return null;
+
+  const nextStep = new Map<string, ReverseBfsStep>();
+  const depthMap = new Map<string, number>();
+  const queue: string[] = [];
+  let qi = 0;
+
+  let bestOrder = Number.POSITIVE_INFINITY;
+  let bestKey: string | null = null;
+  let bestBuild: FirmwareBuild | null = null;
+  let foundDepth = Number.POSITIVE_INFINITY;
+
+  const visitReverseEdge = (edge: DeltaEdge, parentKey: string | null, newDepth: number) => {
+    const fromKey = normalizeTag(edge.from);
+    const fromBase = stripRegionSuffix(edge.from);
+
+    const tryNode = (nodeKey: string) => {
+      if (depthMap.has(nodeKey)) return;
+      depthMap.set(nodeKey, newDepth);
+      nextStep.set(nodeKey, { edge, nextKey: parentKey });
+      const hit = fullByKey.get(nodeKey);
+      if (hit) {
+        if (newDepth < foundDepth || (newDepth === foundDepth && hit.order < bestOrder)) {
+          foundDepth = newDepth;
+          bestOrder = hit.order;
+          bestKey = nodeKey;
+          bestBuild = hit.build;
+        }
+      }
+      if (newDepth < MAX_BFS_DEPTH && newDepth < foundDepth) {
+        queue.push(nodeKey);
+      }
+    };
+
+    tryNode(fromKey);
+    if (fromBase !== fromKey) {
+      tryNode(fromBase);
+    }
+  };
+
+  const targetEdges = reverseGraph.byToBase.get(targetBase) || [];
+  for (const edge of targetEdges) {
+    visitReverseEdge(edge, null, 1);
+  }
+
+  while (qi < queue.length) {
+    const currentKey = queue[qi++];
+    const currentDepth = depthMap.get(currentKey) ?? MAX_BFS_DEPTH;
+    if (currentDepth >= foundDepth || currentDepth >= MAX_BFS_DEPTH) continue;
+
+    const incoming = reverseGraph.byToKey.get(currentKey);
+    if (!incoming) continue;
+    const nextDepth = currentDepth + 1;
+    for (const edge of incoming) {
+      visitReverseEdge(edge, currentKey, nextDepth);
     }
   }
-  return best;
+
+  if (!bestBuild || !bestKey) return null;
+
+  const deltas: DeltaEdge[] = [];
+  let cursor: string | null = bestKey;
+  while (cursor !== null) {
+    const step = nextStep.get(cursor);
+    if (!step) break;
+    deltas.push(step.edge);
+    cursor = step.nextKey;
+  }
+  return { baseFull: bestBuild, deltas };
 }
 
 function getDaysBetween(dateA: string, dateB: string): number | null {
@@ -299,6 +419,7 @@ export default function ChangelogDiff(): React.JSX.Element {
   );
 
   const deltaGraph = useMemo(() => buildDeltaGraph(fwDevice), [fwDevice]);
+  const reverseDeltaGraph = useMemo(() => buildReverseDeltaGraph(fwDevice), [fwDevice]);
 
   const fromBuild = useMemo(
     () => currentDevice?.builds.find((b) => b.tag === fromTag) ?? currentDevice?.builds[1] ?? currentDevice?.builds[0],
@@ -418,8 +539,8 @@ export default function ChangelogDiff(): React.JSX.Element {
 
   const fullPlan = useMemo(() => {
     if (!toBuild || fromIdx < toIdx) return null;
-    return findFastestFullPlusDeltaPath(toBuild.tag, fwDevice, deltaGraph);
-  }, [toBuild, fromIdx, toIdx, fwDevice, deltaGraph]);
+    return findFastestFullPlusDeltaPath(toBuild.tag, fwDevice, reverseDeltaGraph);
+  }, [toBuild, fromIdx, toIdx, fwDevice, reverseDeltaGraph]);
 
   const dayGap = fromBuild && toBuild ? getDaysBetween(fromBuild.date, toBuild.date) : null;
   const androidJump =
