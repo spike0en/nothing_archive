@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, useState } from 'react';
 import clsx from 'clsx';
 import Head from '@docusaurus/Head';
 import Link from '@docusaurus/Link';
@@ -24,13 +24,14 @@ import ReleaseFeed from '../components/ReleaseFeed';
 import AppUpdatesFeed from '../components/AppUpdatesFeed';
 import AudioFirmwareFeed from '../components/AudioFirmwareFeed';
 import AnnouncementBanner from '../components/AnnouncementBanner';
-import MyDevicesModal from '../components/MyDevicesModal';
 import StarMilestones from '../components/StarMilestones';
 import AnimatedHeroTitle from '../components/AnimatedHeroTitle';
 import { useGitHubContributors } from '../utils/github-cache';
 import type { Contributor } from '../utils/github-cache';
 import { usePinnedAccessories, usePinnedDevice } from '../utils/usePinnedDevice';
 import contributorMetadata from '../data/contributor-metadata.json';
+
+const LazyMyDevicesModal = React.lazy(() => import('../components/MyDevicesModal'));
 
 type BentoPill = {
   label: string;
@@ -869,7 +870,13 @@ function HomepageSocials() {
 
 export default function Home(): JSX.Element {
   const ndotFontUrl = useBaseUrl('/fonts/NDot-55.woff2');
-  const [isDevicePickerOpen, setIsDevicePickerOpen] = React.useState(false);
+  const [isDevicePickerOpen, setIsDevicePickerOpen] = useState(false);
+  const [hasOpenedDevicePicker, setHasOpenedDevicePicker] = useState(false);
+
+  const handleOpenDevicePicker = () => {
+    setHasOpenedDevicePicker(true);
+    setIsDevicePickerOpen(true);
+  };
 
   return (
     <Layout
@@ -887,7 +894,7 @@ export default function Home(): JSX.Element {
       </Head>
       <div className={styles.homepageContainer}>
         <div className={styles.glyphGrid} aria-hidden="true" />
-        <HomepageHeader onOpenDevicePicker={() => setIsDevicePickerOpen(true)} />
+        <HomepageHeader onOpenDevicePicker={handleOpenDevicePicker} />
         <main className={styles.main}>
           <HomepageFeatures />
           <HomepageActivity />
@@ -896,7 +903,14 @@ export default function Home(): JSX.Element {
           <HomepageSocials />
         </main>
       </div>
-      <MyDevicesModal isOpen={isDevicePickerOpen} onClose={() => setIsDevicePickerOpen(false)} />
+      {hasOpenedDevicePicker && (
+        <Suspense fallback={null}>
+          <LazyMyDevicesModal
+            isOpen={isDevicePickerOpen}
+            onClose={() => setIsDevicePickerOpen(false)}
+          />
+        </Suspense>
+      )}
     </Layout>
   );
 }
