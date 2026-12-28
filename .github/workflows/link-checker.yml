@@ -8,11 +8,12 @@ on:
       runner:
         description: "Runner environment"
         required: false
-        default: "self-hosted"
+        default: "ubuntu-latest"
         type: choice
         options:
-          - self-hosted
           - ubuntu-latest
+          - self-hosted
+          - self-hosted-x64
       dry_run:
         description: "Check links and report planned edits without opening a pull request"
         required: false
@@ -28,7 +29,16 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    runs-on: ${{ inputs.runner == 'ubuntu-latest' && 'ubuntu-latest' || fromJSON('["self-hosted", "X64"]') }}
+    runs-on: >-
+      ${{
+        (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted-x64')
+        && fromJSON('["self-hosted", "Linux", "X64"]')
+        || (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted')
+        && fromJSON('["self-hosted", "Linux"]')
+        || (github.event_name != 'workflow_dispatch' && vars.USE_SELF_HOSTED == 'true')
+        && fromJSON('["self-hosted", "Linux"]')
+        || 'ubuntu-latest'
+      }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -39,6 +49,14 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: "22"
+
+      - name: Restore Lychee cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .lycheecache
+          key: lychee-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            lychee-cache-${{ runner.os }}-
 
       - name: Check links with Lychee
         id: lychee
@@ -51,7 +69,14 @@ jobs:
           checkbox: false
           jobSummary: false
           output: ${{ runner.temp }}/lychee/out.json
-          args: --config .github/lychee.toml --root-dir "${{ github.workspace }}/website" './**/*.md' './website/src/**/*.{ts,tsx,js,jsx}' './website/docusaurus.config.ts'
+          args: --config .github/lychee.toml --root-dir "${{ github.workspace }}/website" './**/*.md' './website/src/**/*.{ts,tsx,js,jsx}' './website/docusaurus.config.ts' --cache --max-cache-age 7d
+
+      - name: Save Lychee cache
+        if: always() && hashFiles('.lycheecache') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .lycheecache
+          key: lychee-cache-${{ runner.os }}-${{ github.run_id }}
 
       - name: Fix dead links
         id: fix
