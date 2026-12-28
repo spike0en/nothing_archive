@@ -340,10 +340,6 @@
   border: 1px solid var(--nothing-border);
 }
 
-[data-theme='light'] .groupContainer {
-  background: rgba(0, 0, 0, 0.02);
-}
-
 .groupLabel {
   display: flex;
   justify-content: space-between;

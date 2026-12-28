@@ -1,140 +1,116 @@
-import React, { useState, useRef, useEffect } from 'react';
-import clsx from 'clsx';
-import styles from './PartitionExplorer.module.css';
-import { type PartitionKey } from './partitionData';
-import { HierarchyView } from './HierarchyView';
-import { DynamicPartitionsView } from './DynamicPartitionsView';
-import { AbUpdateSimulator } from './AbUpdateSimulator';
-import { AospReferencesSection } from './AospReferencesSection';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import useBrokenLinks from '@docusaurus/useBrokenLinks';
 
-type ExplorerTab = 'stack' | 'dynamic' | 'ab_flow';
+const LazyPartitionExplorerContent = React.lazy(() => import('./PartitionExplorerContent'));
 
-const EXPLORER_TABS: { id: ExplorerTab; label: string }[] = [
-  { id: 'stack', label: 'Partition Hierarchy' },
-  { id: 'dynamic', label: 'Dynamic Partitions' },
-  { id: 'ab_flow', label: 'A/B Update Engine' },
-];
+const PLACEHOLDER_STYLE: React.CSSProperties = {
+  margin: '1.25rem 0 1.5rem 0',
+  padding: '1.25rem',
+  minHeight: '520px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  background: 'var(--ifm-card-background-color)',
+  border: '1px solid var(--nothing-border-strong)',
+  borderRadius: 'var(--ifm-card-border-radius, 20px)',
+  fontFamily: 'var(--ifm-font-family-base)',
+  fontSize: '0.9rem',
+  color: 'var(--ifm-color-emphasis-600)',
+  boxSizing: 'border-box',
+};
+
+function PartitionExplorerPlaceholder(): React.JSX.Element {
+  return (
+    <div style={PLACEHOLDER_STYLE} role="status" aria-live="polite" aria-busy="true">
+      <span>Loading Partition Explorer...</span>
+    </div>
+  );
+}
 
 export default function PartitionExplorer(): React.JSX.Element {
-  const [activeTab, setActiveTab] = useState<ExplorerTab>('stack');
-  const [selectedPartitionKey, setSelectedPartitionKey] = useState<PartitionKey>('init_boot');
-  const [selectedEmptyDeviceCodename, setSelectedEmptyDeviceCodename] = useState<string>('spacewar');
-  const [startingSlot, setStartingSlot] = useState<'A' | 'B'>('A');
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  useBrokenLinks().collectAnchor('super-empty');
+  const [shouldLoad, setShouldLoad] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const pendingSuperEmptyRef = useRef(false);
+  const isMountedRef = useRef(false);
+
+  const handleContentMount = useCallback(() => {
+    isMountedRef.current = true;
+    if (!pendingSuperEmptyRef.current) return;
+    pendingSuperEmptyRef.current = false;
+    window.dispatchEvent(new CustomEvent('open-super-empty'));
+    requestAnimationFrame(() => {
+      const target = document.getElementById('super-empty');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (globalThis.window === undefined) return;
-    const ensureSuperEmptyVisible = () => {
-      // Switch off A/B Update Engine because SuperEmptyRecoveryHub mounts on stack and dynamic tabs.
-      setActiveTab((prev) => (prev === 'ab_flow' ? 'stack' : prev));
+
+    const isSuperEmptyHash = () => {
+      const currentHash = window.location.hash.toLowerCase();
+      return currentHash === '#super-empty' || currentHash === '#super_empty';
     };
-    const currentHash = window.location.hash.toLowerCase();
-    if (currentHash === '#super-empty' || currentHash === '#super_empty') {
-      ensureSuperEmptyVisible();
+
+    const triggerSuperEmptyLoad = () => {
+      if (isMountedRef.current) return;
+      pendingSuperEmptyRef.current = true;
+      setShouldLoad(true);
+    };
+
+    const handleHashChange = () => {
+      if (isSuperEmptyHash()) {
+        triggerSuperEmptyLoad();
+      }
+    };
+
+    const matchedHash = isSuperEmptyHash();
+    if (matchedHash) {
+      triggerSuperEmptyLoad();
     }
-    window.addEventListener('open-super-empty', ensureSuperEmptyVisible);
-    return () => window.removeEventListener('open-super-empty', ensureSuperEmptyVisible);
+
+    window.addEventListener('open-super-empty', triggerSuperEmptyLoad);
+    window.addEventListener('hashchange', handleHashChange);
+
+    let observer: IntersectionObserver | null = null;
+    const node = containerRef.current;
+
+    if (!matchedHash) {
+      if (globalThis.IntersectionObserver === undefined || !node) {
+        setShouldLoad(true);
+      } else {
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              setShouldLoad(true);
+              observer?.disconnect();
+            }
+          },
+          { rootMargin: '400px' },
+        );
+        observer.observe(node);
+      }
+    }
+
+    return () => {
+      window.removeEventListener('open-super-empty', triggerSuperEmptyLoad);
+      window.removeEventListener('hashchange', handleHashChange);
+      observer?.disconnect();
+    };
   }, []);
 
-  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    const currentIndex = EXPLORER_TABS.findIndex((t) => t.id === activeTab);
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') nextIndex = (currentIndex + 1) % EXPLORER_TABS.length;
-    else if (e.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + EXPLORER_TABS.length) % EXPLORER_TABS.length;
-    else if (e.key === 'Home') nextIndex = 0;
-    else if (e.key === 'End') nextIndex = EXPLORER_TABS.length - 1;
-
-    if (nextIndex !== null) {
-      e.preventDefault();
-      setActiveTab(EXPLORER_TABS[nextIndex].id);
-      tabRefs.current[nextIndex]?.focus();
-    }
-  };
-
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <div
-          className={styles.tabButtons}
-          role="tablist"
-          aria-label="Partition Explorer views"
-          onKeyDown={handleTabKeyDown}
-        >
-          {EXPLORER_TABS.map((tab, idx) => {
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                ref={(el) => {
-                  tabRefs.current[idx] = el;
-                }}
-                id={`pe-tab-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                aria-controls={`pe-panel-${tab.id}`}
-                tabIndex={isSelected ? 0 : -1}
-                className={clsx(styles.tabCtaBtn, isSelected && styles.tabCtaBtnActive)}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {activeTab === 'ab_flow' && (
-          <div className={styles.headerCycleControl}>
-            <span className={styles.cycleLabel}>Cycle:</span>
-            <div className={styles.cycleToggle} role="group" aria-label="A/B slot transition cycle">
-              <button
-                type="button"
-                aria-pressed={startingSlot === 'A'}
-                className={clsx(styles.cycleBtn, startingSlot === 'A' && styles.cycleBtnActive)}
-                onClick={() => setStartingSlot('A')}
-              >
-                Slot A ➔ Slot B
-              </button>
-              <button
-                type="button"
-                aria-pressed={startingSlot === 'B'}
-                className={clsx(styles.cycleBtn, startingSlot === 'B' && styles.cycleBtnActive)}
-                onClick={() => setStartingSlot('B')}
-              >
-                Slot B ➔ Slot A
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {activeTab === 'stack' && (
-        <div id="pe-panel-stack" role="tabpanel" aria-labelledby="pe-tab-stack">
-          <HierarchyView
-            selectedKey={selectedPartitionKey}
-            onSelectKey={setSelectedPartitionKey}
-            selectedEmptyDeviceCodename={selectedEmptyDeviceCodename}
-            onSelectEmptyDeviceCodename={setSelectedEmptyDeviceCodename}
-          />
-        </div>
+    <div ref={containerRef}>
+      {shouldLoad ? (
+        <Suspense fallback={<PartitionExplorerPlaceholder />}>
+          <LazyPartitionExplorerContent onMount={handleContentMount} />
+        </Suspense>
+      ) : (
+        <PartitionExplorerPlaceholder />
       )}
-
-      {activeTab === 'dynamic' && (
-        <div id="pe-panel-dynamic" role="tabpanel" aria-labelledby="pe-tab-dynamic">
-          <DynamicPartitionsView
-            selectedEmptyDeviceCodename={selectedEmptyDeviceCodename}
-            onSelectEmptyDeviceCodename={setSelectedEmptyDeviceCodename}
-          />
-        </div>
-      )}
-
-      {activeTab === 'ab_flow' && (
-        <div id="pe-panel-ab_flow" role="tabpanel" aria-labelledby="pe-tab-ab_flow">
-          <AbUpdateSimulator startingSlot={startingSlot} />
-        </div>
-      )}
-
-      <AospReferencesSection />
     </div>
   );
 }
