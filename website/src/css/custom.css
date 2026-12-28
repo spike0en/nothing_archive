@@ -319,7 +319,7 @@ div[class*="tableWrapper"] table td,
   --screw-rim-highlight: rgba(255, 255, 255, 0.6);
   --screw-slot-color: rgba(0, 0, 0, 0.25);
   --nothing-hover-bg: #E4E4E2;
-  --surface-glass-blur: blur(45px);
+  --surface-glass-blur: blur(12px);
   --text-accent-danger: #D71920;
 }
 
@@ -3177,8 +3177,6 @@ but disable pointer events so hover doesn't show browser URL status bar */
   z-index: -1;
   overflow: visible;
   transform: rotate(-90deg);
-  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.15));
-  transition: filter 0.2s ease;
 }
 
 .scroll-ring-track {
@@ -3198,10 +3196,6 @@ but disable pointer events so hover doesn't show browser URL status bar */
   border-color: rgba(215, 25, 32, 0.4) !important;
   transform: translateY(-3px) scale(1.04) !important;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
-}
-
-.theme-back-to-top-button:hover .scroll-ring-svg {
-  filter: none;
 }
 
 .theme-back-to-top-button:hover::after {

@@ -2,7 +2,7 @@
  * GitHub stargazing milestones progress indicator with Nothing-style glyph styling.
  */
 
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FaStar } from 'react-icons/fa';
 import clsx from 'clsx';
 import styles from './StarMilestones.module.css';
@@ -26,6 +26,31 @@ export default function StarMilestones(): React.JSX.Element {
   // Shares the deduplicated repo stats fetch with CommitMatrix
   const { stats, loading: statsLoading } = useGitHubRepoStats();
   const stars = statsLoading ? null : stats.stars;
+  const isLoaded = stars !== null;
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isOffscreen, setIsOffscreen] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || !('IntersectionObserver' in window)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsOffscreen(!entry.isIntersecting);
+        }
+      },
+      { rootMargin: '100px 0px' }
+    );
+
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+    };
+  }, [isLoaded]);
 
   /** Index of the next unmet milestone (-1 if all reached) */
   const nextIdx = useMemo(() => {
@@ -57,7 +82,11 @@ export default function StarMilestones(): React.JSX.Element {
 
   if (stars === null) {
     return (
-      <div className={styles.milestoneContainer}>
+      <div
+        ref={containerRef}
+        className={styles.milestoneContainer}
+        data-offscreen={isOffscreen ? 'true' : undefined}
+      >
         <div className={styles.loadingState}>LOADING GLYPH INTERFACE...</div>
       </div>
     );
@@ -66,7 +95,11 @@ export default function StarMilestones(): React.JSX.Element {
   const allReached = nextIdx === -1;
 
   return (
-    <div className={styles.milestoneContainer}>
+    <div
+      ref={containerRef}
+      className={styles.milestoneContainer}
+      data-offscreen={isOffscreen ? 'true' : undefined}
+    >
       <TorxScrew className={clsx(styles.screw, styles.screwTopLeft)} rotation={45} />
       <TorxScrew className={clsx(styles.screw, styles.screwTopRight)} rotation={120} />
       <TorxScrew className={clsx(styles.screw, styles.screwBottomLeft)} rotation={80} />

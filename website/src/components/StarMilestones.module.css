@@ -259,13 +259,10 @@
 
 @keyframes segmentPulse {
   0% {
-    opacity: 0.75;
-    filter: brightness(0.9);
+    opacity: 0.72;
   }
   100% {
     opacity: 1;
-    filter: brightness(1.1);
-    box-shadow: 0 0 8px currentColor;
   }
 }
 
@@ -413,8 +410,8 @@
 }
 
 @keyframes completePulse {
-  0%, 100% { opacity: 0.85; }
-  50% { opacity: 1; text-shadow: 0 0 8px rgba(215, 25, 33, 0.2); }
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
 }
 
 .loadingState {
@@ -537,12 +534,27 @@
   }
 }
 
+.milestoneContainer[data-offscreen='true'] .starIcon,
+.milestoneContainer[data-offscreen='true'] .segmentBar,
+.milestoneContainer[data-offscreen='true'] .milestoneComplete,
+.milestoneContainer[data-offscreen='true'] .loadingState::before,
+.milestoneContainer[data-offscreen='true'] .pacmanGroup,
+.milestoneContainer[data-offscreen='true'] .ghost,
+.milestoneContainer[data-offscreen='true'] .pacmanUpper,
+.milestoneContainer[data-offscreen='true'] .pacmanLower,
+.milestoneContainer[data-offscreen='true'] .pacmanStar {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .segmentBar,
   .starIcon,
-  .liveIndicator,
-  .pulsingRedDot,
   .milestoneComplete,
+  .loadingState::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
   .pacmanGroup,
   .pacmanUpper,
   .pacmanLower,
@@ -598,6 +610,7 @@
   position: relative;
   width: 100%;
   height: 100%;
+  container-type: inline-size;
 }
 
 /*
@@ -607,7 +620,8 @@
 .pacmanGroup {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
+  left: 0;
+  transform: translate3d(-50px, -50%, 0);
   width: 40px;
   height: 16px;
   z-index: 2;
@@ -673,17 +687,15 @@
 
 /*
   Translates the group from -50px to fully off-screen right over 80% of loop duration.
-  Ends at calc(100% + 20px) so the trailing Ghost is completely hidden during pause.
+  Uses container inline-size units with translate3d so the motion stays GPU-composited.
 */
 @keyframes groupMove {
   0% {
-    left: -50px;
+    transform: translate3d(-50px, -50%, 0);
   }
-  80% {
-    left: calc(100% + 20px);
-  }
+  80%,
   100% {
-    left: calc(100% + 20px);
+    transform: translate3d(calc(100cqi + 20px), -50%, 0);
   }
 }
 

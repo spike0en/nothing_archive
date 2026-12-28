@@ -186,6 +186,7 @@
   background: var(--nothing-red, #D71921);
   border-radius: 1px;
   width: 100%;
+  transform-origin: left center;
   animation: shrinkBar 15s linear forwards;
   opacity: 0.6;
 }
@@ -219,8 +220,8 @@
 }
 
 @keyframes shrinkBar {
-  from { width: 100%; }
-  to { width: 0%; }
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
 }
 
 @media (max-width: 768px) {
