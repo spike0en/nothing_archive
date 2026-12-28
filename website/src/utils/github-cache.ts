@@ -73,20 +73,24 @@ const RATE_LIMIT_MAX_MS = 60 * 60 * 1000;
 const LS_KEYS = {
   releases: 'na_gh_releases_v3',
   releasesTime: 'na_gh_releases_time_v3',
-  commits: 'na_gh_commits_v4',
-  commitsTime: 'na_gh_commits_time_v4',
+  commits: 'na_gh_commits_v5',
+  commitsTime: 'na_gh_commits_time_v5',
   repoStats: 'na_gh_stats_v3',
   repoStatsTime: 'na_gh_stats_time_v3',
-  contributors: 'na_gh_contributors_v8',
-  contributorsTime: 'na_gh_contributors_time_v8',
+  contributors: 'na_gh_contributors_v9',
+  contributorsTime: 'na_gh_contributors_time_v9',
   rateLimitUntil: 'na_gh_ratelimit_until_v1',
 } as const;
 
 function isBotAccount(login?: string, name?: string, type?: string): boolean {
+  const cleanLogin = (login || '').trim().toLowerCase();
+  const cleanName = (name || '').trim().toLowerCase();
   return (
     type === 'Bot' ||
-    (login || '').toLowerCase().endsWith('[bot]') ||
-    (name || '').toLowerCase().endsWith('[bot]')
+    cleanLogin.endsWith('[bot]') ||
+    cleanName.endsWith('[bot]') ||
+    cleanLogin === 'copilot' ||
+    cleanName === 'copilot'
   );
 }
 
@@ -302,20 +306,29 @@ async function fetchReleasesFromAPI(): Promise<ReleasesPayload> {
   return { releases, totalCount };
 }
 
-/**
- * Extracts co-author names from a full commit message body.
- * Parses `Co-authored-by: Name <email>` trailers that GitHub auto-adds on squash merges.
- */
-function parseCoAuthors(fullMessage: string, primaryAuthor: string): string[] {
+interface ParsedCoAuthor {
+  name: string;
+  login?: string;
+}
+
+function parseCoAuthors(fullMessage: string, primaryAuthor: string): ParsedCoAuthor[] {
   if (!fullMessage) return [];
-  const coAuthorRegex = /Co-authored-by:\s*(.+?)\s*<[^>]*>/gi;
-  const names: string[] = [];
+  const coAuthorRegex = /Co-authored-by:\s*(.+?)\s*<([^>]+)>/gi;
+  const entries: ParsedCoAuthor[] = [];
+  const seen = new Set<string>();
   let match: RegExpExecArray | null;
   while ((match = coAuthorRegex.exec(fullMessage)) !== null) {
     const name = match[1].trim();
-    if (name && name !== primaryAuthor) names.push(name);
+    const email = match[2].trim();
+    const noreplyMatch = email.match(/^(?:\d+\+)?([A-Za-z0-9-]+)@users\.noreply\.github\.com$/i);
+    const login = noreplyMatch ? noreplyMatch[1] : undefined;
+    if (!name || isBotAccount(login, name)) continue;
+    const dedupeKey = (login || name).toLowerCase();
+    if (name === primaryAuthor || seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    entries.push({ name, login });
   }
-  return names;
+  return entries;
 }
 
 async function fetchCommitsFromAPI(): Promise<Commit[]> {
@@ -324,19 +337,32 @@ async function fetchCommitsFromAPI(): Promise<Commit[]> {
   );
 
   const rawCommits = await response.json();
-  return rawCommits
-    .filter((item: any) => !isBotAccount(item.author?.login, item.commit?.author?.name, item.author?.type))
-    .map((item: any) => {
+  return rawCommits.map((item: any) => {
     const fullMessage = item.commit.message || '';
-    const author = item.commit.author?.name || item.author?.login || 'Contributor';
-    const authorLogin = item.author?.login || undefined;
-    const authorAvatar = item.author?.avatar_url || (authorLogin ? `https://github.com/${authorLogin}.png?size=40` : undefined);
+    const rawAuthor = item.commit.author?.name || item.author?.login || 'Contributor';
+    const rawLogin = item.author?.login || undefined;
+    const coAuthorEntries = parseCoAuthors(fullMessage, rawAuthor);
+    const isPrimaryBot = isBotAccount(rawLogin, rawAuthor, item.author?.type);
+
+    let author = rawAuthor;
+    let authorLogin = rawLogin;
+    let authorAvatar = item.author?.avatar_url || (authorLogin ? `https://github.com/${authorLogin}.png?size=40` : undefined);
+    let coAuthors = coAuthorEntries.map((entry) => entry.name);
+
+    if (isPrimaryBot && coAuthorEntries.length > 0) {
+      const leadCoAuthor = coAuthorEntries[0];
+      author = leadCoAuthor.name;
+      authorLogin = leadCoAuthor.login;
+      authorAvatar = authorLogin ? `https://github.com/${authorLogin}.png?size=40` : undefined;
+      coAuthors = coAuthorEntries.slice(1).map((entry) => entry.name);
+    }
+
     return {
       sha: item.sha.substring(0, 7),
       author,
       authorLogin,
       authorAvatar,
-      coAuthors: parseCoAuthors(fullMessage, author),
+      coAuthors,
       // Committer date preserves chronological ordering when author dates are altered or rebased.
       date: item.commit.committer?.date || item.commit.author?.date || new Date().toISOString(),
       message: fullMessage.split('\n')[0] || 'Code updates',
@@ -603,9 +629,7 @@ export function useGitHubReleases(): GitHubReleasesHookResult {
 /** Commit history data with stale-while-revalidate caching. */
 export function useGitHubCommits(): GitHubCommitsHookResult {
   // SAFETY: Static commits array fallback casting
-  const fallback = (staticCommits as Commit[] || []).filter(
-    (c) => !isBotAccount(c.authorLogin, c.author),
-  );
+  const fallback = staticCommits as Commit[];
 
   const { data, status, error, loading } = useGitHubData<Commit[]>({
     cacheKey: 'commits',

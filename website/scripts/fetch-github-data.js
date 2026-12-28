@@ -46,11 +46,65 @@ function isCacheFresh(ttlMs) {
 const AUTH_TOKEN = process.env.GITHUB_TOKEN || '';
 
 function isBotAccount(login, name, type) {
+  const cleanLogin = String(login || '').trim().toLowerCase();
+  const cleanName = String(name || '').trim().toLowerCase();
   return (
     type === 'Bot' ||
-    String(login || '').toLowerCase().endsWith('[bot]') ||
-    String(name || '').toLowerCase().endsWith('[bot]')
+    cleanLogin.endsWith('[bot]') ||
+    cleanName.endsWith('[bot]') ||
+    cleanLogin === 'copilot' ||
+    cleanName === 'copilot'
   );
+}
+
+function parseCoAuthorEntries(fullMessage, primaryAuthor) {
+  if (!fullMessage) return [];
+  const coAuthorRegex = /Co-authored-by:\s*(.+?)\s*<([^>]+)>/gi;
+  const entries = [];
+  const seen = new Set();
+  let match;
+  while ((match = coAuthorRegex.exec(fullMessage)) !== null) {
+    const name = match[1].trim();
+    const email = match[2].trim();
+    const noreplyMatch = email.match(/^(?:(\d+)\+)?([A-Za-z0-9-]+)@users\.noreply\.github\.com$/i);
+    const userId = noreplyMatch && noreplyMatch[1] ? parseInt(noreplyMatch[1], 10) : null;
+    const login = noreplyMatch ? noreplyMatch[2] : undefined;
+    if (!name || isBotAccount(login, name)) continue;
+    const dedupeKey = (login || name).toLowerCase();
+    if (name === primaryAuthor || seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    entries.push({ name, login, userId });
+  }
+  return entries;
+}
+
+function collectGitCoAuthors() {
+  const byKey = new Map();
+  try {
+    const log = execFileSync('git', ['--no-pager', 'log', '--format=%B'], {
+      cwd: path.join(__dirname, '..', '..'),
+      encoding: 'utf8',
+      maxBuffer: 20 * 1024 * 1024,
+    });
+    const re = /Co-authored-by:\s*(.+?)\s*<(?:\s*(\d+)\+)?([A-Za-z0-9-]+)@users\.noreply\.github\.com\s*>/gi;
+    let match;
+    while ((match = re.exec(log)) !== null) {
+      const name = match[1].trim();
+      const userId = match[2] ? parseInt(match[2], 10) : null;
+      const login = match[3].trim();
+      if (!login || isBotAccount(login, name)) continue;
+      const key = userId ? `id:${userId}` : `login:${login.toLowerCase()}`;
+      const prev = byKey.get(key);
+      if (prev) {
+        prev.count += 1;
+      } else {
+        byKey.set(key, { login, name, userId, count: 1 });
+      }
+    }
+  } catch (e) {
+    console.warn(`[contributors] Skipped git co-author scan: ${e.message}`);
+  }
+  return Array.from(byKey.values());
 }
 
 /** Shared HTTPS GET with optional bearer auth and JSON parsing. */
@@ -197,6 +251,45 @@ async function fetchContributors() {
       });
     }
 
+    const knownLogins = new Set(contributors.map((c) => c.login.toLowerCase()));
+    const knownIds = new Set(data.map((c) => c && c.id).filter(Boolean));
+    for (const entry of collectGitCoAuthors()) {
+      if (knownLogins.has(entry.login.toLowerCase())) continue;
+      if (entry.userId && knownIds.has(entry.userId)) continue;
+
+      let resolvedLogin = entry.login;
+      let name = customNames[resolvedLogin] || existingNames[resolvedLogin] || entry.name;
+      let avatar_url = customAvatars[resolvedLogin] || '';
+      let isHumanUser = true;
+
+      try {
+        const userProfile = await fetchJSON(`/users/${entry.login}`);
+        const profile = userProfile.data;
+        if (!profile || profile.type !== 'User' || isBotAccount(profile.login, profile.name, profile.type)) {
+          isHumanUser = false;
+        } else if (profile.id && knownIds.has(profile.id)) {
+          isHumanUser = false;
+        } else {
+          resolvedLogin = profile.login || resolvedLogin;
+          name = customNames[resolvedLogin] || existingNames[resolvedLogin] || profile.name || entry.name || resolvedLogin;
+          avatar_url = customAvatars[resolvedLogin] || profile.avatar_url || avatar_url;
+          if (profile.id) knownIds.add(profile.id);
+        }
+      } catch (err) {
+        console.warn(`[${label}] Failed to fetch co-author profile for ${entry.login}: ${err.message}`);
+      }
+
+      if (!isHumanUser || knownLogins.has(resolvedLogin.toLowerCase())) continue;
+      knownLogins.add(resolvedLogin.toLowerCase());
+      contributors.push({
+        login: resolvedLogin,
+        name: name || resolvedLogin,
+        avatar_url: avatar_url || `https://github.com/${resolvedLogin}.png?size=96`,
+        html_url: customUrls[resolvedLogin] || `https://github.com/${resolvedLogin}`,
+        contributions: entry.count,
+      });
+    }
+
     safeWrite(filePath, contributors, label);
   } catch (e) {
     console.warn(`[${label}] Fetch failed: ${e.message}`);
@@ -280,25 +373,31 @@ async function fetchCommits() {
 
     const { data: rawCommits } = await fetchJSON('/repos/spike0en/nothing_archive/commits?per_page=100');
 
-    const commits = rawCommits
-      .filter((item) => !isBotAccount(item.author?.login, item.commit?.author?.name, item.author?.type))
-      .map((item) => {
+    const commits = rawCommits.map((item) => {
       const fullMessage = item.commit.message || '';
-      const author = item.commit.author?.name || item.author?.login || 'Contributor';
-      const authorLogin = item.author?.login || undefined;
-      const authorAvatar =
+      const rawAuthor = item.commit.author?.name || item.author?.login || 'Contributor';
+      const rawLogin = item.author?.login || undefined;
+      const coAuthorEntries = parseCoAuthorEntries(fullMessage, rawAuthor);
+      const isPrimaryBot = isBotAccount(rawLogin, rawAuthor, item.author?.type);
+
+      let author = rawAuthor;
+      let authorLogin = rawLogin;
+      let authorAvatar =
         (authorLogin && customAvatars[authorLogin]) ||
         customAvatars[author] ||
         item.author?.avatar_url ||
         (authorLogin ? `https://github.com/${authorLogin}.png?size=40` : undefined);
+      let coAuthors = coAuthorEntries.map((entry) => entry.name);
 
-      // Extract co-author names from commit message trailers
-      const coAuthors = [];
-      const coAuthorRegex = /Co-authored-by:\s*(.+?)\s*<[^>]*>/gi;
-      let match;
-      while ((match = coAuthorRegex.exec(fullMessage)) !== null) {
-        const name = match[1].trim();
-        if (name && name !== author) coAuthors.push(name);
+      if (isPrimaryBot && coAuthorEntries.length > 0) {
+        const leadCoAuthor = coAuthorEntries[0];
+        author = leadCoAuthor.name;
+        authorLogin = leadCoAuthor.login;
+        authorAvatar =
+          (authorLogin && customAvatars[authorLogin]) ||
+          customAvatars[author] ||
+          (authorLogin ? `https://github.com/${authorLogin}.png?size=40` : undefined);
+        coAuthors = coAuthorEntries.slice(1).map((entry) => entry.name);
       }
 
       return {
