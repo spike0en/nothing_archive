@@ -143,7 +143,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          PRS_JSON=$(gh pr list --state open --limit 100 --json number,headRefName --jq '[.[] | select(.headRefName | startswith("showcase/add-"))]')
+          PRS_JSON=$(gh pr list -R "${{ github.repository }}" --state open --limit 100 --json number,headRefName --jq '[.[] | select(.headRefName | startswith("showcase/add-"))]')
           COUNT=$(printf '%s' "$PRS_JSON" | jq 'length')
           echo "Open showcase PR count: $COUNT"
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
