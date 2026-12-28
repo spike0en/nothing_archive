@@ -1,27 +1,19 @@
 import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import Link from '@docusaurus/Link';
 import clsx from 'clsx';
-import firmwareRaw from '../data/firmware-index.json';
+import firmwareRaw from '../data/firmware-filter-index.json';
 import devicesRaw from '../data/devices-metadata.json';
 import { usePinnedDevice } from '../utils/usePinnedDevice';
 import CustomSelect, { type CustomSelectOption } from './CustomSelect';
 import styles from './FirmwareFilterBar.module.css';
 
-interface FirmwareLink {
-  label: string;
-  url: string;
-}
-
 interface FirmwareBuild {
   osVersion: string;
   osMajor: string;
   buildTag: string;
-  changelogPath: string | null;
   regions: string[];
   hasFullOta: boolean;
-  fullLinks: FirmwareLink[];
-  deltaCount: number;
-  releaseUrl: string | null;
+  fullLinkLabels: string[];
 }
 
 interface FirmwareDevice {
@@ -194,7 +186,7 @@ export default function FirmwareFilterBar(): React.JSX.Element {
             b.osVersion,
             b.buildTag,
             b.regions.join(' '),
-            b.fullLinks.map((l) => l.label).join(' '),
+            b.fullLinkLabels.join(' '),
           ]
             .join(' ')
             .toLowerCase(),

@@ -4,6 +4,7 @@ const path = require('node:path');
 const FW_PATH = path.join(__dirname, '..', 'docs', 'firmware.md');
 const DEVICES_PATH = path.join(__dirname, '..', 'src', 'data', 'devices-metadata.json');
 const OUT_PATH = path.join(__dirname, '..', 'src', 'data', 'firmware-index.json');
+const FILTER_OUT_PATH = path.join(__dirname, '..', 'src', 'data', 'firmware-filter-index.json');
 
 function extractLinks(cell) {
   const links = [];
@@ -157,10 +158,26 @@ function parseFirmware() {
     generatedAt: new Date().toISOString(),
     devices,
   };
+  const filterPayload = {
+    generatedAt: payload.generatedAt,
+    devices: devices.map((dev) => ({
+      folder: dev.folder,
+      name: dev.name,
+      builds: dev.builds.map((b) => ({
+        osVersion: b.osVersion,
+        osMajor: b.osMajor,
+        buildTag: b.buildTag,
+        regions: b.regions,
+        hasFullOta: b.hasFullOta,
+        fullLinkLabels: b.fullLinks.map((l) => l.label),
+      })),
+    })),
+  };
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(payload));
+  fs.writeFileSync(FILTER_OUT_PATH, JSON.stringify(filterPayload));
   const totalBuilds = devices.reduce((sum, d) => sum + d.builds.length, 0);
-  console.log(`[parse-firmware] Wrote ${devices.length} devices (${totalBuilds} builds) to firmware-index.json.`);
+  console.log(`[parse-firmware] Wrote ${devices.length} devices (${totalBuilds} builds) to firmware-index.json and firmware-filter-index.json.`);
 }
 
 parseFirmware();
