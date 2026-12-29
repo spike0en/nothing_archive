@@ -26,7 +26,7 @@ exclude_path = [
 
 exclude = [
   # Docusaurus internal routes (validated by `npm run build`)
-  "^file://.*/website/(docs|showcase)",
+  "^file://.*/website/(docs|showcase|compare)",
 
   # Nothing storefronts return 403 to Lychee's TLS client;
   # scripts/fix-dead-links.mjs checks Nothing product pages via Node fetch
