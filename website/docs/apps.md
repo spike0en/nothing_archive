@@ -362,7 +362,6 @@ Dynamic wallpapers and visual enhancements to customize your device's interface.
 | [init /space](https://github.com/rKyzen/Essential_Space_Lite) | rKyzen | Essential Space port for all devices with screenshots, notes, and voice memos |
 | [N-Studio](https://github.com/ImSteazyyy/icon-formatter) | ImSteazyyy | Icon formatter for Android that restyles app icons into one Lucent plate style, then installs the pack in Nothing Launcher through Shizuku |
 | [Nothing Dashcam](https://github.com/amitskamboj/nothing-dashcam) | amitskamboj | Dashcam app for Nothing Phone (2) with support for loop recording, impact detection, call pause/resume, GPS overlay and MediaStore output |
-| [Nothing Firmware](https://play.google.com/store/apps/details?id=com.techiboy.nothingfirmware) | TechiBoy Studios | Track Nothing OS updates, firmware builds, and app changelogs |
 | [Nothing IconGen](https://github.com/linuxct/nothing-icongen) | linuxct | Generate and install translucent Nothing OS 5.0-style icon packs with automatic theme refresh |
 | [NothingLand](https://github.com/TheGlitchh/NothingLand) | TheGlitchh | Dynamic Island-style notification and media overlay for Nothing OS |
 | [NothingQuickTools](https://github.com/DylanAkp/NothingQuickTools) | DylanAkp | Quick tiles for Phone (2) |
