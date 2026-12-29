@@ -16,6 +16,18 @@ echo "Detected $DETECTED_CORES CPU cores, using $CORES cores for parallel proces
 ARIA2C_CONNECTIONS=16
 COMPRESSION_THREADS=$CORES
 
+# Prevent OOM on high-core hosts: zstd at window_log 25 needs ~512 MiB per worker.
+if [ -r /proc/meminfo ]; then
+    AVAIL_MIB=$(awk '/^MemAvailable:/ { printf "%d", $2 / 1024 }' /proc/meminfo)
+    if [[ "$AVAIL_MIB" =~ ^[0-9]+$ ]] && [ "$AVAIL_MIB" -gt 0 ]; then
+        RAM_LIMITED_THREADS=$((AVAIL_MIB / 512))
+        [ "$RAM_LIMITED_THREADS" -lt 1 ] && RAM_LIMITED_THREADS=1
+        if [ "$COMPRESSION_THREADS" -gt "$RAM_LIMITED_THREADS" ]; then
+            COMPRESSION_THREADS=$RAM_LIMITED_THREADS
+        fi
+    fi
+fi
+
 echo "Thread allocation - ARIA2C: $ARIA2C_CONNECTIONS, EXTRACT: $CORES, ZSTD: $COMPRESSION_THREADS"
 
 OTA_EXTRACTOR_MANIFEST="$ORIGINAL_DIR/tools/ota_extractor/Cargo.toml"
@@ -72,7 +84,7 @@ download_with_aria2c() {
     local url="$1"
     local out="${2:-ota.zip}"
     echo "Downloading with aria2c using $ARIA2C_CONNECTIONS connections: $url -> $out"
-    if ! aria2c -x$ARIA2C_CONNECTIONS -s$ARIA2C_CONNECTIONS --max-tries=5 --retry-wait=5 --summary-interval=0 "$url" -o "$out"; then
+    if ! aria2c -x$ARIA2C_CONNECTIONS -s$ARIA2C_CONNECTIONS --min-split-size=16M --connect-timeout=30 --timeout=60 --max-tries=5 --retry-wait=5 --summary-interval=0 "$url" -o "$out"; then
         echo "aria2c download failed. Cleaning up and falling back to curl..."
         rm -f "$out" "${out}.aria2"
         if ! curl --retry 3 --retry-delay 5 -fL -o "$out" "$url"; then

@@ -22,6 +22,7 @@ on:
         options:
           - self-hosted
           - self-hosted-x64
+          - self-hosted-arm64
           - github
       run_maximize_github_runner_space:
         description: 'Run maximize-github-runner-space? (GitHub runner only)'
@@ -40,7 +41,53 @@ on:
         default: false
 
 jobs:
+  pick-runner:
+    if: inputs.runner_type == 'self-hosted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      runs_on: ${{ steps.resolve.outputs.runs_on }}
+    steps:
+      - name: Prefer Idle X64 Self-Hosted Runner
+        id: resolve
+        env:
+          RUNNERS_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          CHOSEN='["self-hosted", "Linux"]'
+
+          if [ -z "${RUNNERS_TOKEN:-}" ]; then
+            echo "RUNNERS_READ_TOKEN is not set; using default self-hosted pool."
+          else
+            RESP=$(curl -sS --connect-timeout 10 --max-time 20 -w "\n%{http_code}" \
+              -H "Authorization: Bearer $RUNNERS_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runners?per_page=100" 2>&1 || true)
+            HTTP_CODE=$(printf '%s\n' "$RESP" | tail -n1)
+            RUNNERS_JSON=$(printf '%s\n' "$RESP" | sed '$d')
+            if [[ "$HTTP_CODE" =~ ^[0-9]+$ ]] && [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              X64_IDLE=$(printf '%s' "$RUNNERS_JSON" | jq '[(.runners // [])[] | select(.status == "online" and (.busy | not) and any(.labels[]; .name == "X64"))] | length' 2>/dev/null || echo 0)
+              ARM64_IDLE=$(printf '%s' "$RUNNERS_JSON" | jq '[(.runners // [])[] | select(.status == "online" and (.busy | not) and any(.labels[]; .name == "ARM64"))] | length' 2>/dev/null || echo 0)
+              echo "Idle self-hosted runners - X64: ${X64_IDLE}, ARM64: ${ARM64_IDLE}"
+              if [ "$X64_IDLE" -gt 0 ]; then
+                CHOSEN='["self-hosted", "Linux", "X64"]'
+              elif [ "$ARM64_IDLE" -gt 0 ]; then
+                CHOSEN='["self-hosted", "Linux", "ARM64"]'
+              fi
+            else
+              ERR_MSG=$(printf '%s' "$RUNNERS_JSON" | jq -r '.message // empty' 2>/dev/null || printf '%s' "$RUNNERS_JSON" | head -c 200)
+              echo "Failed to query /actions/runners (HTTP ${HTTP_CODE:-err}: ${ERR_MSG:-unknown}); falling back to default self-hosted pool."
+            fi
+          fi
+
+          echo "Selected runs-on: ${CHOSEN}"
+          echo "runs_on=${CHOSEN}" >> "$GITHUB_OUTPUT"
+
   dump:
+    needs: pick-runner
+    if: ${{ always() && (needs.pick-runner.result == 'success' || needs.pick-runner.result == 'skipped') }}
     permissions:
       contents: write
       pull-requests: write
@@ -49,9 +96,11 @@ jobs:
       ${{
         inputs.runner_type == 'self-hosted-x64'
         && fromJSON('["self-hosted", "Linux", "X64"]')
-        || inputs.runner_type == 'self-hosted'
-        && fromJSON('["self-hosted", "Linux"]')
-        || 'ubuntu-latest'
+        || inputs.runner_type == 'self-hosted-arm64'
+        && fromJSON('["self-hosted", "Linux", "ARM64"]')
+        || inputs.runner_type == 'github'
+        && 'ubuntu-latest'
+        || fromJSON(needs.pick-runner.outputs.runs_on || '["self-hosted", "Linux"]')
       }}
 
     steps:
@@ -118,118 +167,14 @@ jobs:
           read -r -a URL_LIST <<< "$CLEAN_URLS"
           ./scripts/dump.sh "${URL_LIST[@]}"
 
-      - name: Create Release & Upload Assets in Parallel
+      - name: Create Release & Upload Assets
         if: ${{ !inputs.dry_run }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ steps.dump.outputs.release_tag }}
           RELEASE_NAME: ${{ steps.dump.outputs.release_name }}
           RELEASE_BODY: ${{ steps.dump.outputs.body }}
-        run: |
-          set -euo pipefail
-          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/releases"
-          PAYLOAD=$(jq -n \
-            --arg tag "$RELEASE_TAG" \
-            --arg target "$GITHUB_SHA" \
-            --arg name "$RELEASE_NAME" \
-            --arg body "$RELEASE_BODY" \
-            '{tag_name: $tag, target_commitish: $target, name: $name, body: $body}')
-
-          RESP=$(curl -sS -w "\n%{http_code}" -X POST "$API" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            -d "$PAYLOAD")
-          CODE=$(printf '%s\n' "$RESP" | tail -n1)
-          BODY_JSON=$(printf '%s\n' "$RESP" | sed '$d')
-
-          if [ "$CODE" = "422" ]; then
-            echo "Release for tag '$RELEASE_TAG' already exists; fetching existing release..."
-            BODY_JSON=$(curl -fsSL "${API}/tags/${RELEASE_TAG}" \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28")
-            EXISTING_RELEASE_ID=$(printf '%s' "$BODY_JSON" | jq -r '.id')
-            PATCH_PAYLOAD=$(jq -n --arg name "$RELEASE_NAME" --arg body "$RELEASE_BODY" '{name: $name, body: $body}')
-            BODY_JSON=$(curl -fsSL -X PATCH "${API}/${EXISTING_RELEASE_ID}" \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H "Accept: application/vnd.github+json" \
-              -H "X-GitHub-Api-Version: 2022-11-28" \
-              -d "$PATCH_PAYLOAD")
-          elif [ "$CODE" -lt 200 ] || [ "$CODE" -ge 300 ]; then
-            echo "Failed to create release (HTTP $CODE): $BODY_JSON" >&2
-            exit 1
-          fi
-
-          UPLOAD_URL=$(printf '%s' "$BODY_JSON" | jq -r '.upload_url' | sed 's/{?name,label}$//')
-          RELEASE_ID=$(printf '%s' "$BODY_JSON" | jq -r '.id')
-          if [ -z "$UPLOAD_URL" ] || [ "$UPLOAD_URL" = "null" ]; then
-            echo "Missing upload_url in release response" >&2
-            exit 1
-          fi
-
-          EXISTING_ASSETS=$(curl -fsSL "${API}/${RELEASE_ID}/assets" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json")
-
-          upload_one() {
-            local file="$1"
-            local name
-            name="$(basename "$file")"
-            local existing_id
-            existing_id=$(printf '%s' "$EXISTING_ASSETS" | jq -r --arg n "$name" '.[] | select(.name == $n) | .id' | head -n1)
-            if [ -n "$existing_id" ]; then
-              curl -fsSL -X DELETE "${API}/assets/${existing_id}" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Accept: application/vnd.github+json" >/dev/null || true
-            fi
-            local enc_name
-            enc_name=$(jq -rn --arg s "$name" '$s|@uri')
-            for attempt in 1 2 3; do
-              echo "[upload] $name (attempt $attempt)..."
-              if curl -fsS --connect-timeout 30 --max-time 1800 \
-                -X POST "${UPLOAD_URL}?name=${enc_name}" \
-                -H "Authorization: Bearer $GH_TOKEN" \
-                -H "Accept: application/vnd.github+json" \
-                -H "Content-Type: application/octet-stream" \
-                --upload-file "${file}" >/dev/null; then
-                echo "[upload] Done: $name"
-                return 0
-              fi
-              echo "[upload] Retry $attempt failed for $name" >&2
-              sleep $((attempt * 5))
-            done
-            echo "[upload] Failed after 3 attempts: $name" >&2
-            return 1
-          }
-
-          mapfile -t ASSETS < <(ls -1S out/* 2>/dev/null || true)
-          if [ ${#ASSETS[@]} -eq 0 ]; then
-            echo "No release assets found in out/" >&2
-            exit 1
-          fi
-
-          MAX_PAR=4
-          PIDS=()
-          FAILED=0
-          for asset in "${ASSETS[@]}"; do
-            upload_one "$asset" &
-            PIDS+=($!)
-            while [ "$(jobs -rp | wc -l)" -ge "$MAX_PAR" ]; do
-              sleep 0.5
-            done
-          done
-
-          for pid in "${PIDS[@]}"; do
-            if ! wait "$pid"; then
-              FAILED=1
-            fi
-          done
-
-          if [ "$FAILED" -ne 0 ]; then
-            echo "One or more asset uploads failed." >&2
-            exit 1
-          fi
+        run: ./scripts/upload-release.sh
 
       - name: Upload dry-run hash manifest
         if: ${{ inputs.dry_run }}
