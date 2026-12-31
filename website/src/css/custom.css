@@ -1222,9 +1222,8 @@ article h3 {
   }
 }
 
-/* Screen reader & Algolia search context utility classes */
+/* Screen reader utility class */
 
-.algolia-search-context,
 .sr-only {
   position: absolute !important;
   width: 1px !important;
