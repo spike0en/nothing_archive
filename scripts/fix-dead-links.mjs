@@ -7,6 +7,7 @@ const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const REQUEST_TIMEOUT_MS = 15000;
 const WAYBACK_DELAY_MS = 3000;
+const PLAY_STORE_REGIONS = ['US', 'GB', 'IN', 'DE', 'JP'];
 let lastWaybackFetchAt = 0;
 
 const DEVICES_PATH = 'website/docs/devices.md';
@@ -210,25 +211,59 @@ async function recheckTransientUrl(url, token) {
   }
 }
 
-async function filterResolvedTransientErrors(reviewItems, token) {
+function toReviewItem(file, entry) {
+  return {
+    file,
+    url: entry.url,
+    status: formatErrorStatus(entry),
+    transient: isTransientStatus(entry),
+    playStore404: isPlayStoreUrl(entry.url) && entry?.status?.code === 404,
+  };
+}
+
+async function filterResolvedReviewErrors(reviewItems, token, checkPlayStoreUrl) {
+  const playIndices = [];
   const transientIndices = [];
   for (let i = 0; i < reviewItems.length; i++) {
-    if (reviewItems[i].transient) transientIndices.push(i);
-  }
-  if (transientIndices.length === 0) return reviewItems;
-
-  await sleep(2000);
-  const recovered = await runPool(transientIndices, 4, (idx) =>
-    recheckTransientUrl(reviewItems[idx].url, token),
-  );
-  const recoveredIndices = new Set();
-  for (let i = 0; i < transientIndices.length; i++) {
-    const idx = transientIndices[i];
-    if (recovered[i]) {
-      console.error(`[recheck] Transient error recovered (${reviewItems[idx].url})`);
-      recoveredIndices.add(idx);
+    if (reviewItems[i].playStore404) {
+      playIndices.push(i);
+    } else if (reviewItems[i].transient) {
+      transientIndices.push(i);
     }
   }
+  if (playIndices.length === 0 && transientIndices.length === 0) return reviewItems;
+
+  const recoveredIndices = new Set();
+
+  if (playIndices.length > 0) {
+    const playResults = await runPool(playIndices, 4, (idx) =>
+      checkPlayStoreUrl(reviewItems[idx].url),
+    );
+    for (let i = 0; i < playIndices.length; i++) {
+      const idx = playIndices[i];
+      if (playResults[i] === 'ok') {
+        console.error(
+          `[recheck] Play Store listing is live in another region (${reviewItems[idx].url})`,
+        );
+        recoveredIndices.add(idx);
+      }
+    }
+  }
+
+  if (transientIndices.length > 0) {
+    await sleep(2000);
+    const recovered = await runPool(transientIndices, 4, (idx) =>
+      recheckTransientUrl(reviewItems[idx].url, token),
+    );
+    for (let i = 0; i < transientIndices.length; i++) {
+      const idx = transientIndices[i];
+      if (recovered[i]) {
+        console.error(`[recheck] Transient error recovered (${reviewItems[idx].url})`);
+        recoveredIndices.add(idx);
+      }
+    }
+  }
+
   return reviewItems.filter((_, idx) => !recoveredIndices.has(idx));
 }
 
@@ -343,20 +378,48 @@ function createGithubChecker(token) {
   };
 }
 
-async function checkPlayStoreUrl(url) {
-  try {
-    const { resp, cleanup } = await fetchWithTimeout(url, { redirect: 'follow' });
+function createPlayStoreChecker() {
+  const cache = new Map();
+
+  return function checkPlayStoreUrl(rawUrl) {
+    let parsed;
     try {
-      await resp.body?.cancel().catch(() => {});
-      if (resp.status === 404) return 'not_found';
-      if (resp.status === 200) return 'ok';
-      return 'unknown';
-    } finally {
-      cleanup();
+      parsed = new URL(rawUrl);
+    } catch {
+      return Promise.resolve('unknown');
     }
-  } catch {
-    return 'unknown';
-  }
+    const pkgId = parsed.searchParams.get('id');
+    if (!pkgId) return Promise.resolve('unknown');
+
+    if (cache.has(pkgId)) return cache.get(pkgId);
+
+    // Google Play returns HTTP 404 when a listing is unavailable in the caller region.
+    const promise = (async () => {
+      let sawUnknown = false;
+      for (const gl of PLAY_STORE_REGIONS) {
+        const probeUrl = new URL(parsed.toString());
+        probeUrl.searchParams.set('gl', gl);
+        try {
+          const { resp, cleanup } = await fetchWithTimeout(probeUrl.toString(), {
+            redirect: 'follow',
+          });
+          try {
+            await resp.body?.cancel().catch(() => {});
+            if (resp.status === 200) return 'ok';
+            if (resp.status !== 404) sawUnknown = true;
+          } finally {
+            cleanup();
+          }
+        } catch {
+          sawUnknown = true;
+        }
+      }
+      return sawUnknown ? 'unknown' : 'not_found';
+    })();
+
+    cache.set(pkgId, promise);
+    return promise;
+  };
 }
 
 function extractTitle(html) {
@@ -591,12 +654,7 @@ async function processDevicesFile(rootDir, lycheeErrors, suggestions, state, dry
 
   for (const err of lycheeErrors) {
     if (!handledUrls.has(err.url)) {
-      state.needsReview.push({
-        file: DEVICES_PATH,
-        url: err.url,
-        status: formatErrorStatus(err),
-        transient: isTransientStatus(err),
-      });
+      state.needsReview.push(toReviewItem(DEVICES_PATH, err));
     }
   }
 
@@ -613,6 +671,7 @@ async function processCatalogFile(
   relPath,
   lycheeErrors,
   checkGithubRepo,
+  checkPlayStoreUrl,
   showcaseSlugs,
   state,
   dryRun,
@@ -653,7 +712,8 @@ async function processCatalogFile(
     const repoUrl = repoTagMatch && isDeadLycheeError(err) ? repoTagMatch[1] : null;
     const repoGh = repoUrl ? parseGithubRepoUrl(repoUrl) : null;
     const primaryGh = parseGithubRepoUrl(primaryUrl);
-    const checkPlay = isPlayStoreUrl(primaryUrl) && err?.status?.code === 404;
+    const checkPlay =
+      isPlayStoreUrl(primaryUrl) && (err?.status?.code === 404 || err?.status?.code === 410);
 
     if (repoGh || primaryGh || checkPlay) {
       targets.push({
@@ -670,6 +730,22 @@ async function processCatalogFile(
   }
 
   const checked = await runPool(targets, 4, async (target) => {
+    if (target.checkPlay) {
+      const playStatus = await checkPlayStoreUrl(target.primaryUrl);
+      if (playStatus === 'ok') {
+        return { ...target, action: 'play_store_ok', playStatus };
+      }
+      if (playStatus !== 'not_found') {
+        return { ...target, action: 'none', playStatus };
+      }
+      if (target.repoGh) {
+        const repoGhCheck = await checkGithubRepo(target.repoGh.owner, target.repoGh.repo);
+        if (repoGhCheck.status === 'ok') {
+          return { ...target, action: 'switch_to_repo', ghCheck: repoGhCheck };
+        }
+      }
+      return { ...target, action: 'play_store', playStatus };
+    }
     if (target.repoGh) {
       const repoGhCheck = await checkGithubRepo(target.repoGh.owner, target.repoGh.repo);
       if (repoGhCheck.status === 'ok') {
@@ -679,10 +755,6 @@ async function processCatalogFile(
     if (target.primaryGh) {
       const primaryGhCheck = await checkGithubRepo(target.primaryGh.owner, target.primaryGh.repo);
       return { ...target, action: 'primary_github', ghCheck: primaryGhCheck };
-    }
-    if (target.checkPlay) {
-      const playStatus = await checkPlayStoreUrl(target.primaryUrl);
-      return { ...target, action: 'play_store', playStatus };
     }
     return { ...target, action: 'none' };
   });
@@ -763,7 +835,14 @@ async function processCatalogFile(
       }
     }
 
-    // Case 3: Primary link is a Google Play listing with confirmed 404.
+    // Case 3: Primary link is a Google Play listing.
+    if (target.action === 'play_store_ok') {
+      console.error(`[play-store] Listing is live in another region (${primaryUrl})`);
+      handledUrls.add(primaryUrl);
+      nextLines.push(line);
+      continue;
+    }
+
     if (target.action === 'play_store' && target.playStatus === 'not_found') {
       changed = true;
       handledUrls.add(primaryUrl);
@@ -785,12 +864,7 @@ async function processCatalogFile(
 
   for (const err of lycheeErrors) {
     if (!handledUrls.has(err.url)) {
-      state.needsReview.push({
-        file: relPath,
-        url: err.url,
-        status: formatErrorStatus(err),
-        transient: isTransientStatus(err),
-      });
+      state.needsReview.push(toReviewItem(relPath, err));
     }
   }
 
@@ -893,12 +967,7 @@ async function processGuidesFile(rootDir, lycheeErrors, checkGithubRepo, state, 
 
   for (const err of lycheeErrors) {
     if (!handledUrls.has(err.url)) {
-      state.needsReview.push({
-        file: GUIDES_PATH,
-        url: err.url,
-        status: formatErrorStatus(err),
-        transient: isTransientStatus(err),
-      });
+      state.needsReview.push(toReviewItem(GUIDES_PATH, err));
     }
   }
 
@@ -1012,6 +1081,7 @@ async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN || '';
   const checkGithubRepo = createGithubChecker(token);
+  const checkPlayStoreUrl = createPlayStoreChecker();
   const showcaseSlugs = loadShowcaseConfigSlugs(opts.rootDir);
 
   let report = null;
@@ -1058,6 +1128,7 @@ async function main() {
       catalogPath,
       errorsByFile.get(catalogPath) ?? [],
       checkGithubRepo,
+      checkPlayStoreUrl,
       showcaseSlugs,
       state,
       opts.dryRun,
@@ -1076,16 +1147,11 @@ async function main() {
 
   for (const [relPath, entries] of errorsByFile.entries()) {
     for (const entry of entries) {
-      state.needsReview.push({
-        file: relPath,
-        url: entry.url,
-        status: formatErrorStatus(entry),
-        transient: isTransientStatus(entry),
-      });
+      state.needsReview.push(toReviewItem(relPath, entry));
     }
   }
 
-  state.needsReview = await filterResolvedTransientErrors(state.needsReview, token);
+  state.needsReview = await filterResolvedReviewErrors(state.needsReview, token, checkPlayStoreUrl);
 
   const summary = buildSummaryMarkdown(report, state, opts.dryRun);
   if (opts.summaryPath) {
