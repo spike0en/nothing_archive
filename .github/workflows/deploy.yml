@@ -124,6 +124,7 @@ jobs:
           BASE_URL: ${{ vars.BASE_URL }}
           SHOWCASE_SUBMIT_ENDPOINT: ${{ vars.SHOWCASE_SUBMIT_ENDPOINT }}
           SHOWCASE_TURNSTILE_SITE_KEY: ${{ vars.SHOWCASE_TURNSTILE_SITE_KEY }}
+          STATS_ENDPOINT: ${{ vars.STATS_ENDPOINT }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
