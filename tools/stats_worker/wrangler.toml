@@ -1,0 +1,16 @@
+name = "nothing-archive-stats"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["35 18 * * *"]
+
+[[d1_databases]]
+binding = "STATS_DB"
+database_name = "nothing-archive-stats"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[vars]
+ALLOWED_ORIGINS = "https://nothingarchive.tech,https://spike0en.github.io"
+MAX_DAILY_PATHS = "500"
+MAX_DAILY_SECTIONS = "500"

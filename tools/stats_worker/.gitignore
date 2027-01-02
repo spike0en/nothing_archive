@@ -1,0 +1,6 @@
+.wrangler/
+.dev.vars
+node_modules/
+wrangler.local.toml
+stats-backup*.json
+restore.sql
