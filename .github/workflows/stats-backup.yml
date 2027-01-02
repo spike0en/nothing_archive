@@ -1,0 +1,114 @@
+name: Backup Website Stats
+
+on:
+  schedule:
+    # Weekly on Monday at 00:30 IST (Sunday 19:00 UTC)
+    - cron: '0 19 * * 0'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: stats-backup
+  cancel-in-progress: false
+
+jobs:
+  pick-runner:
+    if: github.repository == 'spike0en/nothing_archive'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      runs_on: ${{ steps.resolve.outputs.runs_on }}
+    steps:
+      - name: Prefer Online Idle Self-Hosted Runner
+        id: resolve
+        env:
+          RUNNERS_TOKEN: ${{ secrets.RUNNERS_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          CHOSEN='"ubuntu-latest"'
+
+          if [ -z "${RUNNERS_TOKEN:-}" ]; then
+            echo "RUNNERS_READ_TOKEN is not set; using ubuntu-latest."
+          else
+            CURL_CFG=$(mktemp)
+            trap 'rm -f "$CURL_CFG"' EXIT
+            chmod 600 "$CURL_CFG"
+            printf 'header = "Authorization: Bearer %s"\n' "$RUNNERS_TOKEN" > "$CURL_CFG"
+
+            RESP=$(curl -sS --connect-timeout 10 --max-time 20 -w "\n%{http_code}" \
+              --config "$CURL_CFG" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runners?per_page=100" 2>&1 || true)
+            HTTP_CODE=$(printf '%s\n' "$RESP" | tail -n1)
+            RUNNERS_JSON=$(printf '%s\n' "$RESP" | sed '$d')
+
+            if [[ "$HTTP_CODE" =~ ^[0-9]+$ ]] && [ "$HTTP_CODE" -ge 200 ] && [ "$HTTP_CODE" -lt 300 ]; then
+              IDLE_SELF_HOSTED=$(printf '%s' "$RUNNERS_JSON" | jq '[(.runners // [])[] | select(.status == "online" and (.busy | not) and any(.labels[]; .name == "self-hosted"))] | length' 2>/dev/null || echo 0)
+              echo "Online idle self-hosted runners: ${IDLE_SELF_HOSTED}"
+              if [ "$IDLE_SELF_HOSTED" -gt 0 ]; then
+                CHOSEN='["self-hosted", "Linux"]'
+              fi
+            else
+              echo "Runner lookup returned HTTP ${HTTP_CODE:-err}; falling back to ubuntu-latest."
+            fi
+          fi
+
+          echo "Selected runs-on: ${CHOSEN}"
+          echo "runs_on=${CHOSEN}" >> "$GITHUB_OUTPUT"
+
+  backup:
+    needs: pick-runner
+    if: github.repository == 'spike0en/nothing_archive'
+    runs-on: ${{ fromJSON(needs.pick-runner.outputs.runs_on) }}
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Export Zero-PII Stats Snapshot
+        id: export
+        env:
+          STATS_ENDPOINT: ${{ vars.STATS_ENDPOINT }}
+          STATS_BACKUP_TOKEN: ${{ secrets.STATS_BACKUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STATS_ENDPOINT:-}" ]; then
+            echo "::error::STATS_ENDPOINT repository variable is not set."
+            exit 1
+          fi
+          if [ -z "${STATS_BACKUP_TOKEN:-}" ]; then
+            echo "::error::STATS_BACKUP_TOKEN repository secret is not set."
+            exit 1
+          fi
+
+          ENDPOINT="${STATS_ENDPOINT%/}"
+          STAMP=$(TZ=Asia/Kolkata date +%Y-%m-%d)
+          OUT_FILE="${RUNNER_TEMP}/stats-backup-${STAMP}.json"
+          CURL_CFG=$(mktemp)
+          trap 'rm -f "$CURL_CFG"' EXIT
+          chmod 600 "$CURL_CFG"
+          printf 'header = "Authorization: Bearer %s"\n' "$STATS_BACKUP_TOKEN" > "$CURL_CFG"
+
+          curl --silent --show-error --fail --connect-timeout 15 --max-time 30 \
+            --config "$CURL_CFG" \
+            -H "Accept: application/json" \
+            "${ENDPOINT}/v1/export" \
+            -o "$OUT_FILE"
+
+          jq -e '.schemaVersion and (.tables.daily_totals | type == "array") and (.tables.daily_pages | type == "array") and (.tables.daily_sections | type == "array")' "$OUT_FILE" > /dev/null
+
+          DAYS=$(jq '.tables.daily_totals | length' "$OUT_FILE")
+          PAGES=$(jq '.tables.daily_pages | length' "$OUT_FILE")
+          SECTIONS=$(jq '.tables.daily_sections | length' "$OUT_FILE")
+          echo "Exported stats snapshot (${STAMP} IST): ${DAYS} days, ${PAGES} page rows, ${SECTIONS} section rows."
+          echo "file=${OUT_FILE}" >> "$GITHUB_OUTPUT"
+          echo "name=stats-backup-${STAMP}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Backup Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.export.outputs.name }}
+          path: ${{ steps.export.outputs.file }}
+          retention-days: 90
+          if-no-files-found: error
