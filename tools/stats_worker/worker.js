@@ -17,7 +17,7 @@ const SUMMARY_TIMEZONE = 'Asia/Kolkata';
 
 const PATH_RE = /^\/[a-zA-Z0-9/_.-]*$/;
 const SECTION_RE = /^[a-z0-9_-]{1,64}$/;
-const BOT_UA_RE = /(?:bot|crawl|spider|slurp|curl|wget|python-requests|go-http-client|headless|playwright|puppeteer|phantom|lighthouse|ahrefs|semrush|bytespider|gptbot|claudebot|bingpreview|facebookexternalhit)/i;
+const BOT_UA_RE = /(?:\bbot\b|(?:google|bing|yandex|duckduck|baidu|apple|ahrefs|semrush|byte|gpt|claude|discord|slack|telegram|whatsapp|twitter|linkedin|petal|mj12|dot|sezn|sogou|exa|amazon|meta|oai-search|anthropic|perplexity|cc)bot|crawl|spider|slurp|curl|wget|python-requests|go-http-client|headless|playwright|puppeteer|phantom|lighthouse|bingpreview|facebookexternalhit)/i;
 
 // Keep recent IST day salts in isolate memory to avoid a D1 read on every pulse.
 const saltCache = new Map();
@@ -316,11 +316,23 @@ async function handlePulse(request, url, env, cors, ctx) {
   }
 
   const visitorHash = await sha256Hex(`${dailySalt}:${ip}:${ua}`);
-  const pathHash = await sha256Hex(`${path}\0${section || ''}`);
+  const pageHash = await sha256Hex(path);
+  const sectionHash = section ? await sha256Hex(`${path}\0${section}`) : null;
 
-  const pvKey = new Request(`https://stats-pv.internal/${day}/${visitorHash}/${pathHash}`);
-  const pvHit = await cacheMatchSafe(cache, pvKey);
-  if (pvHit) {
+  const pagePvKey = new Request(`https://stats-pv.internal/${day}/${visitorHash}/${pageHash}`);
+  const secPvKey = sectionHash
+    ? new Request(`https://stats-sec.internal/${day}/${visitorHash}/${sectionHash}`)
+    : null;
+
+  const [pagePvHit, secPvHit] = await Promise.all([
+    cacheMatchSafe(cache, pagePvKey),
+    secPvKey ? cacheMatchSafe(cache, secPvKey) : Promise.resolve(null),
+  ]);
+
+  const recordPage = !pagePvHit;
+  const recordSection = Boolean(section && !secPvHit);
+
+  if (!recordPage && !recordSection) {
     if (includeSummary) {
       return handleSummary(url, env, cors, ctx);
     }
@@ -328,14 +340,17 @@ async function handlePulse(request, url, env, cors, ctx) {
   }
 
   const seenKey = new Request(`https://stats-seen.internal/${day}/${visitorHash}`);
-  const seenHit = Boolean(await cacheMatchSafe(cache, seenKey));
+  const seenHit = recordPage ? Boolean(await cacheMatchSafe(cache, seenKey)) : true;
 
   const maxDailyPaths = parsePositiveInt(env.MAX_DAILY_PATHS, DEFAULT_MAX_DAILY_PATHS);
   const maxDailySections = parsePositiveInt(env.MAX_DAILY_SECTIONS, DEFAULT_MAX_DAILY_SECTIONS);
 
-  // Atomically check and insert the visitor hash inside one D1 transaction to prevent double-counting.
-  const statements = seenHit
-    ? [
+  const statements = [];
+
+  if (recordPage) {
+    // Atomically check and insert the visitor hash inside one D1 transaction to prevent double-counting.
+    if (seenHit) {
+      statements.push(
         env.STATS_DB
           .prepare(
             `INSERT INTO daily_totals (day, unique_visitors, pageviews)
@@ -343,8 +358,9 @@ async function handlePulse(request, url, env, cors, ctx) {
              ON CONFLICT (day) DO UPDATE SET pageviews = pageviews + 1`,
           )
           .bind(day),
-      ]
-    : [
+      );
+    } else {
+      statements.push(
         env.STATS_DB
           .prepare(
             `INSERT INTO daily_totals (day, unique_visitors, pageviews)
@@ -361,21 +377,23 @@ async function handlePulse(request, url, env, cors, ctx) {
         env.STATS_DB
           .prepare('INSERT OR IGNORE INTO daily_visitor_hashes (day, hash) VALUES (?, ?)')
           .bind(day, visitorHash),
-      ];
+      );
+    }
 
-  statements.push(
-    env.STATS_DB
-      .prepare(
-        `INSERT INTO daily_pages (day, path, views)
-         SELECT ?, ?, 1
-         WHERE EXISTS (SELECT 1 FROM daily_pages WHERE day = ? AND path = ?)
-            OR (SELECT COUNT(*) FROM daily_pages WHERE day = ?) < ?
-         ON CONFLICT (day, path) DO UPDATE SET views = views + 1`,
-      )
-      .bind(day, path, day, path, day, maxDailyPaths),
-  );
+    statements.push(
+      env.STATS_DB
+        .prepare(
+          `INSERT INTO daily_pages (day, path, views)
+           SELECT ?, ?, 1
+           WHERE EXISTS (SELECT 1 FROM daily_pages WHERE day = ? AND path = ?)
+              OR (SELECT COUNT(*) FROM daily_pages WHERE day = ?) < ?
+           ON CONFLICT (day, path) DO UPDATE SET views = views + 1`,
+        )
+        .bind(day, path, day, path, day, maxDailyPaths),
+    );
+  }
 
-  if (section) {
+  if (recordSection) {
     statements.push(
       env.STATS_DB
         .prepare(
@@ -395,7 +413,7 @@ async function handlePulse(request, url, env, cors, ctx) {
     return jsonResponse({ ok: false, error: 'Telemetry storage is temporarily unavailable.' }, 503, cors);
   }
 
-  if (!seenHit) {
+  if (recordPage && !seenHit) {
     const seenPut = deferCachePut(
       cache,
       seenKey,
@@ -407,15 +425,29 @@ async function handlePulse(request, url, env, cors, ctx) {
     if (seenPut) await seenPut;
   }
 
-  const pvPut = deferCachePut(
-    cache,
-    pvKey,
-    new Response('1', {
-      headers: { 'Cache-Control': `public, max-age=${PAGEVIEW_COOLDOWN_SECONDS}` },
-    }),
-    ctx,
-  );
-  if (pvPut) await pvPut;
+  if (recordPage) {
+    const pvPut = deferCachePut(
+      cache,
+      pagePvKey,
+      new Response('1', {
+        headers: { 'Cache-Control': `public, max-age=${PAGEVIEW_COOLDOWN_SECONDS}` },
+      }),
+      ctx,
+    );
+    if (pvPut) await pvPut;
+  }
+
+  if (recordSection && secPvKey) {
+    const secPut = deferCachePut(
+      cache,
+      secPvKey,
+      new Response('1', {
+        headers: { 'Cache-Control': `public, max-age=${PAGEVIEW_COOLDOWN_SECONDS}` },
+      }),
+      ctx,
+    );
+    if (secPut) await secPut;
+  }
 
   if (includeSummary) {
     return handleSummary(url, env, cors, ctx);

@@ -516,6 +516,48 @@ async function main() {
     assert.equal(piggybackSummary.totalUniqueVisitors, afterBurst.totalUniqueVisitors + 1);
     assert.equal(piggybackSummary.totalPageviews, afterBurst.totalPageviews + 1);
     console.log('PASS: 16. POST /v1/pulse?summary=1 records visit and returns summary in one call');
+
+    const anchorOnlyRes = await fetch(`${localUrl}/v1/pulse`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8',
+        Origin: ALLOWED_ORIGIN,
+        'User-Agent': BROWSER_UA,
+        'X-Test-Client-IP': '203.0.113.250',
+      },
+      body: JSON.stringify({ path: '/docs/official', section: 'wallpapers' }),
+    });
+    assert.equal(anchorOnlyRes.status, 204);
+    const afterAnchor = await (await fetch(`${localUrl}/v1/summary?fresh=1`)).json();
+    assert.equal(afterAnchor.totalUniqueVisitors, piggybackSummary.totalUniqueVisitors);
+    assert.equal(afterAnchor.totalPageviews, piggybackSummary.totalPageviews);
+    assert.ok(afterAnchor.topSections.some((entry) => entry.path === '/docs/official' && entry.section === 'wallpapers' && entry.views === 1));
+    console.log('PASS: 17. Same-page anchor clicks record sections without inflating pageviews');
+
+    const cubotUa = 'Mozilla/5.0 (Linux; Android 14; CUBOT KINGKONG 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+    const cubotRes = await fetch(`${localUrl}/v1/pulse`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8',
+        Origin: ALLOWED_ORIGIN,
+        'User-Agent': cubotUa,
+        'X-Test-Client-IP': '203.0.113.251',
+      },
+      body: JSON.stringify({ path: '/docs/official' }),
+    });
+    assert.equal(cubotRes.status, 204);
+    const customBotRes = await fetch(`${localUrl}/v1/pulse`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8',
+        Origin: ALLOWED_ORIGIN,
+        'User-Agent': 'Mozilla/5.0 (compatible; Custom Bot/1.0)',
+        'X-Test-Client-IP': '203.0.113.252',
+      },
+      body: JSON.stringify({ path: '/docs/official' }),
+    });
+    assert.equal(customBotRes.status, 403);
+    console.log('PASS: 18. Word-bounded bot UA filter allows CUBOT devices and blocks bots');
   } finally {
     cleanup();
   }
