@@ -10,7 +10,7 @@ import { FaKeyboard, FaXmark } from 'react-icons/fa6';
 import devicesData from '../data/devices-metadata.json';
 import { getDeviceHashAliases } from '../utils/deviceGrouping';
 import { useFocusTrap } from '../utils/useFocusTrap';
-import { recordPagePulse } from '../utils/useSiteTelemetry';
+import { hasVerifiedSectionTarget, recordPagePulse } from '../utils/useSiteTelemetry';
 
 const LazySupportModal = React.lazy(() => import('../components/SupportModal'));
 const LazyPwaReloadPopup = React.lazy(() => import('@theme/PwaReloadPopup'));
@@ -48,25 +48,58 @@ export default function Root({ children }: RootProps): React.JSX.Element {
   useEffect(() => {
     if (globalThis.window === undefined || !statsEndpoint) return;
     let rafId: number | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+    const HASH_RETRY_DELAYS_MS = [150, 250];
 
-    const triggerPulse = () => {
+    const clearPending = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (retryTimer !== null) {
+        clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const resolveAlias = (hash: string): string | undefined => {
+      if (!hash || hash.length <= 1) return undefined;
+      try {
+        const decoded = decodeURIComponent(hash.slice(1)).trim().toLowerCase();
+        return FIRMWARE_HASH_ALIASES.get(decoded);
+      } catch {
+        return undefined;
+      }
+    };
+
+    const attemptPulse = (retryIndex: number) => {
       if (document.visibilityState !== 'visible') return;
       const currentHash = location.hash || window.location.hash;
-      let aliasId: string | undefined;
-      if (currentHash && currentHash.length > 1) {
-        try {
-          const decoded = decodeURIComponent(currentHash.slice(1)).trim().toLowerCase();
-          aliasId = FIRMWARE_HASH_ALIASES.get(decoded);
-        } catch {
-          aliasId = undefined;
-        }
+      const aliasId = resolveAlias(currentHash);
+
+      // Retry briefly when a URL hash targets a lazy-loaded route chunk still mounting.
+      if (
+        currentHash &&
+        currentHash.length > 1 &&
+        !hasVerifiedSectionTarget(currentHash, aliasId) &&
+        retryIndex < HASH_RETRY_DELAYS_MS.length
+      ) {
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
+          attemptPulse(retryIndex + 1);
+        }, HASH_RETRY_DELAYS_MS[retryIndex]);
+        return;
       }
+
       recordPagePulse(statsEndpoint, location.pathname, currentHash, siteConfig.baseUrl, aliasId);
     };
 
     const schedulePulse = () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(triggerPulse);
+      clearPending();
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        attemptPulse(0);
+      });
     };
 
     schedulePulse();
@@ -74,7 +107,7 @@ export default function Root({ children }: RootProps): React.JSX.Element {
     window.addEventListener('hashchange', schedulePulse);
 
     return () => {
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      clearPending();
       document.removeEventListener('visibilitychange', schedulePulse);
       window.removeEventListener('hashchange', schedulePulse);
     };

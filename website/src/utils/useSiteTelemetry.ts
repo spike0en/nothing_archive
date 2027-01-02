@@ -57,7 +57,15 @@ interface CachedSummaryEnvelope {
   data: SiteTelemetrySummary;
 }
 
-const SESSION_SEEN_KEY = 'na_telemetry_seen_v1';
+interface SessionSeenEntry {
+  key: string;
+  ts: number;
+  day: string;
+}
+
+const SESSION_SEEN_KEY = 'na_telemetry_seen_v2';
+const SESSION_COOLDOWN_MS = 30 * 60 * 1000;
+const IST_OFFSET_MS = 330 * 60 * 1000;
 const SUMMARY_CACHE_KEY = 'na_site_telemetry_v1';
 const SUMMARY_CACHE_TTL_MS = 15 * 60 * 1000;
 const SUMMARY_FETCH_TIMEOUT_MS = 8000;
@@ -109,7 +117,7 @@ export function formatShortTrackingDate(
   return `${dayNum} ${monthName} '${yearShort}`;
 }
 
-const memorySeenKeys = new Set<string>();
+const memorySeenEntries = new Map<string, SessionSeenEntry>();
 let memorySummaryCache: CachedSummaryEnvelope | null = null;
 let inflightPulsePromise: Promise<void> | null = null;
 const summaryListeners = new Set<(data: SiteTelemetrySummary) => void>();
@@ -117,6 +125,10 @@ let inflightSummaryRequest: {
   endpoint: string;
   promise: Promise<SiteTelemetrySummary | null>;
 } | null = null;
+
+function getIstDayString(nowMs: number): string {
+  return new Date(nowMs + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
 
 function hasFreshSummary(endpoint: string): boolean {
   if (
@@ -199,17 +211,36 @@ function resolveVerifiedSection(hash: string, aliasId?: string): string | undefi
   return lower;
 }
 
-function readSessionSeen(): Set<string> {
-  const seen = new Set<string>(memorySeenKeys);
+export function hasVerifiedSectionTarget(hash: string, aliasId?: string): boolean {
+  return Boolean(resolveVerifiedSection(hash, aliasId));
+}
+
+function readSessionSeen(nowMs: number, todayIst: string): Map<string, SessionSeenEntry> {
+  const seen = new Map<string, SessionSeenEntry>();
+  const isFresh = (entry: SessionSeenEntry): boolean =>
+    Boolean(entry.key) &&
+    Number.isFinite(entry.ts) &&
+    entry.day === todayIst &&
+    nowMs - entry.ts < SESSION_COOLDOWN_MS;
+
+  for (const [key, entry] of memorySeenEntries) {
+    if (isFresh(entry)) {
+      seen.set(key, entry);
+    } else {
+      memorySeenEntries.delete(key);
+    }
+  }
+
   try {
     const raw = sessionStorage.getItem(SESSION_SEEN_KEY);
     if (!raw) return seen;
-    // SAFETY: Parsed JSON from our own sessionStorage key contains string keys.
-    const parsed = JSON.parse(raw) as string[];
+    // SAFETY: Parsed JSON from our own sessionStorage key holds SessionSeenEntry objects.
+    const parsed = JSON.parse(raw) as SessionSeenEntry[];
     if (Array.isArray(parsed)) {
       for (const entry of parsed) {
-        if (entry) {
-          seen.add(String(entry));
+        if (entry && isFresh(entry)) {
+          seen.set(entry.key, entry);
+          memorySeenEntries.set(entry.key, entry);
         }
       }
     }
@@ -219,13 +250,21 @@ function readSessionSeen(): Set<string> {
   return seen;
 }
 
-function writeSessionSeen(seen: Set<string>): void {
-  const list = Array.from(seen).slice(-MAX_SESSION_SEEN_KEYS);
+function writeSessionSeen(seen: Map<string, SessionSeenEntry>): void {
+  const list = Array.from(seen.values()).slice(-MAX_SESSION_SEEN_KEYS);
   try {
     sessionStorage.setItem(SESSION_SEEN_KEY, JSON.stringify(list));
   } catch {
     // Ignore storage write failures in restricted browsing modes.
   }
+}
+
+function unmarkSessionSeen(dedupeKey: string): void {
+  memorySeenEntries.delete(dedupeKey);
+  const nowMs = Date.now();
+  const seen = readSessionSeen(nowMs, getIstDayString(nowMs));
+  seen.delete(dedupeKey);
+  writeSessionSeen(seen);
 }
 
 function isValidSummary(data: SiteTelemetrySummary | null | undefined): data is SiteTelemetrySummary {
@@ -331,13 +370,16 @@ export function recordPagePulse(
   const section = resolveVerifiedSection(hash, aliasId);
   const dedupeKey = `${normalizedPath}#${section ?? ''}`;
 
-  const seen = readSessionSeen();
+  const nowMs = Date.now();
+  const todayIst = getIstDayString(nowMs);
+  const seen = readSessionSeen(nowMs, todayIst);
   if (seen.has(dedupeKey)) {
     return;
   }
 
-  memorySeenKeys.add(dedupeKey);
-  seen.add(dedupeKey);
+  const entry: SessionSeenEntry = { key: dedupeKey, ts: nowMs, day: todayIst };
+  memorySeenEntries.set(dedupeKey, entry);
+  seen.set(dedupeKey, entry);
   writeSessionSeen(seen);
 
   const payload: PulsePayload = section
@@ -353,39 +395,37 @@ export function recordPagePulse(
   const wantsSummary = !hasFreshSummary(cleanEndpoint);
   const pulseUrl = wantsSummary ? `${cleanEndpoint}/v1/pulse?summary=1` : `${cleanEndpoint}/v1/pulse`;
 
-  const dispatchPulse = () => {
-    void fetch(pulseUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=UTF-8',
-      },
-      body: JSON.stringify(payload),
-      keepalive: true,
-    })
-      .then(async (res) => {
-        if (!res.ok || res.status === 204) return;
-        // SAFETY: Worker /v1/pulse?summary=1 returns SiteTelemetrySummary JSON validated below.
-        const data = (await res.json()) as SiteTelemetrySummary;
-        if (!isValidSummary(data)) return;
-        storeSummary(cleanEndpoint, data);
-        summaryListeners.forEach((notify) => notify(data));
-      })
-      .catch(() => {
-        // Ignore network failures so telemetry never interrupts navigation.
-      })
-      .finally(() => {
-        resolvePulse();
-        if (inflightPulsePromise === pulsePromise) {
-          inflightPulsePromise = null;
+  void fetch(pulseUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain;charset=UTF-8',
+    },
+    body: JSON.stringify(payload),
+    keepalive: true,
+  })
+    .then(async (res) => {
+      if (!res.ok) {
+        if (res.status >= 500 || res.status === 429) {
+          unmarkSessionSeen(dedupeKey);
         }
-      });
-  };
-
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(dispatchPulse, { timeout: 1500 });
-  } else {
-    setTimeout(dispatchPulse, 100);
-  }
+        return;
+      }
+      if (res.status === 204) return;
+      // SAFETY: Worker /v1/pulse?summary=1 returns SiteTelemetrySummary JSON validated below.
+      const data = (await res.json()) as SiteTelemetrySummary;
+      if (!isValidSummary(data)) return;
+      storeSummary(cleanEndpoint, data);
+      summaryListeners.forEach((notify) => notify(data));
+    })
+    .catch(() => {
+      unmarkSessionSeen(dedupeKey);
+    })
+    .finally(() => {
+      resolvePulse();
+      if (inflightPulsePromise === pulsePromise) {
+        inflightPulsePromise = null;
+      }
+    });
 }
 
 export function useSiteTelemetry(): SiteTelemetryState {
