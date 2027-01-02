@@ -96,7 +96,7 @@ jobs:
             "${ENDPOINT}/v1/export" \
             -o "$OUT_FILE"
 
-          jq -e '.schemaVersion and (.tables.daily_totals | type == "array") and (.tables.daily_pages | type == "array") and (.tables.daily_sections | type == "array")' "$OUT_FILE" > /dev/null
+          jq -e '.version == 1 and (.tables.daily_totals | type == "array") and (.tables.daily_pages | type == "array") and (.tables.daily_sections | type == "array")' "$OUT_FILE" > /dev/null
 
           DAYS=$(jq '.tables.daily_totals | length' "$OUT_FILE")
           PAGES=$(jq '.tables.daily_pages | length' "$OUT_FILE")
