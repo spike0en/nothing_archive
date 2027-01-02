@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { useHistory, useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import CopyButtonSetup from '../components/CopyButton';
 import { PwaProvider } from '../components/PwaContext';
 import { ToastStackProvider } from '../components/ToastStackContext';
@@ -9,6 +10,7 @@ import { FaKeyboard, FaXmark } from 'react-icons/fa6';
 import devicesData from '../data/devices-metadata.json';
 import { getDeviceHashAliases } from '../utils/deviceGrouping';
 import { useFocusTrap } from '../utils/useFocusTrap';
+import { recordPagePulse } from '../utils/useSiteTelemetry';
 
 const LazySupportModal = React.lazy(() => import('../components/SupportModal'));
 const LazyPwaReloadPopup = React.lazy(() => import('@theme/PwaReloadPopup'));
@@ -39,6 +41,44 @@ export default function Root({ children }: RootProps): React.JSX.Element {
   const routerHistory = useHistory();
   const location = useLocation();
   const firmwarePath = useBaseUrl('/docs/firmware');
+  const { siteConfig } = useDocusaurusContext();
+  const rawStatsEndpoint = siteConfig.customFields?.statsEndpoint;
+  const statsEndpoint = rawStatsEndpoint ? String(rawStatsEndpoint).trim() : '';
+
+  useEffect(() => {
+    if (globalThis.window === undefined || !statsEndpoint) return;
+    let rafId: number | null = null;
+
+    const triggerPulse = () => {
+      if (document.visibilityState !== 'visible') return;
+      const currentHash = location.hash || window.location.hash;
+      let aliasId: string | undefined;
+      if (currentHash && currentHash.length > 1) {
+        try {
+          const decoded = decodeURIComponent(currentHash.slice(1)).trim().toLowerCase();
+          aliasId = FIRMWARE_HASH_ALIASES.get(decoded);
+        } catch {
+          aliasId = undefined;
+        }
+      }
+      recordPagePulse(statsEndpoint, location.pathname, currentHash, siteConfig.baseUrl, aliasId);
+    };
+
+    const schedulePulse = () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(triggerPulse);
+    };
+
+    schedulePulse();
+    document.addEventListener('visibilitychange', schedulePulse);
+    window.addEventListener('hashchange', schedulePulse);
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', schedulePulse);
+      window.removeEventListener('hashchange', schedulePulse);
+    };
+  }, [statsEndpoint, siteConfig.baseUrl, location.pathname, location.hash]);
 
   // Migrate existing users to "System" theme by default on client-side after mount
   useEffect(() => {

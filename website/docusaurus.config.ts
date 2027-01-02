@@ -286,6 +286,7 @@ const config: Config = {
   customFields: {
     showcaseSubmitEndpoint: process.env.SHOWCASE_SUBMIT_ENDPOINT || '',
     showcaseTurnstileSiteKey: process.env.SHOWCASE_TURNSTILE_SITE_KEY || '',
+    statsEndpoint: process.env.STATS_ENDPOINT || '',
   },
 
   organizationName: 'spike0en',
@@ -938,10 +939,9 @@ const config: Config = {
           activeBaseRegex: 'docs/(intro|mentions|contributing|acknowledgements|licensing)',
         },
         {
-          to: '/docs/firmware',
+          to: '/stats',
           position: 'left',
-          label: 'Resources',
-          activeBaseRegex: 'docs/(devices|firmware|changelogs|guides|official|apps|projects|photography)',
+          label: 'Stats',
         },
       ],
     },

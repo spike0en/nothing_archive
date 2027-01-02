@@ -1,0 +1,27 @@
+.footerStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.45rem;
+  max-width: 100%;
+  padding: 0 0.5rem;
+  font-family: var(--ifm-font-family-base);
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.4;
+}
+
+.statsSep {
+  opacity: 0.55;
+  user-select: none;
+}
+
+@media (max-width: 480px) {
+  .footerStats {
+    font-size: 0.68rem;
+  }
+}
